@@ -281,6 +281,46 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 </pre></div>
 </div>
 </section>
+<section id="cloudflare">
+<span id="cloudflare-bypass-zh"></span><h2>登录失败 / Cloudflare<a class="headerlink" href="#cloudflare" title="Link to this heading">¶</a></h2>
+<p>现象：</p>
+<p><code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> 登录失败，日志中出现类似错误：</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">ERROR</span><span class="p">]:</span> <span class="n">expected</span> <span class="n">string</span> <span class="ow">or</span> <span class="nb">bytes</span><span class="o">-</span><span class="n">like</span> <span class="nb">object</span><span class="p">,</span> <span class="n">got</span> <span class="s1">'NoneType'</span>
+</pre></div>
+</div>
+<p>这通常是因为 Codeforces 被 Cloudflare 保护，请求拿到的是 Cloudflare 验证页面而不是登录页面。</p>
+<p>本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> 服务：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+<span class="c1"># 查看日志</span>
+docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span><span class="w"> </span>cloudflare-bypass
+</pre></div>
+</div>
+<p>如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTP_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTPS_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+</pre></div>
+</div>
+<p>然后通过环境变量为 oiTerminal 启用 Cloudflare bypass：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 启用 Cloudflare bypass</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS</span><span class="o">=</span><span class="m">1</span>
+<span class="c1"># 可选，默认值为 http://127.0.0.1:8000</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
+</pre></div>
+</div>
+<p>重新执行 <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code>，Codeforces 的请求会通过外部 bypass 服务转发。</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>外部 bypass 服务默认使用 <code class="docutils literal notranslate"><span class="pre">8000</span></code> 端口，因此本地文档服务使用 <code class="docutils literal notranslate"><span class="pre">8001</span></code> 端口以避免冲突。</p>
+</div>
+</section>
 </section>
 
         </article>
@@ -332,6 +372,7 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
             <ul>
 <li><a class="reference internal" href="#">常见问题</a><ul>
 <li><a class="reference internal" href="#id2">提交未成功</a></li>
+<li><a class="reference internal" href="#cloudflare">登录失败 / Cloudflare</a></li>
 </ul>
 </li>
 </ul>

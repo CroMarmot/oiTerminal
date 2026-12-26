@@ -42,3 +42,56 @@
     # 检查代码目录中的 ``state.json``（例如 `/dist/AtCoder/abc309/Ex/state.json`）里的 `up_lang`
     # [待办：从 ``state.json`` 中移除 `up_lang` 字段]
     sed -i 's/4003/5001/g' state.json
+
+.. _cloudflare-bypass-zh:
+
+登录失败 / Cloudflare
+---------------------
+
+现象：
+
+``oi config account test Codeforces`` 登录失败，日志中出现类似错误：
+
+.. code-block::
+
+    [ERROR]: expected string or bytes-like object, got 'NoneType'
+
+这通常是因为 Codeforces 被 Cloudflare 保护，请求拿到的是 Cloudflare 验证页面而不是登录页面。
+
+本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ 服务：
+
+.. code-block:: bash
+
+    docker run -d --rm \
+      -p 8000:8000 \
+      --name cloudflare-bypass \
+      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+    # 查看日志
+    docker logs -f --tail 100 cloudflare-bypass
+
+如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理：
+
+.. code-block:: bash
+
+    docker run -d --rm \
+      -p 8000:8000 \
+      -e 'HTTP_PROXY=http://172.17.0.1:12346' \
+      -e 'HTTPS_PROXY=http://172.17.0.1:12346' \
+      --name cloudflare-bypass \
+      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+然后通过环境变量为 oiTerminal 启用 Cloudflare bypass：
+
+.. code-block:: bash
+
+    # 启用 Cloudflare bypass
+    export OI_CLOUDFLARE_BYPASS=1
+    # 可选，默认值为 http://127.0.0.1:8000
+    export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
+
+重新执行 ``oi config account test Codeforces``，Codeforces 的请求会通过外部 bypass 服务转发。
+
+.. note::
+
+    外部 bypass 服务默认使用 ``8000`` 端口，因此本地文档服务使用 ``8001`` 端口以避免冲突。

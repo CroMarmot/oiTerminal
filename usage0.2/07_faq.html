@@ -306,6 +306,46 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 </pre></div>
 </div>
 </section>
+<section id="login-failed-cloudflare">
+<span id="cloudflare-bypass"></span><h2>Login failed / Cloudflare<a class="headerlink" href="#login-failed-cloudflare" title="Link to this heading">¶</a></h2>
+<p>Symptom:</p>
+<p><code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> fails to login, and the log shows errors like:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">ERROR</span><span class="p">]:</span> <span class="n">expected</span> <span class="n">string</span> <span class="ow">or</span> <span class="nb">bytes</span><span class="o">-</span><span class="n">like</span> <span class="nb">object</span><span class="p">,</span> <span class="n">got</span> <span class="s1">'NoneType'</span>
+</pre></div>
+</div>
+<p>This usually happens when Codeforces is protected by Cloudflare, so the request gets a Cloudflare challenge page instead of the login page.</p>
+<p>This tool does <strong>not</strong> embed Cloudflare bypass logic. Start the external <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> service manually:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+<span class="c1"># check logs</span>
+docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span><span class="w"> </span>cloudflare-bypass
+</pre></div>
+</div>
+<p>If your network needs a proxy to access Codeforces, pass the proxy environment variables to the container:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTP_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTPS_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+</pre></div>
+</div>
+<p>Then enable Cloudflare bypass for oiTerminal via environment variables:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># enable Cloudflare bypass</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS</span><span class="o">=</span><span class="m">1</span>
+<span class="c1"># optional, default is http://127.0.0.1:8000</span>
+<span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
+</pre></div>
+</div>
+<p>Run <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> again; Codeforces requests will be forwarded through the external bypass service.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The default port of the external bypass service is <code class="docutils literal notranslate"><span class="pre">8000</span></code>, so the local documentation server uses <code class="docutils literal notranslate"><span class="pre">8001</span></code> to avoid conflicts.</p>
+</div>
+</section>
 </section>
 
         </article>
@@ -365,6 +405,7 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
             <ul>
 <li><a class="reference internal" href="#">FAQ</a><ul>
 <li><a class="reference internal" href="#no-successful-submit">No successful submit</a></li>
+<li><a class="reference internal" href="#login-failed-cloudflare">Login failed / Cloudflare</a></li>
 </ul>
 </li>
 </ul>

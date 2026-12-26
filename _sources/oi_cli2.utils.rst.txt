@@ -100,6 +100,14 @@ oi\_cli2.utils.async2sync module
    :undoc-members:
    :show-inheritance:
 
+oi\_cli2.utils.cloudflare module
+--------------------------------
+
+.. automodule:: oi_cli2.utils.cloudflare
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 oi\_cli2.utils.configFolder module
 ----------------------------------
 

@@ -426,6 +426,28 @@
 <span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesGen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">account:</span> <span class="pre">~oi_cli2.model.Account.Account</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider:</span> <span class="pre">~oi_cli2.utils.Singleton.Singleton.&lt;locals&gt;.wrapper</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesGen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+<dl class="py class">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesHttpHelper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bypass_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">HttpHelper</span></code></p>
+<p>支持外部 Cloudflare bypass 服务，并能识别 Cloudflare 拦截页面</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">async_get</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">csrf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper.async_get"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_post">
+<em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">async_post</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">headers</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">csrf</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper.async_post"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_post" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.get_cookie">
+<span class="sig-name descname"><span class="pre">get_cookie</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">host</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">key</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper.get_cookie"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.get_cookie" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
 </section>
 <section id="module-oi_cli2.cli.adaptor.Codeforces.contestList">
 <span id="oi-cli2-cli-adaptor-codeforces-contestlist-module"></span><h2>oi_cli2.cli.adaptor.Codeforces.contestList module<a class="headerlink" href="#module-oi_cli2.cli.adaptor.Codeforces.contestList" title="Link to this heading">¶</a></h2>
@@ -602,6 +624,12 @@
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor module</a><ul>
 <li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen"><code class="docutils literal notranslate"><span class="pre">CodeforcesGen()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper</span></code></a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper.async_get()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_post"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper.async_post()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.get_cookie"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper.get_cookie()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.adaptor.Codeforces.contestList">oi_cli2.cli.adaptor.Codeforces.contestList module</a><ul>
