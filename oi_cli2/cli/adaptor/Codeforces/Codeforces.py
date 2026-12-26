@@ -274,8 +274,6 @@ class Codeforces(BaseOj):
     return self.async_2_sync_session_wrap(lambda: self.async_print_contest_list())
 
   async def async_print_contest_list(self) -> bool:
-    await self.async_login_website()
-
     result = await async_contest_list(http=self.http)
     from .contestList import printData
     printData(result)
