@@ -1,4 +1,5 @@
-from typing import Any, Dict, cast
+import logging
+from typing import Any, Dict, List, cast
 import click
 from .reg_list import reg_list
 
@@ -52,6 +53,20 @@ cliAccept = {
 }
 
 
+def _account_candidates(platform: str) -> List[str]:
+  from oi_cli2.cli.constant import CIPHER_KEY, OT_FOLDER, USER_CONFIG_FILE
+  from oi_cli2.utils.account import AccountManager
+  from oi_cli2.utils.configFolder import ConfigFolder
+  from oi_cli2.utils.db import JsonFileDB
+  from oi_cli2.utils.enc import AESCipher
+  try:
+    db = JsonFileDB(ConfigFolder(OT_FOLDER).get_config_file_path(USER_CONFIG_FILE), logger=logging.getLogger('oi'))
+    am = AccountManager(db=db, cipher=AESCipher(CIPHER_KEY))
+    return [acc.account for acc in am.get_list() if acc.platform == platform]
+  except Exception:
+    return []
+
+
 @click.command(name="completion")
 @click.argument('cmds', nargs=-1)  # unlimited args
 def completion_command(cmds):  # (oi, xxx, xxx)
@@ -66,6 +81,11 @@ def completion_command(cmds):  # (oi, xxx, xxx)
     else:
       print()
       return
-  for k in ptr:
+  # oi config account test <PLATFORM> <TAB> 补全该平台下的所有 account
+  if len(cmds) == 5 and cmds[1:4] == ('config', 'account', 'test'):
+    keys = _account_candidates(cmds[4])
+  else:
+    keys = list(ptr)
+  for k in keys:
     print(k, end=' ')
   print()

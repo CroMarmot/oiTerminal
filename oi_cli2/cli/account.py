@@ -1,6 +1,7 @@
 import click
 import getpass
 import logging
+from typing import Optional
 from rich.console import Console
 
 from oi_cli2.cli.adaptor.ojman import OJManager
@@ -114,23 +115,31 @@ def delete(ctx, platform, account) -> bool:
 
 @account.command(name="test")
 @click.argument("platform")
-@click.argument("account")
+@click.argument("account", required=False)
 @click.pass_context
-def valid_account(ctx, platform: str, account: str) -> bool:
+def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
   """Test account login
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
-  ACCOUNT     Account name
+  ACCOUNT     Account name, use default account of platform if omitted
   """
   provider = ctx.obj[DI_PROVIDER]
   logger: logging.Logger = provider.get(DI_LOGGER)
   logger.debug(f'platform:{platform}')
   am: AccountManager = provider.get(DI_ACCMAN)
-  acc = am.get_account(platform=platform, account=account)
-  if acc is None:
-    console.print(f'[red bold]Account [{account}] not found')
-    return False
+  if account is None:
+    try:
+      acc = am.get_default_account(platform=platform)
+    except Exception as e:
+      console.print(f'[red bold]{e}')
+      return False
+    console.print(f'[green bold]No account specified, using default account [{acc.account}]')
+  else:
+    acc = am.get_account(platform=platform, account=account)
+    if acc is None:
+      console.print(f'[red bold]Account [{account}] not found')
+      return False
 
   try:
     oj: BaseOj = OJManager.createOj(platform=platform, account=acc, provider=provider)
