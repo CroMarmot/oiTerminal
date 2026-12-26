@@ -92,6 +92,8 @@ class Codeforces(BaseOj):
   #   - 未登录 => 登录
   #   - 已登录 => 取消cookies等 强制登录
   async def async_login_website(self, force=False) -> bool:  # return successful
+    if hasattr(self.http, 'cloudflare_blocked'):
+      self.http.cloudflare_blocked = False
     if not force:
       # try using cookies
       self.logger.info(f"{GREEN}Checking Log in {DEFAULT}")
@@ -102,7 +104,10 @@ class Codeforces(BaseOj):
       except (ReadTimeout, ConnectTimeout) as e:
         self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
       except Exception as e:
-        self.logger.exception(e)
+        if getattr(self.http, 'cloudflare_blocked', False):
+          self.logger.debug('Cloudflare challenge detected during login check')
+        else:
+          self.logger.exception(e)
 
     try:
       self.logger.debug(f"{GREEN}{self.account.account} Logining {Codeforces.__name__}{DEFAULT}")
@@ -113,7 +118,10 @@ class Codeforces(BaseOj):
     except (ReadTimeout, ConnectTimeout) as e:
       self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
     except Exception as e:
-      self.logger.exception(e)
+      if getattr(self.http, 'cloudflare_blocked', False):
+        self.logger.debug('Cloudflare challenge detected during login')
+      else:
+        self.logger.exception(e)
 
     return False
 

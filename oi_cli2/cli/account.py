@@ -8,6 +8,7 @@ from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.core.DI import DI_ACCMAN, DI_LOGGER, DI_PROVIDER
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.account import AccountManager
+from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 
 console = Console(color_system='256', style=None)
 
@@ -152,4 +153,6 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
     console.print(f"[green bold]Successful login.")
   else:
     console.print(f"[red bold]Login failed.")
+    console.print("[yellow]If login is blocked by Cloudflare, see the docs for Cloudflare bypass:")
+    console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
   return ok
