@@ -1,0 +1,20 @@
+<div class="sidebar-language">
+  {%- if pagename.startswith("zh/") -%}
+    {%- set en_href = pathto(pagename[3:]) -%}
+    {%- set zh_href = pathto(pagename) -%}
+    {%- set is_zh = true -%}
+  {%- else -%}
+    {%- set en_href = pathto(pagename) -%}
+    {%- if pagename == "index" -%}
+      {%- set zh_href = pathto("zh/index") -%}
+    {%- elif pagename.startswith("usage0.2/") -%}
+      {%- set zh_href = pathto("zh/" ~ pagename) -%}
+    {%- else -%}
+      {%- set zh_href = pathto("zh/index") -%}
+    {%- endif -%}
+    {%- set is_zh = false -%}
+  {%- endif -%}
+  <a class="sidebar-language-link{% if not is_zh %} active{% endif %}" href="{{ en_href }}">English</a>
+  <span class="sidebar-language-sep">/</span>
+  <a class="sidebar-language-link{% if is_zh %} active{% endif %}" href="{{ zh_href }}">中文</a>
+</div>

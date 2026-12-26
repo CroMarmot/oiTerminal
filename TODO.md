@@ -20,5 +20,5 @@
     - ulimit -s unlimited   (这个非root会报错ulimit: stack size: cannot modify limit: Operation not permitted)
   - MacOS:
     - stack_size
-
+- [ ] 类似模板类的东西，既然是绑定，不应该让用户手动操作 .oiTerminal 内的文件 所以提示命令应该放到外面
 

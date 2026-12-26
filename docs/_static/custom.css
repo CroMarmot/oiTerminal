@@ -1,0 +1,26 @@
+.sidebar-language {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.6rem 1rem;
+  border-bottom: 1px solid var(--color-sidebar-background-border);
+  font-size: 0.9rem;
+}
+
+.sidebar-language-link {
+  color: var(--color-sidebar-link-text);
+  text-decoration: none;
+}
+
+.sidebar-language-link:hover {
+  color: var(--color-sidebar-link-text--top-level);
+}
+
+.sidebar-language-link.active {
+  color: var(--color-sidebar-link-text--top-level);
+  font-weight: bold;
+}
+
+.sidebar-language-sep {
+  color: var(--color-sidebar-caption-text);
+}

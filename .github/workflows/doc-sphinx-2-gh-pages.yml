@@ -9,17 +9,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v3
-    - name: Setup Python
-      uses: actions/setup-python@v4.5.0
+    - name: Setup uv
+      uses: astral-sh/setup-uv@v5
       with:
-        # Version range or exact version of Python or PyPy to use, using SemVer's version range syntax. Reads from .python-version if unset.
         python-version: "3.10"
-    - name: Install Dependencies
-      run: pip install -r requirements.txt
     - name: build doc
       run: |
-        sphinx-apidoc -f -o docs/ . tests setup.py
-        cd docs && make html
+        uv run --with sphinx-autobuild --with furo --with myst-parser sphinx-apidoc -f -o docs/ . tests setup.py
+        uv run --with sphinx-autobuild --with furo --with myst-parser sphinx-build -b html docs docs/_build/html
     - name: Deploy
       uses: peaceiris/actions-gh-pages@v3
       with:

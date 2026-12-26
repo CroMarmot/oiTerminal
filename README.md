@@ -1,6 +1,11 @@
 # oiTerminal
 
-## v0.2
+[User Doc](https://cromarmot.github.io/oiTerminal/usage0.2/index.html) | [中文版](https://cromarmot.github.io/oiTerminal/zh/usage0.2/index.html)
 
-[User Doc](https://cromarmot.github.io/oiTerminal/usage0.2/index.html)
+## 本地文档
 
+```bash
+uv run --with sphinx-autobuild --with furo --with myst-parser sphinx-autobuild docs docs/_build/html
+```
+
+浏览器打开 http://127.0.0.1:8000 ，修改文档后自动刷新。
