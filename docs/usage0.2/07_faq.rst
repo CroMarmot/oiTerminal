@@ -42,3 +42,56 @@ the platform's ``language id`` might change
     # check `up_lang` in your `state.json in` code folder like `/dist/AtCoder/abc309/Ex/state.json`
     # [TODO remove `up_lang` field from `state.json`]
     sed -i 's/4003/5001/g' state.json
+
+.. _cloudflare-bypass:
+
+Login failed / Cloudflare
+-------------------------
+
+Symptom:
+
+``oi config account test Codeforces`` fails to login, and the log shows errors like:
+
+.. code-block::
+
+    [ERROR]: expected string or bytes-like object, got 'NoneType'
+
+This usually happens when Codeforces is protected by Cloudflare, so the request gets a Cloudflare challenge page instead of the login page.
+
+This tool does **not** embed Cloudflare bypass logic. Start the external `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ service manually:
+
+.. code-block:: bash
+
+    docker run -d --rm \
+      -p 8000:8000 \
+      --name cloudflare-bypass \
+      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+    # check logs
+    docker logs -f --tail 100 cloudflare-bypass
+
+If your network needs a proxy to access Codeforces, pass the proxy environment variables to the container:
+
+.. code-block:: bash
+
+    docker run -d --rm \
+      -p 8000:8000 \
+      -e 'HTTP_PROXY=http://172.17.0.1:12346' \
+      -e 'HTTPS_PROXY=http://172.17.0.1:12346' \
+      --name cloudflare-bypass \
+      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
+
+Then enable Cloudflare bypass for oiTerminal via environment variables:
+
+.. code-block:: bash
+
+    # enable Cloudflare bypass
+    export OI_CLOUDFLARE_BYPASS=1
+    # optional, default is http://127.0.0.1:8000
+    export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
+
+Run ``oi config account test Codeforces`` again; Codeforces requests will be forwarded through the external bypass service.
+
+.. note::
+
+    The default port of the external bypass service is ``8000``, so the local documentation server uses ``8001`` to avoid conflicts.
