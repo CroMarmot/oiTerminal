@@ -38,6 +38,7 @@ release = __version__
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
 extensions = ["sphinx.ext.autodoc","sphinx.ext.todo","sphinx.ext.viewcode","sphinx.ext.coverage","sphinx.ext.doctest","sphinx.ext.autosectionlabel","sphinx.ext.autosummary"]
+autosectionlabel_prefix_document = True
 
 # Add any paths that contain templates here, relative to this directory.
 templates_path = ['_templates']
