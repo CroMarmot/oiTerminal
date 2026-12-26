@@ -21,7 +21,7 @@ from oi_cli2.cli.constant import (
     TEST_FOLDER,
 )
 from oi_cli2.utils.Provider2 import Provider2
-from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
+from oi_cli2.core.DI import DI_TEMPMAN
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.Template import Template
 from oi_cli2.utils.diffTool import diff_result_fn
@@ -29,7 +29,6 @@ from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
 
-applogger: logging.Logger = Provider2().get(DI_LOGGER)
 logger = logging.getLogger(APP_NAME + ".tester")
 
 
