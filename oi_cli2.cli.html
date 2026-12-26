@@ -1,23 +1,24 @@
 <!doctype html>
-<html class="no-js" lang="en">
-  <head><meta charset="utf-8"/>
-    <meta name="viewport" content="width=device-width,initial-scale=1"/>
-    <meta name="color-scheme" content="light dark"><meta name="generator" content="Docutils 0.18.1: http://docutils.sourceforge.net/" />
-<link rel="index" title="Index" href="genindex.html" /><link rel="search" title="Search" href="search.html" /><link rel="next" title="oi_cli2.cli.adaptor package" href="oi_cli2.cli.adaptor.html" /><link rel="prev" title="oi_cli2.abstract package" href="oi_cli2.abstract.html" />
+<html class="no-js" lang="en" data-content_root="./">
+  <head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="oi_cli2.cli.adaptor package" href="oi_cli2.cli.adaptor.html"><link rel="prev" title="oi_cli2.abstract package" href="oi_cli2.abstract.html">
 
-    <!-- Generated with Sphinx 5.0.0 and Furo 2023.03.27 -->
+    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
         <title>oi_cli2.cli package - yxr-oi-cli 0.2.2.16 documentation</title>
-      <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?digest=fad236701ea90a88636c2a8c73b44ae642ed2a53" />
-    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?digest=30d1aed668e5c3a91c3e3bf6a60b675221979f0e" />
+      <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
+    <link rel="stylesheet" type="text/css" href="_static/custom.css?v=663eb1fb" />
     
     
 
 
 <style>
   body {
-    --color-code-background: #f8f8f8;
-  --color-code-foreground: black;
+    --color-code-background: #f2f2f2;
+  --color-code-foreground: #1e1e1e;
   
   }
   @media not print {
@@ -68,7 +69,7 @@
   <symbol id="svg-sun" viewBox="0 0 24 24">
     <title>Light mode</title>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="feather-sun">
       <circle cx="12" cy="12" r="5"></circle>
       <line x1="12" y1="1" x2="12" y2="3"></line>
       <line x1="12" y1="21" x2="12" y2="23"></line>
@@ -83,34 +84,73 @@
   <symbol id="svg-moon" viewBox="0 0 24 24">
     <title>Dark mode</title>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-moon">
       <path stroke="none" d="M0 0h24v24H0z" fill="none" />
       <path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z" />
     </svg>
   </symbol>
-  <symbol id="svg-sun-half" viewBox="0 0 24 24">
-    <title>Auto light/dark mode</title>
+  <symbol id="svg-sun-with-moon" viewBox="0 0 24 24">
+    <title>Auto light/dark, in light mode</title>
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-      stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-shadow">
-      <path stroke="none" d="M0 0h24v24H0z" fill="none"/>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M13 12h5" />
-      <path d="M13 15h4" />
-      <path d="M13 18h1" />
-      <path d="M13 9h4" />
-      <path d="M13 6h1" />
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path style="opacity: 50%" d="M 5.411 14.504 C 5.471 14.504 5.532 14.504 5.591 14.504 C 3.639 16.319 4.383 19.569 6.931 20.352 C 7.693 20.586 8.512 20.551 9.25 20.252 C 8.023 23.207 4.056 23.725 2.11 21.184 C 0.166 18.642 1.702 14.949 4.874 14.536 C 5.051 14.512 5.231 14.5 5.411 14.5 L 5.411 14.504 Z"/>
+      <line x1="14.5" y1="3.25" x2="14.5" y2="1.25"/>
+      <line x1="14.5" y1="15.85" x2="14.5" y2="17.85"/>
+      <line x1="10.044" y1="5.094" x2="8.63" y2="3.68"/>
+      <line x1="19" y1="14.05" x2="20.414" y2="15.464"/>
+      <line x1="8.2" y1="9.55" x2="6.2" y2="9.55"/>
+      <line x1="20.8" y1="9.55" x2="22.8" y2="9.55"/>
+      <line x1="10.044" y1="14.006" x2="8.63" y2="15.42"/>
+      <line x1="19" y1="5.05" x2="20.414" y2="3.636"/>
+      <circle cx="14.5" cy="9.55" r="3.6"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-moon-with-sun" viewBox="0 0 24 24">
+    <title>Auto light/dark, in dark mode</title>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round"
+      class="icon-custom-derived-from-feather-sun-and-tabler-moon">
+      <path d="M 8.282 7.007 C 8.385 7.007 8.494 7.007 8.595 7.007 C 5.18 10.184 6.481 15.869 10.942 17.24 C 12.275 17.648 13.706 17.589 15 17.066 C 12.851 22.236 5.91 23.143 2.505 18.696 C -0.897 14.249 1.791 7.786 7.342 7.063 C 7.652 7.021 7.965 7 8.282 7 L 8.282 7.007 Z"/>
+      <line style="opacity: 50%" x1="18" y1="3.705" x2="18" y2="2.5"/>
+      <line style="opacity: 50%" x1="18" y1="11.295" x2="18" y2="12.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="4.816" x2="14.464" y2="3.964"/>
+      <line style="opacity: 50%" x1="20.711" y1="10.212" x2="21.563" y2="11.063"/>
+      <line style="opacity: 50%" x1="14.205" y1="7.5" x2="13.001" y2="7.5"/>
+      <line style="opacity: 50%" x1="21.795" y1="7.5" x2="23" y2="7.5"/>
+      <line style="opacity: 50%" x1="15.316" y1="10.184" x2="14.464" y2="11.036"/>
+      <line style="opacity: 50%" x1="20.711" y1="4.789" x2="21.563" y2="3.937"/>
+      <circle style="opacity: 50%" cx="18" cy="7.5" r="2.169"/>
+    </svg>
+  </symbol>
+  <symbol id="svg-pencil" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-pencil-code">
+      <path d="M4 20h4l10.5 -10.5a2.828 2.828 0 1 0 -4 -4l-10.5 10.5v4" />
+      <path d="M13.5 6.5l4 4" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
+    </svg>
+  </symbol>
+  <symbol id="svg-eye" viewBox="0 0 24 24">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+      stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="icon-tabler-eye-code">
+      <path stroke="none" d="M0 0h24v24H0z" fill="none" />
+      <path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0" />
+      <path
+        d="M11.11 17.958c-3.209 -.307 -5.91 -2.293 -8.11 -5.958c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6c-.21 .352 -.427 .688 -.647 1.008" />
+      <path d="M20 21l2 -2l-2 -2" />
+      <path d="M17 17l-2 2l2 2" />
     </svg>
   </symbol>
 </svg>
 
-<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation">
-<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc">
-<label class="overlay sidebar-overlay" for="__navigation">
-  <div class="visually-hidden">Hide navigation sidebar</div>
-</label>
-<label class="overlay toc-overlay" for="__toc">
-  <div class="visually-hidden">Hide table of contents sidebar</div>
-</label>
+<input type="checkbox" class="sidebar-toggle" name="__navigation" id="__navigation" aria-label="Toggle site navigation sidebar">
+<input type="checkbox" class="sidebar-toggle" name="__toc" id="__toc" aria-label="Toggle table of contents sidebar">
+<label class="overlay sidebar-overlay" for="__navigation"></label>
+<label class="overlay toc-overlay" for="__toc"></label>
+
+<a class="skip-to-content muted-link" href="#furo-main-content">Skip to content</a>
 
 
 
@@ -118,8 +158,7 @@
   <header class="mobile-header">
     <div class="header-left">
       <label class="nav-overlay-icon" for="__navigation">
-        <div class="visually-hidden">Toggle site navigation sidebar</div>
-        <i class="icon"><svg><use href="#svg-menu"></use></svg></i>
+        <span class="icon"><svg><use href="#svg-menu"></use></svg></span>
       </label>
     </div>
     <div class="header-center">
@@ -127,16 +166,15 @@
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
-        <button class="theme-toggle">
-          <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
-          <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+        <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+          <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+          <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
           <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
           <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
         </button>
       </div>
       <label class="toc-overlay-icon toc-header-icon" for="__toc">
-        <div class="visually-hidden">Toggle table of contents sidebar</div>
-        <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+        <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
       </label>
     </div>
   </header>
@@ -145,7 +183,6 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  
   <span class="sidebar-brand-text">yxr-oi-cli 0.2.2.16 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
@@ -153,10 +190,13 @@
   <input type="hidden" name="check_keywords" value="yes">
   <input type="hidden" name="area" value="default">
 </form>
-<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-tree">
+<div id="searchbox"></div><div class="sidebar-scroll"><div class="sidebar-language"><a class="sidebar-language-link active" href="#">English</a>
+  <span class="sidebar-language-sep">/</span>
+  <a class="sidebar-language-link" href="zh/index.html">中文</a>
+</div><div class="sidebar-tree">
   <p class="caption" role="heading"><span class="caption-text">Contents:</span></p>
 <ul class="current">
-<li class="toctree-l1 has-children"><a class="reference internal" href="usage0.2/index.html">User</a><input class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="usage0.2/index.html">User</a><input aria-label="Toggle navigation of User" class="toctree-checkbox" id="toctree-checkbox-1" name="toctree-checkbox-1" role="switch" type="checkbox"/><label for="toctree-checkbox-1"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="usage0.2/00_install.html">Install</a></li>
 <li class="toctree-l2"><a class="reference internal" href="usage0.2/01_init.html">Init</a></li>
 <li class="toctree-l2"><a class="reference internal" href="usage0.2/02_config.html">Config</a></li>
@@ -167,16 +207,16 @@
 <li class="toctree-l2"><a class="reference internal" href="usage0.2/07_faq.html">FAQ</a></li>
 </ul>
 </li>
-<li class="toctree-l1 has-children"><a class="reference internal" href="dev/index.html">Developer</a><input class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l1 has-children"><a class="reference internal" href="dev/index.html">Developer</a><input aria-label="Toggle navigation of Developer" class="toctree-checkbox" id="toctree-checkbox-2" name="toctree-checkbox-2" role="switch" type="checkbox"/><label for="toctree-checkbox-2"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l2"><a class="reference internal" href="dev/doc.html">Doc</a></li>
 <li class="toctree-l2"><a class="reference internal" href="dev/publish.html">Publish</a></li>
 </ul>
 </li>
-<li class="toctree-l1 current has-children"><a class="reference internal" href="modules.html">oiTerminal</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
-<li class="toctree-l2 current has-children"><a class="reference internal" href="oi_cli2.html">oi_cli2 package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul class="current">
+<li class="toctree-l1 current has-children"><a class="reference internal" href="modules.html">oiTerminal</a><input aria-label="Toggle navigation of oiTerminal" checked="" class="toctree-checkbox" id="toctree-checkbox-3" name="toctree-checkbox-3" role="switch" type="checkbox"/><label for="toctree-checkbox-3"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
+<li class="toctree-l2 current has-children"><a class="reference internal" href="oi_cli2.html">oi_cli2 package</a><input aria-label="Toggle navigation of oi_cli2 package" checked="" class="toctree-checkbox" id="toctree-checkbox-4" name="toctree-checkbox-4" role="switch" type="checkbox"/><label for="toctree-checkbox-4"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul class="current">
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.abstract.html">oi_cli2.abstract package</a></li>
-<li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">oi_cli2.cli package</a><input checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
-<li class="toctree-l4 has-children"><a class="reference internal" href="oi_cli2.cli.adaptor.html">oi_cli2.cli.adaptor package</a><input class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 current has-children current-page"><a class="current reference internal" href="#">oi_cli2.cli package</a><input aria-label="Toggle navigation of oi_cli2.cli package" checked="" class="toctree-checkbox" id="toctree-checkbox-5" name="toctree-checkbox-5" role="switch" type="checkbox"/><label for="toctree-checkbox-5"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
+<li class="toctree-l4 has-children"><a class="reference internal" href="oi_cli2.cli.adaptor.html">oi_cli2.cli.adaptor package</a><input aria-label="Toggle navigation of oi_cli2.cli.adaptor package" class="toctree-checkbox" id="toctree-checkbox-6" name="toctree-checkbox-6" role="switch" type="checkbox"/><label for="toctree-checkbox-6"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l5"><a class="reference internal" href="oi_cli2.cli.adaptor.Codeforces.html">oi_cli2.cli.adaptor.Codeforces package</a></li>
 </ul>
 </li>
@@ -184,7 +224,7 @@
 </li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.core.html">oi_cli2.core package</a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.model.html">oi_cli2.model package</a></li>
-<li class="toctree-l3 has-children"><a class="reference internal" href="oi_cli2.utils.html">oi_cli2.utils package</a><input class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><div class="visually-hidden">Toggle child pages in navigation</div><i class="icon"><svg><use href="#svg-arrow-right"></use></svg></i></label><ul>
+<li class="toctree-l3 has-children"><a class="reference internal" href="oi_cli2.utils.html">oi_cli2.utils package</a><input aria-label="Toggle navigation of oi_cli2.utils package" class="toctree-checkbox" id="toctree-checkbox-7" name="toctree-checkbox-7" role="switch" type="checkbox"/><label for="toctree-checkbox-7"><span class="icon"><svg><use href="#svg-arrow-right"></use></svg></span></label><ul>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.consts.html">oi_cli2.utils.consts package</a></li>
 </ul>
 </li>
@@ -211,25 +251,29 @@
           <span>Back to top</span>
         </a>
         <div class="content-icon-container">
-          
+          <div class="view-this-page">
+  <a class="muted-link" href="_sources/oi_cli2.cli.rst.txt" title="View this page">
+    <svg><use href="#svg-eye"></use></svg>
+    <span class="visually-hidden">View this page</span>
+  </a>
+</div>
 <div class="theme-toggle-container theme-toggle-content">
-            <button class="theme-toggle">
-              <div class="visually-hidden">Toggle Light / Dark / Auto color theme</div>
-              <svg class="theme-icon-when-auto"><use href="#svg-sun-half"></use></svg>
+            <button class="theme-toggle" aria-label="Toggle Light / Dark / Auto color theme">
+              <svg class="theme-icon-when-auto-light"><use href="#svg-sun-with-moon"></use></svg>
+              <svg class="theme-icon-when-auto-dark"><use href="#svg-moon-with-sun"></use></svg>
               <svg class="theme-icon-when-dark"><use href="#svg-moon"></use></svg>
               <svg class="theme-icon-when-light"><use href="#svg-sun"></use></svg>
             </button>
           </div>
           <label class="toc-overlay-icon toc-content-icon" for="__toc">
-            <div class="visually-hidden">Toggle table of contents sidebar</div>
-            <i class="icon"><svg><use href="#svg-toc"></use></svg></i>
+            <span class="icon"><svg><use href="#svg-toc"></use></svg></span>
           </label>
         </div>
-        <article role="main">
+        <article role="main" id="furo-main-content">
           <section id="oi-cli2-cli-package">
-<h1>oi_cli2.cli package<a class="headerlink" href="#oi-cli2-cli-package" title="Permalink to this heading">#</a></h1>
+<h1>oi_cli2.cli package<a class="headerlink" href="#oi-cli2-cli-package" title="Link to this heading">¶</a></h1>
 <section id="subpackages">
-<h2>Subpackages<a class="headerlink" href="#subpackages" title="Permalink to this heading">#</a></h2>
+<h2>Subpackages<a class="headerlink" href="#subpackages" title="Link to this heading">¶</a></h2>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="oi_cli2.cli.adaptor.html">oi_cli2.cli.adaptor package</a><ul>
@@ -246,9 +290,40 @@
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#submodules">Submodules</a></li>
-<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.AtCoderAdaptor">oi_cli2.cli.adaptor.AtCoderAdaptor module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.AtCoder_printList">oi_cli2.cli.adaptor.AtCoder_printList module</a></li>
-<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.ojman">oi_cli2.cli.adaptor.ojman module</a></li>
+<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.AtCoderAdaptor">oi_cli2.cli.adaptor.AtCoderAdaptor module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder"><code class="docutils literal notranslate"><span class="pre">AtCoder</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.async_get_contest_meta"><code class="docutils literal notranslate"><span class="pre">AtCoder.async_get_contest_meta()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.async_get_result_yield"><code class="docutils literal notranslate"><span class="pre">AtCoder.async_get_result_yield()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.async_problem"><code class="docutils literal notranslate"><span class="pre">AtCoder.async_problem()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.cid2url"><code class="docutils literal notranslate"><span class="pre">AtCoder.cid2url()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.get_contest_meta"><code class="docutils literal notranslate"><span class="pre">AtCoder.get_contest_meta()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.get_language"><code class="docutils literal notranslate"><span class="pre">AtCoder.get_language()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.login_website"><code class="docutils literal notranslate"><span class="pre">AtCoder.login_website()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.print_contest_list"><code class="docutils literal notranslate"><span class="pre">AtCoder.print_contest_list()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.print_friends_standing"><code class="docutils literal notranslate"><span class="pre">AtCoder.print_friends_standing()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.problem"><code class="docutils literal notranslate"><span class="pre">AtCoder.problem()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.submit_code"><code class="docutils literal notranslate"><span class="pre">AtCoder.submit_code()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtcoderGen"><code class="docutils literal notranslate"><span class="pre">AtcoderGen()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.s2str"><code class="docutils literal notranslate"><span class="pre">s2str()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.transform_Result"><code class="docutils literal notranslate"><span class="pre">transform_Result()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.AtCoder_printList">oi_cli2.cli.adaptor.AtCoder_printList module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.full_url"><code class="docutils literal notranslate"><span class="pre">full_url()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.min2str"><code class="docutils literal notranslate"><span class="pre">min2str()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.printData"><code class="docutils literal notranslate"><span class="pre">printData()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor.ojman">oi_cli2.cli.adaptor.ojman module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager"><code class="docutils literal notranslate"><span class="pre">OJManager</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.createOj"><code class="docutils literal notranslate"><span class="pre">OJManager.createOj()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.regOj"><code class="docutils literal notranslate"><span class="pre">OJManager.regOj()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 <li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.adaptor.html#module-oi_cli2.cli.adaptor">Module contents</a></li>
 </ul>
 </li>
@@ -256,85 +331,85 @@
 </div>
 </section>
 <section id="submodules">
-<h2>Submodules<a class="headerlink" href="#submodules" title="Permalink to this heading">#</a></h2>
+<h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.account">
-<span id="oi-cli2-cli-account-module"></span><h2>oi_cli2.cli.account module<a class="headerlink" href="#module-oi_cli2.cli.account" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-account-module"></span><h2>oi_cli2.cli.account module<a class="headerlink" href="#module-oi_cli2.cli.account" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.analyze">
-<span id="oi-cli2-cli-analyze-module"></span><h2>oi_cli2.cli.analyze module<a class="headerlink" href="#module-oi_cli2.cli.analyze" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-analyze-module"></span><h2>oi_cli2.cli.analyze module<a class="headerlink" href="#module-oi_cli2.cli.analyze" title="Link to this heading">¶</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.analyze.analyze">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">db</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.analyze.analyze_list">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_list" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_list</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_list"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_list" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.analyze.analyze_modify">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_modify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_modify"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_modify" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_modify</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_modify"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_modify" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.analyze.analyze_new">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_new"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_new" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.analyze.</span></span><span class="sig-name descname"><span class="pre">analyze_new</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">tm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.analyze.AnalyzeManager" title="oi_cli2.utils.analyze.AnalyzeManager"><span class="pre">AnalyzeManager</span></a></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/analyze.html#analyze_new"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.analyze.analyze_new" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
 <section id="module-oi_cli2.cli.completion">
-<span id="oi-cli2-cli-completion-module"></span><h2>oi_cli2.cli.completion module<a class="headerlink" href="#module-oi_cli2.cli.completion" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-completion-module"></span><h2>oi_cli2.cli.completion module<a class="headerlink" href="#module-oi_cli2.cli.completion" title="Link to this heading">¶</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.completion.platformKey">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.completion.</span></span><span class="sig-name descname"><span class="pre">platformKey</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/completion.html#platformKey"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.completion.platformKey" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.completion.</span></span><span class="sig-name descname"><span class="pre">platformKey</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">Any</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/completion.html#platformKey"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.completion.platformKey" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
 <section id="module-oi_cli2.cli.config">
-<span id="oi-cli2-cli-config-module"></span><h2>oi_cli2.cli.config module<a class="headerlink" href="#module-oi_cli2.cli.config" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-config-module"></span><h2>oi_cli2.cli.config module<a class="headerlink" href="#module-oi_cli2.cli.config" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.constant">
-<span id="oi-cli2-cli-constant-module"></span><h2>oi_cli2.cli.constant module<a class="headerlink" href="#module-oi_cli2.cli.constant" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-constant-module"></span><h2>oi_cli2.cli.constant module<a class="headerlink" href="#module-oi_cli2.cli.constant" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.contest">
-<span id="oi-cli2-cli-contest-module"></span><h2>oi_cli2.cli.contest module<a class="headerlink" href="#module-oi_cli2.cli.contest" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-contest-module"></span><h2>oi_cli2.cli.contest module<a class="headerlink" href="#module-oi_cli2.cli.contest" title="Link to this heading">¶</a></h2>
 <dl class="py class">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.VisitStatus">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">VisitStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#VisitStatus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus" title="Permalink to this definition">#</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">VisitStatus</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#VisitStatus"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Enum</span></code></p>
 <p>An enumeration.</p>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.VisitStatus.BEFORE">
-<span class="sig-name descname"><span class="pre">BEFORE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.BEFORE" title="Permalink to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">BEFORE</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">1</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.BEFORE" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.VisitStatus.FAILED">
-<span class="sig-name descname"><span class="pre">FAILED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.FAILED" title="Permalink to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">FAILED</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.FAILED" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.VisitStatus.SUCCESS">
-<span class="sig-name descname"><span class="pre">SUCCESS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.SUCCESS" title="Permalink to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">SUCCESS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">2</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.SUCCESS" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.VisitStatus.TIMEOUT">
-<span class="sig-name descname"><span class="pre">TIMEOUT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.TIMEOUT" title="Permalink to this definition">#</a></dt>
+<span class="sig-name descname"><span class="pre">TIMEOUT</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">3</span></em><a class="headerlink" href="#oi_cli2.cli.contest.VisitStatus.TIMEOUT" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.all_visit">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">all_visit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#all_visit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.all_visit" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">all_visit</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#all_visit"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.all_visit" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.async_fetch">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">async_fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contestid</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#async_fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.async_fetch" title="Permalink to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">async_fetch</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">contestid</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">None</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#async_fetch"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.async_fetch" title="Link to this definition">¶</a></dt>
 <dd><p>Fetch a contest(problems and testcases)</p>
 <p>PLATFORM    e.g. AtCoder, Codeforces</p>
 <p>CONTESTID   The id in the url, e.g. Codeforces(1122),AtCoder(abc230)</p>
@@ -342,68 +417,85 @@
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.createDir">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">createDir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">contest_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">problems</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.ProblemMeta.ProblemMeta" title="oi_cli2.model.ProblemMeta.ProblemMeta"><span class="pre">ProblemMeta</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#createDir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.createDir" title="Permalink to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">createDir</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">contest_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">problems</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.ProblemMeta.ProblemMeta" title="oi_cli2.model.ProblemMeta.ProblemMeta"><span class="pre">ProblemMeta</span></a><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#createDir"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.createDir" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.create_problem">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">create_problem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.ProblemMeta.ProblemMeta" title="oi_cli2.model.ProblemMeta.ProblemMeta"><span class="pre">ProblemMeta</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">contest_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">updater</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#create_problem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.create_problem" title="Permalink to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">create_problem</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">data</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pm</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.ProblemMeta.ProblemMeta" title="oi_cli2.model.ProblemMeta.ProblemMeta"><span class="pre">ProblemMeta</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">contest_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">updater</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#create_problem"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.create_problem" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.contest.generate_table">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">generate_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Table</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#generate_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.generate_table" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.contest.</span></span><span class="sig-name descname"><span class="pre">generate_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">result</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Table</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/contest.html#generate_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.contest.generate_table" title="Link to this definition">¶</a></dt>
 <dd><p>Generate new table.</p>
 </dd></dl>
 
 </section>
 <section id="module-oi_cli2.cli.init">
-<span id="oi-cli2-cli-init-module"></span><h2>oi_cli2.cli.init module<a class="headerlink" href="#module-oi_cli2.cli.init" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-init-module"></span><h2>oi_cli2.cli.init module<a class="headerlink" href="#module-oi_cli2.cli.init" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.lang">
-<span id="oi-cli2-cli-lang-module"></span><h2>oi_cli2.cli.lang module<a class="headerlink" href="#module-oi_cli2.cli.lang" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-lang-module"></span><h2>oi_cli2.cli.lang module<a class="headerlink" href="#module-oi_cli2.cli.lang" title="Link to this heading">¶</a></h2>
 </section>
-<section id="oi-cli2-cli-main-module">
-<h2>oi_cli2.cli.main module<a class="headerlink" href="#oi-cli2-cli-main-module" title="Permalink to this heading">#</a></h2>
+<section id="module-oi_cli2.cli.main">
+<span id="oi-cli2-cli-main-module"></span><h2>oi_cli2.cli.main module<a class="headerlink" href="#module-oi_cli2.cli.main" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.problem">
-<span id="oi-cli2-cli-problem-module"></span><h2>oi_cli2.cli.problem module<a class="headerlink" href="#module-oi_cli2.cli.problem" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-problem-module"></span><h2>oi_cli2.cli.problem module<a class="headerlink" href="#module-oi_cli2.cli.problem" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.reg_list">
-<span id="oi-cli2-cli-reg-list-module"></span><h2>oi_cli2.cli.reg_list module<a class="headerlink" href="#module-oi_cli2.cli.reg_list" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-reg-list-module"></span><h2>oi_cli2.cli.reg_list module<a class="headerlink" href="#module-oi_cli2.cli.reg_list" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli.submit">
-<span id="oi-cli2-cli-submit-module"></span><h2>oi_cli2.cli.submit module<a class="headerlink" href="#module-oi_cli2.cli.submit" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-submit-module"></span><h2>oi_cli2.cli.submit module<a class="headerlink" href="#module-oi_cli2.cli.submit" title="Link to this heading">¶</a></h2>
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.submit.async_watch_result">
-<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">async_watch_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">problem_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#async_watch_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.async_watch_result" title="Permalink to this definition">#</a></dt>
+<em class="property"><span class="k"><span class="pre">async</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">async_watch_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">problem_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#async_watch_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.async_watch_result" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.submit.generate_submission_table">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">generate_submission_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Table</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#generate_submission_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.generate_submission_table" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">generate_submission_table</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">res</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Table</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#generate_submission_table"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.generate_submission_table" title="Link to this definition">¶</a></dt>
 <dd><p>Make a new submission table.</p>
 </dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.submit.submit_parser">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">submit_parser</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Account.Account" title="oi_cli2.model.Account.Account"><span class="pre">Account</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#submit_parser"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.submit_parser" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">submit_parser</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Account.Account" title="oi_cli2.model.Account.Account"><span class="pre">Account</span></a><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#submit_parser"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.submit_parser" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.submit.watch_result">
-<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">watch_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">problem_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#watch_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.watch_result" title="Permalink to this definition">#</a></dt>
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.submit.</span></span><span class="sig-name descname"><span class="pre">watch_result</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">oj</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">problem_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Result.SubmissionResult" title="oi_cli2.model.Result.SubmissionResult"><span class="pre">SubmissionResult</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/submit.html#watch_result"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.submit.watch_result" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 </section>
-<section id="oi-cli2-cli-t3st-module">
-<h2>oi_cli2.cli.t3st module<a class="headerlink" href="#oi-cli2-cli-t3st-module" title="Permalink to this heading">#</a></h2>
+<section id="module-oi_cli2.cli.t3st">
+<span id="oi-cli2-cli-t3st-module"></span><h2>oi_cli2.cli.t3st module<a class="headerlink" href="#module-oi_cli2.cli.t3st" title="Link to this heading">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="oi_cli2.cli.t3st.t3st_main">
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.t3st.</span></span><span class="sig-name descname"><span class="pre">t3st_main</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_out_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/t3st.html#t3st_main"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.t3st.t3st_main" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py function">
+<dt class="sig sig-object py" id="oi_cli2.cli.t3st.tester">
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.t3st.</span></span><span class="sig-name descname"><span class="pre">tester</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">in_out_list</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">list</span><span class="p"><span class="pre">[</span></span><span class="pre">tuple</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">work_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">test_files</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">List</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">template</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.Template.Template" title="oi_cli2.model.Template.Template"><span class="pre">Template</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">diff_fn</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Callable</span><span class="p"><span class="pre">[</span></span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">None</span><span class="p"><span class="pre">]</span></span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/t3st.html#tester"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.t3st.tester" title="Link to this definition">¶</a></dt>
+<dd><p>all path is abspath</p>
+<ul class="simple">
+<li><p>copy code into work_folder</p></li>
+<li><p>run compilation command</p></li>
+<li><p>run binary with std_in and user output into work_folder</p></li>
+<li><p>compare std_out with user_out</p></li>
+</ul>
+</dd></dl>
+
 </section>
 <section id="module-oi_cli2.cli.template">
-<span id="oi-cli2-cli-template-module"></span><h2>oi_cli2.cli.template module<a class="headerlink" href="#module-oi_cli2.cli.template" title="Permalink to this heading">#</a></h2>
+<span id="oi-cli2-cli-template-module"></span><h2>oi_cli2.cli.template module<a class="headerlink" href="#module-oi_cli2.cli.template" title="Link to this heading">¶</a></h2>
 </section>
 <section id="module-oi_cli2.cli">
-<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-oi_cli2.cli" title="Permalink to this heading">#</a></h2>
+<span id="module-contents"></span><h2>Module contents<a class="headerlink" href="#module-oi_cli2.cli" title="Link to this heading">¶</a></h2>
 </section>
 </section>
 
@@ -466,18 +558,51 @@
 <li><a class="reference internal" href="#subpackages">Subpackages</a></li>
 <li><a class="reference internal" href="#submodules">Submodules</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.account">oi_cli2.cli.account module</a></li>
-<li><a class="reference internal" href="#module-oi_cli2.cli.analyze">oi_cli2.cli.analyze module</a></li>
-<li><a class="reference internal" href="#module-oi_cli2.cli.completion">oi_cli2.cli.completion module</a></li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.analyze">oi_cli2.cli.analyze module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.analyze.analyze"><code class="docutils literal notranslate"><span class="pre">analyze()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.analyze.analyze_list"><code class="docutils literal notranslate"><span class="pre">analyze_list()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.analyze.analyze_modify"><code class="docutils literal notranslate"><span class="pre">analyze_modify()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.analyze.analyze_new"><code class="docutils literal notranslate"><span class="pre">analyze_new()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.completion">oi_cli2.cli.completion module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.completion.platformKey"><code class="docutils literal notranslate"><span class="pre">platformKey()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.config">oi_cli2.cli.config module</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.constant">oi_cli2.cli.constant module</a></li>
-<li><a class="reference internal" href="#module-oi_cli2.cli.contest">oi_cli2.cli.contest module</a></li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.contest">oi_cli2.cli.contest module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.VisitStatus"><code class="docutils literal notranslate"><span class="pre">VisitStatus</span></code></a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.VisitStatus.BEFORE"><code class="docutils literal notranslate"><span class="pre">VisitStatus.BEFORE</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.VisitStatus.FAILED"><code class="docutils literal notranslate"><span class="pre">VisitStatus.FAILED</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.VisitStatus.SUCCESS"><code class="docutils literal notranslate"><span class="pre">VisitStatus.SUCCESS</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.VisitStatus.TIMEOUT"><code class="docutils literal notranslate"><span class="pre">VisitStatus.TIMEOUT</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.all_visit"><code class="docutils literal notranslate"><span class="pre">all_visit()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.async_fetch"><code class="docutils literal notranslate"><span class="pre">async_fetch()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.createDir"><code class="docutils literal notranslate"><span class="pre">createDir()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.create_problem"><code class="docutils literal notranslate"><span class="pre">create_problem()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.contest.generate_table"><code class="docutils literal notranslate"><span class="pre">generate_table()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.init">oi_cli2.cli.init module</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.lang">oi_cli2.cli.lang module</a></li>
-<li><a class="reference internal" href="#oi-cli2-cli-main-module">oi_cli2.cli.main module</a></li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.main">oi_cli2.cli.main module</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.problem">oi_cli2.cli.problem module</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.reg_list">oi_cli2.cli.reg_list module</a></li>
-<li><a class="reference internal" href="#module-oi_cli2.cli.submit">oi_cli2.cli.submit module</a></li>
-<li><a class="reference internal" href="#oi-cli2-cli-t3st-module">oi_cli2.cli.t3st module</a></li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.submit">oi_cli2.cli.submit module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.submit.async_watch_result"><code class="docutils literal notranslate"><span class="pre">async_watch_result()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.submit.generate_submission_table"><code class="docutils literal notranslate"><span class="pre">generate_submission_table()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.submit.submit_parser"><code class="docutils literal notranslate"><span class="pre">submit_parser()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.submit.watch_result"><code class="docutils literal notranslate"><span class="pre">watch_result()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-oi_cli2.cli.t3st">oi_cli2.cli.t3st module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.t3st.t3st_main"><code class="docutils literal notranslate"><span class="pre">t3st_main()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.cli.t3st.tester"><code class="docutils literal notranslate"><span class="pre">tester()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.template">oi_cli2.cli.template module</a></li>
 <li><a class="reference internal" href="#module-oi_cli2.cli">Module contents</a></li>
 </ul>
@@ -491,11 +616,9 @@
       
     </aside>
   </div>
-</div><script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-    <script src="_static/jquery.js"></script>
-    <script src="_static/underscore.js"></script>
-    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-    <script src="_static/doctools.js"></script>
-    <script src="_static/scripts/furo.js"></script>
+</div><script src="_static/documentation_options.js?v=21264a9e"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>
