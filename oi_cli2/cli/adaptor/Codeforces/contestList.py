@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from typing import Dict, Optional
 # from tests.mock.MockHttpUtil import MockHttpUtil
 from rich.console import Console
 from rich.table import Table
@@ -6,10 +7,23 @@ from rich.style import Style
 
 from codeforces_core.contest_list import ContestList
 
+from oi_cli2.utils.fetchStatus import FetchStatus
+
 timeFmt = "%b/%d/%Y %H:%M"
 
 
-def printData(cl: ContestList):
+def _format_fetch_status(status: Optional[FetchStatus]) -> str:
+  if status is None or status.total == 0:
+    return '-'
+  if status.complete:
+    return f'[green]Complete ({status.succeeded}/{status.total})'
+  if status.succeeded == 0:
+    return f'[red]Failed (0/{status.total})'
+  return f'[yellow]Partial ({status.succeeded}/{status.total})'
+
+
+def printData(cl: ContestList, fetch_statuses: Optional[Dict[str, FetchStatus]] = None):
+  fetch_statuses = fetch_statuses or {}
   # print(html)
   cur = cl.upcomming
   his = cl.history
@@ -24,6 +38,7 @@ def printData(cl: ContestList):
   table.add_column("Participants")
   table.add_column("Registered")
   table.add_column("Id", style="magenta")
+  table.add_column("Fetched")
 
   for item in cur:
     startTime = datetime.fromtimestamp(item.start)
@@ -48,6 +63,7 @@ def printData(cl: ContestList):
         item.participants,  # tds[5].get_text().strip(),
         registered,
         str(item.id),  # tds[5].get_text().strip(),
+        _format_fetch_status(fetch_statuses.get(str(item.id))),
         style=Style(bgcolor=bgcolor))
 
   console.print(table)
@@ -60,6 +76,7 @@ def printData(cl: ContestList):
   table.add_column("Length")
   table.add_column("Participants")
   table.add_column("Id", style="magenta")
+  table.add_column("Fetched")
 
   for i in range(min(10, len(his))):
     item = his[i]
@@ -72,6 +89,7 @@ def printData(cl: ContestList):
         item.length,  # tds[3].get_text().strip(),
         item.participants,  # tds[5].get_text().strip(),
         str(item.id),  # tds[5].get_text().strip(),
+        _format_fetch_status(fetch_statuses.get(str(item.id))),
     )
 
   console.print(table)

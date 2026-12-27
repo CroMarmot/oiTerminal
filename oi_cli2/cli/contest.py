@@ -29,6 +29,7 @@ from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.fetchStatus import save_fetch_status
 from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.settings import LAYOUT
 
@@ -144,6 +145,20 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
     logger.error(type(oj).__name__ + ' has no default template, run `oi config template` first')
     return None
 
+  def save_status(result) -> None:
+    problems_status = {}
+    for pid, visit, parsed in result:
+      if visit == VisitStatus.SUCCESS and parsed:
+        problems_status[pid] = 'ok'
+      elif visit == VisitStatus.TIMEOUT:
+        problems_status[pid] = 'timeout'
+      else:
+        problems_status[pid] = 'failed'
+    try:
+      save_fetch_status(config_folder, type(oj).__name__, contest_id, problems_status)
+    except Exception as e:
+      logger.error(f'Failed to save fetch status: {e}')
+
   async def sync_oj():  # use thread
     logger.info("sync oj")
     # ID, Fetched, success
@@ -166,6 +181,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
         task.start()
       for t in tasks:  # wait all task finished
         t.join()
+    save_status(result)
     return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
   async def async_oj():  # use async/await
@@ -182,6 +198,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
       await asyncio.gather(*tasks)  # wait all task finished
 
     live.update(generate_table(result), refresh=True)
+    save_status(result)
     return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
   if oj.__class__.__name__ == 'AtCoder':

@@ -334,7 +334,14 @@ class Codeforces(BaseOj):
       self.logger.debug(e)
     result = await async_contest_list(http=self.http)
     from .contestList import printData
-    printData(result)
+    from oi_cli2.utils.fetchStatus import load_platform_fetch_statuses
+    try:
+      config_folder = Provider2().get(DI_CFG)
+      fetch_statuses = load_platform_fetch_statuses(config_folder, type(self).__name__)
+    except Exception as e:
+      self.logger.debug(e)
+      fetch_statuses = {}
+    printData(result, fetch_statuses)
     return True
 
   def get_contest_meta(self, contest_id: str) -> ContestMeta:

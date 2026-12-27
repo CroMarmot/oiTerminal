@@ -20,6 +20,7 @@ class LayoutSettings(BaseModel):
   cookies_file: str = 'cookies.json'
   lang_file: str = 'lang.json'
   state_file: str = 'state.json'
+  fetch_status_file: str = 'fetch_status.json'
   log_file: str = 'oiTerminal.log'
   template_source_dir: str = 'template'
   codeforces_cookie_suffix: str = '_cookies'
