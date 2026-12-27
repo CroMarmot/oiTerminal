@@ -5,7 +5,7 @@ auto generate from code
 
 .. code-block::
 
-    sphinx-apidoc -f -o docs/ . tests setup.py testlogin.py
+    uv run --group docs sphinx-apidoc -f -o docs/ . tests setup.py testlogin.py
 
 This will force overwriting the files list below
 
@@ -29,8 +29,7 @@ Generate static html doc
 
 .. code-block::
 
-    cd docs
-    make html
+    uv run --group docs sphinx-build -b html docs docs/_build/html
 
 The output file is at ``./docs/_build/html/``
 
@@ -39,5 +38,4 @@ Live doc
 
 .. code-block::
 
-    cd docs
-    sphinx-autobuild . ./_build/html/
+    uv run --group docs sphinx-autobuild docs docs/_build/html --port 8001

@@ -273,7 +273,7 @@
           <section id="doc">
 <h1>Doc<a class="headerlink" href="#doc" title="Link to this heading">¶</a></h1>
 <p>auto generate from code</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">sphinx</span><span class="o">-</span><span class="n">apidoc</span> <span class="o">-</span><span class="n">f</span> <span class="o">-</span><span class="n">o</span> <span class="n">docs</span><span class="o">/</span> <span class="o">.</span> <span class="n">tests</span> <span class="n">setup</span><span class="o">.</span><span class="n">py</span> <span class="n">testlogin</span><span class="o">.</span><span class="n">py</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="o">--</span><span class="n">group</span> <span class="n">docs</span> <span class="n">sphinx</span><span class="o">-</span><span class="n">apidoc</span> <span class="o">-</span><span class="n">f</span> <span class="o">-</span><span class="n">o</span> <span class="n">docs</span><span class="o">/</span> <span class="o">.</span> <span class="n">tests</span> <span class="n">setup</span><span class="o">.</span><span class="n">py</span> <span class="n">testlogin</span><span class="o">.</span><span class="n">py</span>
 </pre></div>
 </div>
 <p>This will force overwriting the files list below</p>
@@ -293,16 +293,14 @@
 </div>
 <section id="generate-static-html-doc">
 <h2>Generate static html doc<a class="headerlink" href="#generate-static-html-doc" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="n">docs</span>
-<span class="n">make</span> <span class="n">html</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="o">--</span><span class="n">group</span> <span class="n">docs</span> <span class="n">sphinx</span><span class="o">-</span><span class="n">build</span> <span class="o">-</span><span class="n">b</span> <span class="n">html</span> <span class="n">docs</span> <span class="n">docs</span><span class="o">/</span><span class="n">_build</span><span class="o">/</span><span class="n">html</span>
 </pre></div>
 </div>
 <p>The output file is at <code class="docutils literal notranslate"><span class="pre">./docs/_build/html/</span></code></p>
 </section>
 <section id="live-doc">
 <h2>Live doc<a class="headerlink" href="#live-doc" title="Link to this heading">¶</a></h2>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">cd</span> <span class="n">docs</span>
-<span class="n">sphinx</span><span class="o">-</span><span class="n">autobuild</span> <span class="o">.</span> <span class="o">./</span><span class="n">_build</span><span class="o">/</span><span class="n">html</span><span class="o">/</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">uv</span> <span class="n">run</span> <span class="o">--</span><span class="n">group</span> <span class="n">docs</span> <span class="n">sphinx</span><span class="o">-</span><span class="n">autobuild</span> <span class="n">docs</span> <span class="n">docs</span><span class="o">/</span><span class="n">_build</span><span class="o">/</span><span class="n">html</span> <span class="o">--</span><span class="n">port</span> <span class="mi">8001</span>
 </pre></div>
 </div>
 </section>
