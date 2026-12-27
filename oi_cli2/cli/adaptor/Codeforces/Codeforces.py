@@ -1,11 +1,11 @@
 import asyncio
 import logging
 import os
-from typing import Any, Tuple, AsyncIterator
+from typing import Any, Optional, Tuple, AsyncIterator
 
 from requests.exceptions import ReadTimeout, ConnectTimeout
 
-from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY, GREEN, DEFAULT
+from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult
 from oi_cli2.model.LangKV import LangKV
@@ -28,6 +28,20 @@ from codeforces_core.submit import async_submit, transform_submission, async_fet
 from codeforces_core.url import pid2url, pid2split, problem_url_parse
 from codeforces_core.websocket import create_contest_ws_task_yield
 
+INVALID_CREDENTIALS_INDICATORS = (
+    'invalid handle/email or password',
+    'invalid handle or password',
+    'for__password',
+    'invalid password',
+)
+
+
+def _is_invalid_credentials_html(html: Optional[str]) -> bool:
+  if not html:
+    return False
+  lowered = html.lower()
+  return any(indicator in lowered for indicator in INVALID_CREDENTIALS_INDICATORS)
+
 
 class Codeforces(BaseOj):
 
@@ -39,6 +53,7 @@ class Codeforces(BaseOj):
     self.account: Account = account
     self.http = http_util
     self.api_sub_logger: logging.Logger = logging.getLogger(f'{APP_NAME}.yxr-cf-core')
+    self.login_fail_reason: Optional[str] = None
 
   async def init(self) -> None:
     await self.http.open_session()
@@ -94,12 +109,13 @@ class Codeforces(BaseOj):
   async def async_login_website(self, force=False) -> bool:  # return successful
     if hasattr(self.http, 'cloudflare_blocked'):
       self.http.cloudflare_blocked = False
+    self.login_fail_reason = None
     if not force:
       # try using cookies
-      self.logger.info(f"{GREEN}Checking Log in {DEFAULT}")
+      self.logger.info("Checking Log in")
       try:
         if await self.async_is_login():
-          self.logger.info(f"{GREEN}{self.account.account} is Logged in {Codeforces.__name__}{DEFAULT}")
+          self.logger.info(f"{self.account.account} is Logged in {Codeforces.__name__}")
           return True
       except (ReadTimeout, ConnectTimeout) as e:
         self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
@@ -110,15 +126,25 @@ class Codeforces(BaseOj):
           self.logger.exception(e)
 
     try:
-      self.logger.debug(f"{GREEN}{self.account.account} Logining {Codeforces.__name__}{DEFAULT}")
+      self.logger.debug(f"{self.account.account} Logining {Codeforces.__name__}")
 
-      return (await async_login(http=self.http,
-                                handle=self.account.account,
-                                password=AESCipher(CIPHER_KEY).decrypt(self.account.password))).success
+      result = await async_login(http=self.http,
+                                 handle=self.account.account,
+                                 password=AESCipher(CIPHER_KEY).decrypt(self.account.password))
+      if result.success:
+        return True
+      if getattr(self.http, 'cloudflare_blocked', False):
+        self.login_fail_reason = 'cloudflare'
+      elif _is_invalid_credentials_html(result.html):
+        self.login_fail_reason = 'invalid_credentials'
+      else:
+        self.login_fail_reason = 'unknown'
+      return False
     except (ReadTimeout, ConnectTimeout) as e:
       self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
     except Exception as e:
       if getattr(self.http, 'cloudflare_blocked', False):
+        self.login_fail_reason = 'cloudflare'
         self.logger.debug('Cloudflare challenge detected during login')
       else:
         self.logger.exception(e)

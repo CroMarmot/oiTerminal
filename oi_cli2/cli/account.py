@@ -67,11 +67,10 @@ def new(ctx, platform, account, default_) -> None:
 @account.command()
 @click.argument("platform")
 @click.argument("account")
-@click.option("-p", "--password", "changepassword", is_flag=True, help='Change account password.')
 @click.option("-d", "--default", "default_", is_flag=True, help='Set account as default account in the oj platform.')
 @click.pass_context
-def modify(ctx, platform, account, changepassword: bool, default_):
-  """Modify a specific account default status or change password
+def modify(ctx, platform, account, default_):
+  """Modify a specific account password or default status
 
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -81,10 +80,7 @@ def modify(ctx, platform, account, changepassword: bool, default_):
   provider = ctx.obj[DI_PROVIDER]
   logger: logging.Logger = provider.get(DI_LOGGER)
   am: AccountManager = provider.get(DI_ACCMAN)
-  if changepassword:
-    password = getpass.getpass("Password:")
-  else:
-    password = None
+  password = getpass.getpass("Password:")
 
   if not am.modify(platform=platform, account=account, password=password, default=default_):
     logger.error('Modify Account Failed.')
@@ -135,7 +131,7 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
     except Exception as e:
       console.print(f'[red bold]{e}')
       return False
-    console.print(f'[green bold]No account specified, using default account [{acc.account}]')
+    console.print(f'No account specified, using default account [{acc.account}]')
   else:
     acc = am.get_account(platform=platform, account=account)
     if acc is None:
@@ -147,12 +143,20 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
   except Exception as e:
     logger.exception(e)
     raise e
-  console.print(f"[green bold]{platform} Logging with {acc.account} ...")
-  ok = oj.login_website(force=True)
+  console.print(f"{platform} Logging with {acc.account} ...")
+  ok = oj.login_website()
   if ok:
     console.print(f"[green bold]Successful login.")
   else:
-    console.print(f"[red bold]Login failed.")
-    console.print("[yellow]If login is blocked by Cloudflare, see the docs for Cloudflare bypass:")
-    console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
+    reason = getattr(oj, 'login_fail_reason', None)
+    if reason == 'cloudflare':
+      console.print("[red bold]Login failed: blocked by Cloudflare.")
+      console.print("[yellow]See the docs for Cloudflare bypass:")
+      console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
+    elif reason == 'invalid_credentials':
+      console.print("[red bold]Login failed: Codeforces rejected the account or password.")
+    else:
+      console.print(f"[red bold]Login failed.")
+      console.print("[yellow]If login is blocked by Cloudflare, see the docs for Cloudflare bypass:")
+      console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
   return ok
