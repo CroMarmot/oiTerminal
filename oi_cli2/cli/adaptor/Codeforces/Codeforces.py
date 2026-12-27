@@ -6,6 +6,7 @@ from typing import Any, Optional, Tuple, AsyncIterator
 from requests.exceptions import ReadTimeout, ConnectTimeout
 
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
+from oi_cli2.core.DI import DI_CFG
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult
 from oi_cli2.model.LangKV import LangKV
@@ -15,6 +16,8 @@ from oi_cli2.model.Result import SubmissionResult
 from oi_cli2.model.TestCase import TestCase
 # from oi_cli2.utils.async2sync import iter_over_async
 from oi_cli2.utils.enc import AESCipher
+from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.Provider2 import Provider2
 
 from codeforces_core.account import async_login, async_fetch_logged_in
 from codeforces_core.contest_list import async_contest_list
@@ -187,7 +190,22 @@ class Codeforces(BaseOj):
                                          lang_id=language_id,
                                          logger=self.api_sub_logger)
     self.logger.debug(f'submit_id = {submit_id}')
+    if not submit_id and isinstance(resp, str) and 'Choose valid language' in resp:
+      # TODO: move invalid-language error detection to codeforces_core as an enum error type
+      self.logger.warning('Codeforces rejected the language id; updating cached language list...')
+      await self._auto_sync_language_cache()
     return bool(submit_id)
+
+  async def _auto_sync_language_cache(self) -> None:
+    try:
+      languages = await self.async_get_language()
+      manager = LanguageManager(Provider2().get(DI_CFG), self.logger)
+      cache = manager.save(type(self).__name__, languages)
+      self.logger.warning(
+          f'Language list for {type(self).__name__} updated ({len(cache.languages)} languages). '
+          'Please update template/state.json language id and retry submit.')
+    except Exception as e:
+      self.logger.warning(f'Failed to update language list for {type(self).__name__}: {e}')
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:
     contest_id, problem_key = problem_url_parse(problem_url)
@@ -293,11 +311,13 @@ class Codeforces(BaseOj):
     return self.async_2_sync_session_wrap(lambda: self.async_get_language())
 
   async def async_get_language(self) -> LangKV:
-    await self.async_login_website()
+    if not await self.async_login_website():
+      raise Exception('Login Failed')
     res = await async_language(self.http)
     ret: LangKV = {}
     for item in res:
-      ret[item.value] = item.text
+      if item.value is not None and item.text is not None:
+        ret[item.value] = item.text
     return ret
 
   @staticmethod

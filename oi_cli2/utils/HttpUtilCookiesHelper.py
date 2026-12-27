@@ -3,7 +3,12 @@ from oi_cli2.utils.HttpUtil import HttpUtil
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.consts.ids import DB_COOKIES_ID
 from oi_cli2.utils.db import JsonFileDB
-from requests.utils import dict_from_cookiejar, cookiejar_from_dict
+from requests.cookies import create_cookie
+from requests.utils import dict_from_cookiejar
+
+COOKIE_DOMAINS = {
+    'AtCoder': 'atcoder.jp',
+}
 
 
 class HttpUtilCookiesHelper:
@@ -29,6 +34,9 @@ class HttpUtilCookiesHelper:
     data = db.load(DB_COOKIES_ID.cookies) or {}
     if platform in data:
       if account in data[platform]:
-        http_util.cookies.update(cookiejar_from_dict(data[platform][account]))
+        # 必须带上 domain/path，否则会与服务器下发的新 cookie 形成同名重复，导致 CSRF 校验失败
+        domain = COOKIE_DOMAINS.get(platform, '')
+        for name, value in data[platform][account].items():
+          http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain=domain, path='/'))
         return True
     return False

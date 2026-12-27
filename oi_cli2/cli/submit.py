@@ -12,13 +12,15 @@ from rich.live import Live
 
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.cli.constant import FETCH_RESULT_INTERVAL, STATE_FILE
-from oi_cli2.core.DI import DI_ACCMAN, DI_LOGGER, DI_TEMPMAN
+from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_LOGGER, DI_TEMPMAN
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.Result import SubmissionResult, status_string
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
+from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system='256', style=None)
@@ -92,6 +94,8 @@ def submit_command() -> None:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
   try:
     platform, sid, up_lang, account, code_path, problem_url = submit_parser()
+    config_folder: ConfigFolder = Provider2().get(DI_CFG)
+    LanguageManager(config_folder, logger).validate(platform=platform, lang_id=up_lang, source='state.json')
 
     table = Table().grid()
     table.add_column(min_width=12)

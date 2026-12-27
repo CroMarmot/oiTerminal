@@ -5,10 +5,12 @@ from typing import Optional
 from rich.console import Console
 
 from oi_cli2.cli.adaptor.ojman import OJManager
-from oi_cli2.core.DI import DI_ACCMAN, DI_LOGGER, DI_PROVIDER
+from oi_cli2.core.DI import DI_ACCMAN, DI_DB_COOKIES, DI_LOGGER, DI_PROVIDER
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
+from oi_cli2.utils.consts.ids import DB_COOKIES_ID
+from oi_cli2.utils.db import JsonFileDB
 
 console = Console(color_system='256', style=None)
 
@@ -110,6 +112,46 @@ def delete(ctx, platform, account) -> bool:
   return True
 
 
+@account.command()
+@click.argument("platform")
+@click.argument("account")
+@click.pass_context
+def cookie(ctx, platform: str, account: str) -> None:
+  """Update login cookie for an account
+
+  PLATFORM    Platform Name, (AtCoder,Codeforces)
+
+  ACCOUNT     Account name
+
+  Paste cookie pairs like ``REVEL_SESSION=<value>`` (separate multiple cookies with ``;``)
+  """
+  provider = ctx.obj[DI_PROVIDER]
+  am: AccountManager = provider.get(DI_ACCMAN)
+  acc = am.get_account(platform=platform, account=account)
+  if acc is None:
+    console.print(f'[red bold]Account [{account}] not found')
+    return
+  raw = getpass.getpass("Cookie:")
+  cookies = {}
+  for part in raw.split(';'):
+    part = part.strip()
+    if not part:
+      continue
+    if '=' not in part:
+      console.print('[red bold]Invalid cookie format, expected name=value')
+      return
+    name, value = part.split('=', 1)
+    cookies[name.strip()] = value.strip()
+  if not cookies:
+    console.print('[red bold]No cookie provided')
+    return
+  db: JsonFileDB = provider.get(DI_DB_COOKIES)
+  data = db.load(DB_COOKIES_ID.cookies) or {}
+  data.setdefault(platform, {}).setdefault(account, {}).update(cookies)
+  db.save(DB_COOKIES_ID.cookies, data)
+  console.print("[green bold]Successful cookie update.")
+
+
 @account.command(name="test")
 @click.argument("platform")
 @click.argument("account", required=False)
@@ -155,6 +197,10 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
       console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
     elif reason == 'invalid_credentials':
       console.print("[red bold]Login failed: Codeforces rejected the account or password.")
+    elif platform == 'AtCoder':
+      console.print(f"[red bold]Login failed.")
+      console.print("[yellow]AtCoder login is protected by Cloudflare Turnstile; login at atcoder.jp in browser and update cookie:")
+      console.print(f"[yellow]  oi config account cookie {platform} {acc.account}")
     else:
       console.print(f"[red bold]Login failed.")
       console.print("[yellow]If login is blocked by Cloudflare, see the docs for Cloudflare bypass:")

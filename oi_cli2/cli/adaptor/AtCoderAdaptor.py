@@ -1,6 +1,7 @@
 import logging
 import time
 from typing import List, AsyncIterator
+from requests.cookies import create_cookie
 from rich.console import Console
 from rich.table import Table
 from rich.style import Style
@@ -14,13 +15,15 @@ from ...model.ParseProblemResult import ParsedProblemResult
 from ...model.ProblemMeta import ContestMeta, ProblemMeta
 from ...model.Result import SubmissionResult
 from ...model.TestCase import TestCase
+from ...utils.BrowserSubmit import browser_submit_form
 from ...utils.HtmlTag import HtmlTag
 from ...utils.HttpUtil import HttpUtil
 from ...utils.HttpUtilCookiesHelper import HttpUtilCookiesHelper
 from ...utils.Provider2 import Provider2
 from ...utils.enc import AESCipher
+from ...utils.language import LanguageManager
 from ...abstract.HtmlTagAbstract import HtmlTagAbstract
-from ...core.DI import DI_ACCMAN, DI_HTTP, DI_LOGGER, DI_PROVIDER
+from ...core.DI import DI_ACCMAN, DI_CFG, DI_HTTP, DI_LOGGER, DI_PROVIDER
 
 from ac_core.auth import fetch_login, is_logged_in
 from ac_core.contest import fetch_tasks_meta, ParserProblemResult, fetch_standing, fetch_list
@@ -31,6 +34,24 @@ from ac_core.result import fetch_result, SubmissionResult as CORE_SUB_RES
 from ac_core.language import fetch_language
 
 console = Console(color_system='256', style=None)
+
+ATCODER_INVALID_LANGUAGE_MARKERS = (
+    'invalid language',
+    'language id is invalid',
+    'invalid language id',
+    '提出言語が不正',
+    '言語が不正',
+    '言語が存在しません',
+)
+
+
+def _is_invalid_language_response(resp: HttpRespInterface) -> bool:
+  # TODO: move invalid-language error detection to ac_core as an enum error type
+  text = resp.text or ''
+  lowered = text.lower()
+  if any(marker in lowered for marker in ATCODER_INVALID_LANGUAGE_MARKERS):
+    return True
+  return resp.status_code in (400, 422) and ('language' in lowered or '言語' in text)
 
 
 def s2str(sec: int) -> str:
@@ -84,11 +105,44 @@ class AtCoder(BaseOj):
     self.http_util = http_util
     HttpUtilCookiesHelper.load_cookie(provider=Provider2(), platform=AtCoder.__name__, account=account.account)
 
+  def _clear_atcoder_cookies(self) -> None:
+    jar = self.http_util.cookies
+    for cookie in list(jar):
+      if not cookie.domain or cookie.domain.endswith('atcoder.jp'):
+        jar.clear(cookie.domain, cookie.path, cookie.name)
+
+  def _login_via_browser(self) -> bool:
+    """通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单"""
+    self.logger.debug('Logging in AtCoder via local browser')
+    try:
+      cookies = browser_submit_form(
+          url='https://atcoder.jp/login',
+          fields={
+              '#username': self.account.account,
+              '#password': AESCipher(CIPHER_KEY).decrypt(self.account.password),
+          },
+          submit_selector='#submit',
+          cookie_domain='atcoder.jp',
+      )
+    except Exception as e:
+      self.logger.debug(f'AtCoder login via browser failed: {e}')
+      return False
+    if not cookies:
+      return False
+    for name, value in cookies.items():
+      self.http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain='atcoder.jp', path='/'))
+    return True
+
   def login_website(self, force: bool = False) -> bool:
     if force or not is_logged_in(self.http_util):  # need login
-      if force:
-        self.http_util._request.cookies.clear()
-      ok = fetch_login(self.http_util, self.account.account, AESCipher(CIPHER_KEY).decrypt(self.account.password))
+      # 过期/残留的 REVEL_SESSION 会导致登录页 CSRF 校验失败（REVEL_CSRF: tokens mismatch）
+      self._clear_atcoder_cookies()
+      ok = False
+      if self._login_via_browser():
+        ok = is_logged_in(self.http_util)
+      if not ok:
+        self._clear_atcoder_cookies()
+        ok = fetch_login(self.http_util, self.account.account, AESCipher(CIPHER_KEY).decrypt(self.account.password))
       # if ok:
       # always save cookie
       HttpUtilCookiesHelper.save_cookie(provider=Provider2(), platform=AtCoder.__name__, account=self.account.account)
@@ -135,10 +189,25 @@ class AtCoder(BaseOj):
     if not self.login_website():
       raise Exception('Login Failed')
 
-    return fetch_submit(self.http_util,
+    resp = fetch_submit(self.http_util,
                         problem_url=problem_url,
                         lang_id=language_id,
                         source_code=open(code_path, 'r').read())
+    if _is_invalid_language_response(resp):
+      self.logger.warning('AtCoder rejected the language id; updating cached language list...')
+      self._auto_sync_language_cache()
+    return resp
+
+  def _auto_sync_language_cache(self) -> None:
+    try:
+      languages = self.get_language()
+      manager = LanguageManager(Provider2().get(DI_CFG), self.logger)
+      cache = manager.save(type(self).__name__, languages)
+      self.logger.warning(
+          f'Language list for {type(self).__name__} updated ({len(cache.languages)} languages). '
+          'Please update template/state.json language id and retry submit.')
+    except Exception as e:
+      self.logger.warning(f'Failed to update language list for {type(self).__name__}: {e}')
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:
     while True:
@@ -183,10 +252,13 @@ class AtCoder(BaseOj):
     console.print(table)
 
   def get_language(self) -> LangKV:
+    if not self.login_website():
+      raise Exception('Login Failed')
     results = fetch_language(self.http_util)
     ret: LangKV = {}
     for item in results:
-      ret[item.value] = item.text
+      if item.value is not None and item.text is not None:
+        ret[item.value] = item.text
     return ret
 
   def print_contest_list(self) -> bool:

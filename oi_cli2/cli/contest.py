@@ -29,6 +29,7 @@ from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.language import LanguageManager
 
 # file_util can be any thing , everything is file
 from oi_cli2.utils.template import TemplateManager
@@ -229,6 +230,8 @@ async def async_fetch(platform, contestid) -> None:
   if not template_path.is_file():
     logger.error(f'Template file not found: {template_path}')
     return
+  LanguageManager(config_folder, logger).validate(
+      platform=type(oj).__name__, lang_id=template.uplang, source=f"template '{template.alias}'")
 
   await oj.init()
   try:

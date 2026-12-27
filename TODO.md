@@ -21,4 +21,5 @@
   - MacOS:
     - stack_size
 - [ ] 类似模板类的东西，既然是绑定，不应该让用户手动操作 .oiTerminal 内的文件 所以提示命令应该放到外面
+- [ ] 将 Codeforces / AtCoder 提交时“语言 id 无效”的响应解析从 oiTerminal 适配器迁移到 core 库，并改为枚举错误类型
 

@@ -31,9 +31,9 @@
 
 .. code-block:: bash
     
-    # 使用以下命令检查
-    oi lang AtCoder
-    oi lang Codeforces
+    # 使用以下命令检查（先强制更新本地语言列表缓存）
+    oi lang AtCoder --update
+    oi lang Codeforces --update
     oi config template list --detail
     # 使用以下命令修改
     oi config template modify AtCoder <your template name> --langid <new language id>
@@ -48,32 +48,11 @@
 登录失败 / Cloudflare
 ---------------------
 
-现象：
-
-``oi config account test Codeforces`` 登录失败，日志中出现类似错误：
-
-.. code-block::
-
-    [ERROR]: expected string or bytes-like object, got 'NoneType'
-
-这通常是因为 Codeforces 被 Cloudflare 保护，请求拿到的是 Cloudflare 验证页面而不是登录页面。
-
-本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ 服务：
+Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ 服务：
 
 .. code-block:: bash
 
-    docker run -d --rm \
-      -p 8000:8000 \
-      --name cloudflare-bypass \
-      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-
-    # 查看日志
-    docker logs -f --tail 100 cloudflare-bypass
-
-如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理：
-
-.. code-block:: bash
-
+    # 如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理
     docker run -d --rm \
       -p 8000:8000 \
       -e 'HTTP_PROXY=http://172.17.0.1:12346' \
@@ -88,12 +67,26 @@
     # 默认为空字符串（不启用）；非空时作为直连失败后的回退地址
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
 
-重新执行 ``oi config account test Codeforces``。oiTerminal 默认先直连；只有直连失败（例如被 Cloudflare 拦截）且配置了 ``OI_CLOUDFLARE_BYPASS_URL`` 时，才会通过外部 bypass 服务转发请求。
+.. _atcoder-turnstile-zh:
 
-.. note::
+AtCoder 登录 / Turnstile
+------------------------
 
-    配置 ``OI_CLOUDFLARE_BYPASS_URL`` 只是指定服务地址，并不保证服务已经启动，请先启动外部 bypass 服务。如果配置的服务无法连接，oiTerminal 会提示 bypass 服务未启动。
+AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，``oi`` 会使用本地无头浏览器（`Camoufox <https://github.com/daijro/camoufox>`_）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。
 
-.. note::
+首次登录前需要下载一次浏览器内核：
 
-    外部 bypass 服务默认使用 ``8000`` 端口，因此本地文档服务使用 ``8001`` 端口以避免冲突。
+.. code-block:: bash
+
+    # 在 oiTerminal 项目环境（或安装 oi 的环境中）执行
+    uv run python -m camoufox fetch
+
+浏览器同样会读取 ``HTTP_PROXY`` / ``HTTPS_PROXY`` 环境变量（如果访问 Cloudflare 需要代理）。
+
+如果自动登录仍然失败，可以在自己的浏览器中登录 `atcoder.jp <https://atcoder.jp/login>`_，从开发者工具（Application -> Cookies -> atcoder.jp）复制 ``REVEL_SESSION`` 的值并更新本地 cookie：
+
+.. code-block:: bash
+
+    oi config account cookie AtCoder <account>
+    # 粘贴：REVEL_SESSION=<value>
+    oi config account test AtCoder <account>

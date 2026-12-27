@@ -16,8 +16,10 @@ dependencies = [
   "rich >= 11.0.0",
   "psutil",
   "pydantic >= 2",
-  "yxr-atcoder-core == 0.0.3.5",
-  "yxr-codeforces-core == 0.0.2.4",
+  "camoufox == 0.4.11",
+  "playwright == 1.58.0",
+  "yxr-atcoder-core == 0.0.4.1",
+  "yxr-codeforces-core == 0.0.3.1",
 ]
 readme = "README.md"
 requires-python = ">=3.10"
@@ -74,3 +76,12 @@ testpaths = ["tests"]
 based_on_style = "pep8"
 column_limit = 120
 indent_width = 2
+
+[[tool.uv.index]]
+name = "pypi"
+url = "https://pypi.org/simple"
+explicit = true
+
+[tool.uv.sources]
+yxr-atcoder-core = { index = "pypi" }
+yxr-codeforces-core = { index = "pypi" }
