@@ -1,6 +1,6 @@
 # oiTerminal
 
-[User Doc](https://cromarmot.github.io/oiTerminal/usage0.2/index.html) | [中文版](https://cromarmot.github.io/oiTerminal/zh/usage0.2/index.html)
+[User Doc](https://cromarmot.github.io/oiTerminal/usage0.3/index.html) | [中文版](https://cromarmot.github.io/oiTerminal/zh/usage0.3/index.html)
 
 ## 安装
 

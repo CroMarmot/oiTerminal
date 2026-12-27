@@ -4484,7 +4484,7 @@ wheels = [
 
 [[package]]
 name = "yxr-oi-cli"
-version = "0.2.2.16"
+version = "0.3.0.0"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },

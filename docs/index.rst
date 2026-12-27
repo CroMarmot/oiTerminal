@@ -14,7 +14,7 @@ A simple personal use command line tool for Codeforces and AtCoder
    :caption: Contents:
 
 
-   usage0.2/index
+   usage0.3/index
    dev/index
    modules
 

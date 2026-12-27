@@ -3,8 +3,6 @@ on:
   push:
     branches:
     - master
-    - He 
-    - dev
 
 jobs:
   unit_test:

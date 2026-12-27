@@ -7,7 +7,7 @@
     {%- set en_href = pathto(pagename) -%}
     {%- if pagename == "index" -%}
       {%- set zh_href = pathto("zh/index") -%}
-    {%- elif pagename.startswith("usage0.2/") -%}
+    {%- elif pagename.startswith("usage0.3/") -%}
       {%- set zh_href = pathto("zh/" ~ pagename) -%}
     {%- else -%}
       {%- set zh_href = pathto("zh/index") -%}

@@ -5,7 +5,7 @@ from oi_cli2.utils.settings import EnvSettings
 # 外部 Cloudflare bypass 服务配置
 # https://github.com/sarperavci/CloudflareBypassForScraping
 CLOUDFLARE_BYPASS_URL_ENV = 'OI_CLOUDFLARE_BYPASS_URL'
-CLOUDFLARE_BYPASS_DOC_EN = 'https://cromarmot.github.io/oiTerminal/usage0.2/07_faq.html#cloudflare-bypass'
+CLOUDFLARE_BYPASS_DOC_EN = 'https://cromarmot.github.io/oiTerminal/usage0.3/07_faq.html#cloudflare-bypass'
 
 
 def get_cloudflare_bypass_url() -> Optional[str]:

@@ -17,7 +17,7 @@
 
 .. code-block:: console
 
-    $ git clone https://github.com/CroMarmot/oiTerminal -b He
+    $ git clone https://github.com/CroMarmot/oiTerminal
     $ cd oiTerminal
     $ uv tool install --editable .
 
