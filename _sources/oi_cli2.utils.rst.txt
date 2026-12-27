@@ -148,6 +148,14 @@ oi\_cli2.utils.enc module
    :undoc-members:
    :show-inheritance:
 
+oi\_cli2.utils.fetchStatus module
+---------------------------------
+
+.. automodule:: oi_cli2.utils.fetchStatus
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 oi\_cli2.utils.force\_symlink module
 ------------------------------------
 
@@ -160,6 +168,14 @@ oi\_cli2.utils.language module
 ------------------------------
 
 .. automodule:: oi_cli2.utils.language
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+oi\_cli2.utils.settings module
+------------------------------
+
+.. automodule:: oi_cli2.utils.settings
    :members:
    :undoc-members:
    :show-inheritance:

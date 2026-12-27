@@ -269,7 +269,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
 <span class="c1"># 依赖注入</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsonFileDB</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlatformJsonDB</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
 <span class="c1"># 静态配置</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.consts.ids</span><span class="w"> </span><span class="kn">import</span> <span class="n">Ids</span>
@@ -279,43 +279,55 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">AccountManager</span><span class="p">:</span>
 
-  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">db</span><span class="p">:</span> <span class="n">JsonFileDB</span><span class="p">,</span> <span class="n">cipher</span><span class="p">:</span> <span class="n">AESCipher</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logging</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">db</span><span class="p">:</span> <span class="n">PlatformJsonDB</span><span class="p">,</span> <span class="n">cipher</span><span class="p">:</span> <span class="n">AESCipher</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logging</span><span class="p">):</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">db</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">cipher</span> <span class="o">=</span> <span class="n">cipher</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span> <span class="o">=</span> <span class="n">logger</span>
 
-  <span class="k">def</span><span class="w"> </span><span class="nf">_get_account_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]:</span>
-    <span class="n">acc_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ids</span><span class="o">.</span><span class="n">account</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
-    <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">Account</span><span class="p">()</span><span class="o">.</span><span class="n">dict_init</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">acc_list</span><span class="p">))</span>
-
-  <span class="k">def</span><span class="w"> </span><span class="nf">_set_account_list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">acc_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]):</span>
+  <span class="nd">@staticmethod</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">_sort_accounts</span><span class="p">(</span><span class="n">acc_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]):</span>
     <span class="n">acc_list</span><span class="o">.</span><span class="n">sort</span><span class="p">(</span><span class="n">key</span><span class="o">=</span><span class="k">lambda</span> <span class="n">acc0</span><span class="p">:</span> <span class="p">(</span><span class="n">acc0</span><span class="o">.</span><span class="n">platform</span><span class="p">,</span> <span class="o">-</span><span class="n">acc0</span><span class="o">.</span><span class="n">default</span><span class="p">,</span> <span class="n">acc0</span><span class="o">.</span><span class="n">account</span><span class="p">,</span> <span class="n">acc0</span><span class="o">.</span><span class="n">password</span><span class="p">))</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Ids</span><span class="o">.</span><span class="n">account</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">,</span> <span class="n">acc_list</span><span class="p">)))</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_get_account_list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]:</span>
+    <span class="k">if</span> <span class="n">platform</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">raw_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">for_platform</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ids</span><span class="o">.</span><span class="n">account</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
+      <span class="k">return</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">Account</span><span class="p">()</span><span class="o">.</span><span class="n">dict_init</span><span class="p">(</span><span class="n">d</span><span class="p">),</span> <span class="n">raw_list</span><span class="p">))</span>
+    <span class="n">acc_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+    <span class="k">for</span> <span class="n">platform_name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">platforms</span><span class="p">():</span>
+      <span class="n">acc_list</span><span class="o">.</span><span class="n">extend</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform_name</span><span class="p">))</span>
+    <span class="k">return</span> <span class="n">acc_list</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_set_account_list</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">acc_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]):</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_sort_accounts</span><span class="p">(</span><span class="n">acc_list</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">for_platform</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">Ids</span><span class="o">.</span><span class="n">account</span><span class="p">,</span> <span class="nb">list</span><span class="p">(</span><span class="nb">map</span><span class="p">(</span><span class="k">lambda</span> <span class="n">d</span><span class="p">:</span> <span class="n">d</span><span class="o">.</span><span class="vm">__dict__</span><span class="p">,</span> <span class="n">acc_list</span><span class="p">)))</span>
 
 <div class="viewcode-block" id="AccountManager.get_list">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.get_list">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]:</span>
-    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span></div>
+    <span class="n">acc_list</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_sort_accounts</span><span class="p">(</span><span class="n">acc_list</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">acc_list</span></div>
 
 
 <div class="viewcode-block" id="AccountManager.set_default">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.set_default">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">set_default</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">):</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_list</span><span class="p">()</span>
     <span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">accs</span><span class="p">)</span>
-    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">accs</span><span class="p">)):</span>
-      <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="n">index</span><span class="p">:</span>
-        <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">True</span>
-      <span class="k">elif</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">accs</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">:</span>
-        <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">False</span>
-
-    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">accs</span><span class="p">)</span></div>
+    <span class="n">target</span> <span class="o">=</span> <span class="n">accs</span><span class="p">[</span><span class="n">index</span><span class="p">]</span>
+    <span class="n">platform_accs</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">platform</span><span class="p">)</span>
+    <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">platform_accs</span><span class="p">)):</span>
+      <span class="k">if</span> <span class="n">platform_accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">account</span> <span class="o">==</span> <span class="n">target</span><span class="o">.</span><span class="n">account</span><span class="p">:</span>
+        <span class="n">platform_accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">True</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="n">platform_accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">target</span><span class="o">.</span><span class="n">platform</span><span class="p">,</span> <span class="n">platform_accs</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="AccountManager.get_default_account">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.get_default_account">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_default_account</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Account</span><span class="p">:</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">accs</span><span class="p">)):</span>
       <span class="k">if</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">platform</span> <span class="ow">and</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
@@ -325,7 +337,7 @@
 <div class="viewcode-block" id="AccountManager.get_account">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.get_account">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_account</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Account</span><span class="p">]:</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">accs</span><span class="p">)):</span>
       <span class="k">if</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">platform</span> <span class="ow">and</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">account</span> <span class="o">==</span> <span class="n">account</span><span class="p">:</span>
         <span class="k">return</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
@@ -337,7 +349,7 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.modify">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">modify</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">password</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="n">modified</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">accs</span><span class="p">:</span>
       <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">platform</span><span class="p">:</span>
         <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">account</span> <span class="o">==</span> <span class="n">account</span><span class="p">:</span>
@@ -348,7 +360,7 @@
           <span class="n">modified</span> <span class="o">=</span> <span class="kc">True</span>
         <span class="k">elif</span> <span class="n">default</span><span class="p">:</span>
           <span class="n">item</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">False</span>
-    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">accs</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="n">accs</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">modified</span></div>
 
 
@@ -356,10 +368,10 @@
 <div class="viewcode-block" id="AccountManager.delete">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.delete">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">delete</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">accs</span><span class="p">)):</span>
       <span class="n">acc</span> <span class="o">=</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-      <span class="k">if</span> <span class="n">acc</span><span class="o">.</span><span class="n">account</span> <span class="o">!=</span> <span class="n">account</span> <span class="ow">or</span> <span class="n">acc</span><span class="o">.</span><span class="n">platform</span> <span class="o">!=</span> <span class="n">platform</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">acc</span><span class="o">.</span><span class="n">account</span> <span class="o">!=</span> <span class="n">account</span><span class="p">:</span>
         <span class="k">continue</span>
       <span class="k">if</span> <span class="n">acc</span><span class="o">.</span><span class="n">default</span><span class="p">:</span>
         <span class="c1"># set new default</span>
@@ -370,7 +382,7 @@
             <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">True</span>
             <span class="k">break</span>
       <span class="k">del</span> <span class="n">accs</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">accs</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="n">accs</span><span class="p">)</span>
       <span class="k">return</span> <span class="kc">True</span>
 
     <span class="k">return</span> <span class="kc">False</span></div>
@@ -379,7 +391,7 @@
 <div class="viewcode-block" id="AccountManager.new">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.account.AccountManager.new">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">new</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">platform</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">password</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">()</span>
+    <span class="n">accs</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Account</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"platform = </span><span class="si">%s</span><span class="s2">, account = </span><span class="si">%s</span><span class="s2">, default = </span><span class="si">%s</span><span class="s2">"</span><span class="p">,</span> <span class="n">platform</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">default</span><span class="p">)</span>
     <span class="n">has_default</span> <span class="o">=</span> <span class="kc">False</span>
     <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">accs</span><span class="p">:</span>
@@ -401,7 +413,7 @@
         <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">platform</span> <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">account</span> <span class="o">!=</span> <span class="n">account</span><span class="p">:</span>
           <span class="n">item</span><span class="o">.</span><span class="n">default</span> <span class="o">=</span> <span class="kc">False</span>
 
-    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">accs</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_set_account_list</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="n">accs</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span></div>
 </div>
 

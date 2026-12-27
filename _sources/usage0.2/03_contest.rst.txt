@@ -67,9 +67,11 @@ Example:
     A  B  C  D  E  Ex  F  G
     $ cd A
     $ ls
-    in.0  in.1  Main.cpp  out.0  out.1  state.json  TEST
+    Main.cpp
+    $ ls /home/cromarmot/mycode/.oiTerminal/fetched/AtCoder/abc284/A
+    in.0  in.1  out.0  out.1  state.json
 
-Now you can write code in ``Main.cpp``
+Now you can write code in ``Main.cpp``. Fetched test cases and ``state.json`` live in ``.oiTerminal/fetched/<Platform>/<cid>/<pid>/``, while test binaries and outputs live in ``.oiTerminal/cache/<Platform>/<cid>/<pid>/``.
 
 Standing
 --------

@@ -24,27 +24,20 @@ Code Template
 
 Supported CURD, run ``oi config template --help`` for more details
 
-Example:
-
-Add Codeforces(GNU G++20 11.2.0 (64 bit, winlibs)) Local(C++20) template
+Example (C++23 Clang, ``test`` is the default template, ``submit`` only drops sanitizers; AtCoder 6116 / Codeforces 91):
 
 .. code-block:: bash
 
-    oi config template new Codeforces "C++20" "~/mycode/.oiTerminal/custom_template.cpp" "clang++ -o Main Main.cpp -std=gnu++20 -O2 -g -Wall -Wcomma -Wextra -fsanitize=integer,undefined,null,alignment" "./Main" 73
-
-
-Add AtCoder(C++ (GCC 9.2.1)) Local(C++17) two different mode
-
-.. code-block:: bash
-
-    oi config template new AtCoder "C++17-test" "~/mycode/.oiTerminal/atc_temp.cpp" "clang++ -o Main Main.cpp -std=gnu++17 -O2 -g -Wall -Wcomma -Wextra -fsanitize=integer,undefined,null,alignment" "./Main" 5001
-    oi config template new AtCoder "C++17-submit" "~/mycode/.oiTerminal/atc_temp.cpp" "clang++ -o Main Main.cpp -std=gnu++17 -O2 -g -Wall -Wcomma -Wextra" "./Main" 5001
+    oi config template new AtCoder "C++23-test" ".oiTerminal/config/AtCoder/template/Main.cpp" "clang++ -o Main Main.cpp -std=gnu++23 -O2 -g -Wall -Wcomma -Wextra -fsanitize=integer,undefined,null,alignment" "./Main" 6116
+    oi config template new AtCoder "C++23-submit" ".oiTerminal/config/AtCoder/template/Main.cpp" "clang++ -o Main Main.cpp -std=gnu++23 -O2 -g -Wall -Wcomma -Wextra" "./Main" 6116
+    oi config template new Codeforces "C++23-test" ".oiTerminal/config/Codeforces/template/Main.cpp" "clang++ -o Main Main.cpp -std=gnu++23 -O2 -g -Wall -Wcomma -Wextra -fsanitize=integer,undefined,null,alignment" "./Main" 91
+    oi config template new Codeforces "C++23-submit" ".oiTerminal/config/Codeforces/template/Main.cpp" "clang++ -o Main Main.cpp -std=gnu++23 -O2 -g -Wall -Wcomma -Wextra" "./Main" 91
 
 
 Remote language id
 ------------------
 
-.. note:: Language IDs are cached at ``.oiTerminal/<Platform>/lang.json``. Run ``oi lang Codeforces`` / ``oi lang AtCoder`` to show the local cache (fetched automatically if missing), or ``oi lang <Platform> --update`` to force a refresh.
+.. note:: Language IDs are cached at ``.oiTerminal/cache/<Platform>/lang.json``. Run ``oi lang Codeforces`` / ``oi lang AtCoder`` to show the local cache (fetched automatically if missing), or ``oi lang <Platform> --update`` to force a refresh.
 
 Codeforces:
 

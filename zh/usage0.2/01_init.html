@@ -251,7 +251,20 @@
 oi<span class="w"> </span>init
 </pre></div>
 </div>
-<p>该命令会在你的目录下创建一个 <code class="docutils literal notranslate"><span class="pre">.oiTerminal</span></code> 文件夹</p>
+<p>该命令会在你的目录下创建一个 <code class="docutils literal notranslate"><span class="pre">.oiTerminal</span></code> 文件夹，并将 <code class="docutils literal notranslate"><span class="pre">.oiTerminal/secret/</span></code> 加入 <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>。其余运行期目录 <code class="docutils literal notranslate"><span class="pre">fetched/</span></code> 、 <code class="docutils literal notranslate"><span class="pre">cache/</span></code> 、 <code class="docutils literal notranslate"><span class="pre">logs/</span></code> 由你自行决定是否忽略：</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.oiTerminal/
+├── config/&lt;Platform&gt;/template.json      # 非敏感模板配置（可分享）
+├── config/&lt;Platform&gt;/template/          # 模板源文件
+├── secret/&lt;Platform&gt;/account.json       # 加密后的账号密码
+├── secret/&lt;Platform&gt;/cookies.json       # cookie（AtCoder）
+├── secret/&lt;Platform&gt;/&lt;account&gt;_cookies  # cookie jar（Codeforces）
+├── fetched/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/      # in.*、out.*、state.json
+├── cache/&lt;Platform&gt;/lang.json           # 语言 ID 缓存
+├── cache/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/        # 编译产物与测试输出
+└── logs/oiTerminal.log
+</pre></div>
+</div>
+<p>你的代码仍然放在 <code class="docutils literal notranslate"><span class="pre">dist/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/</span></code> 目录下，可以直接用 git 追踪。</p>
 <p>示例：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>~/mycode
 <span class="nb">cd</span><span class="w"> </span>~/mycode

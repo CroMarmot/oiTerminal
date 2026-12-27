@@ -276,7 +276,20 @@
 oi<span class="w"> </span>init
 </pre></div>
 </div>
-<p>This command will create <code class="docutils literal notranslate"><span class="pre">.oiTerminal</span></code> folder below your folder</p>
+<p>This command will create <code class="docutils literal notranslate"><span class="pre">.oiTerminal</span></code> folder below your folder and add <code class="docutils literal notranslate"><span class="pre">.oiTerminal/secret/</span></code> to <code class="docutils literal notranslate"><span class="pre">.gitignore</span></code>. Other runtime directories (<code class="docutils literal notranslate"><span class="pre">fetched/</span></code>, <code class="docutils literal notranslate"><span class="pre">cache/</span></code>, <code class="docutils literal notranslate"><span class="pre">logs/</span></code>) are left for you to decide whether to ignore:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>.oiTerminal/
+├── config/&lt;Platform&gt;/template.json      # non-sensitive templates (shareable)
+├── config/&lt;Platform&gt;/template/          # template source files
+├── secret/&lt;Platform&gt;/account.json       # encrypted account passwords
+├── secret/&lt;Platform&gt;/cookies.json       # cookies (AtCoder)
+├── secret/&lt;Platform&gt;/&lt;account&gt;_cookies  # cookie jar (Codeforces)
+├── fetched/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/      # in.*, out.*, state.json
+├── cache/&lt;Platform&gt;/lang.json           # language id cache
+├── cache/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/        # compiled binary and test output
+└── logs/oiTerminal.log
+</pre></div>
+</div>
+<p>Your code stays under <code class="docutils literal notranslate"><span class="pre">dist/&lt;Platform&gt;/&lt;cid&gt;/&lt;pid&gt;/</span></code> and can be tracked by git.</p>
 <p>Example:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>mkdir<span class="w"> </span>~/mycode
 <span class="nb">cd</span><span class="w"> </span>~/mycode

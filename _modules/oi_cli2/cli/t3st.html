@@ -280,18 +280,14 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
-    <span class="n">APP_NAME</span><span class="p">,</span>
-    <span class="n">IN_PREFIX</span><span class="p">,</span>
-    <span class="n">OUT_PREFIX</span><span class="p">,</span>
-    <span class="n">STATE_FILE</span><span class="p">,</span>
-    <span class="n">TEST_FOLDER</span><span class="p">,</span>
-<span class="p">)</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_TEMPMAN</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_TEMPMAN</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.FolderState</span><span class="w"> </span><span class="kn">import</span> <span class="n">FolderState</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.diffTool</span><span class="w"> </span><span class="kn">import</span> <span class="n">diff_result_fn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
 
 <span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
@@ -318,6 +314,8 @@
 <span class="sd">    """</span>
     <span class="nb">print</span><span class="p">()</span>
     <span class="n">work_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_folder</span><span class="p">)</span>
+    <span class="n">work_folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">origin_cwd</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
     <span class="c1"># makefolder &amp; mv code 2 folder</span>
     <span class="k">for</span> <span class="n">code_path</span> <span class="ow">in</span> <span class="n">test_files</span><span class="p">:</span>
         <span class="n">code_path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">code_path</span><span class="p">)</span>
@@ -325,84 +323,85 @@
         <span class="k">if</span> <span class="ow">not</span> <span class="n">code_path</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
             <span class="k">raise</span> <span class="ne">FileNotFoundError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"'</span><span class="si">{</span><span class="n">code_path</span><span class="si">}</span><span class="s2">' not found!"</span><span class="p">)</span>
         <span class="n">shutil</span><span class="o">.</span><span class="n">copy</span><span class="p">(</span><span class="n">code_path</span><span class="p">,</span> <span class="n">work_folder</span> <span class="o">/</span> <span class="n">fname</span><span class="p">)</span>
-    <span class="c1"># compile</span>
-    <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">work_folder</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tester folder: </span><span class="si">{</span><span class="n">work_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Start compiling."</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Run [</span><span class="si">{</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Complete Failed."</span><span class="p">)</span>
-        <span class="k">return</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Successful compilation."</span><span class="p">)</span>
-    <span class="c1"># run  "" not better than 'time' in bash but worse is better :-)</span>
-    <span class="c1"># TODO 指定测试后缀</span>
-    <span class="k">for</span> <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="ow">in</span> <span class="n">in_out_list</span><span class="p">:</span>
-        <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_out_file</span><span class="p">)</span>
-        <span class="n">user_out_file</span> <span class="o">=</span> <span class="n">work_folder</span> <span class="o">/</span> <span class="n">std_out_file</span><span class="o">.</span><span class="n">name</span>
-        <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
-        <span class="c1"># command = f'"{template.execute}" &lt; "{std_in_file}" &gt; "{user_out_file}"'</span>
-        <span class="c1"># logger.debug(command)</span>
-        <span class="c1"># os.system(command)</span>
-        <span class="k">try</span><span class="p">:</span>
-            <span class="n">args</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">execute</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Execute: [</span><span class="si">{</span><span class="n">args</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"in: [</span><span class="si">{</span><span class="n">std_in_file</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-            <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"out: [</span><span class="si">{</span><span class="n">user_out_file</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-            <span class="c1"># 使用subprocess运行二进制程序</span>
-            <span class="n">process</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
-                <span class="n">args</span><span class="p">,</span>
-                <span class="n">stdin</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span>
-                <span class="n">stdout</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">user_out_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">),</span>
-                <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span>
-                <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
-            <span class="p">)</span>
-            <span class="c1"># 获取程序执行的进程ID</span>
-            <span class="n">pid</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">pid</span>
-            <span class="n">virtual_memory_size_mb</span> <span class="o">=</span> <span class="mi">0</span>
-            <span class="c1"># 这个比 ru_maxrss 更和cf的一致</span>
-            <span class="k">while</span> <span class="n">process</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># 进程存在时</span>
-                <span class="c1"># 使用psutil获取进程的虚拟内存信息</span>
-                <span class="n">p</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>  <span class="c1"># noqa: F821</span>
-                <span class="n">virtual_memory_info</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">memory_info</span><span class="p">()</span>
-                <span class="c1"># 获取虚拟内存大小（以字节为单位）</span>
-                <span class="n">virtual_memory_size</span> <span class="o">=</span> <span class="n">virtual_memory_info</span><span class="o">.</span><span class="n">vms</span>
-                <span class="n">virtual_memory_size_mb</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">virtual_memory_size</span> <span class="o">/</span> <span class="mi">1024</span> <span class="o">/</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
-                <span class="c1"># print( f"Virtual Memory Size of the binary program: {virtual_memory_size_mb} MB ")</span>
-                <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 暂停一秒钟，可根据需要调整</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="c1"># compile</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">work_folder</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tester folder: </span><span class="si">{</span><span class="n">work_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Start compiling."</span><span class="p">)</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Run [</span><span class="si">{</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Complete Failed."</span><span class="p">)</span>
+            <span class="k">return</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Successful compilation."</span><span class="p">)</span>
+        <span class="c1"># run  "" not better than 'time' in bash but worse is better :-)</span>
+        <span class="c1"># TODO 指定测试后缀</span>
+        <span class="k">for</span> <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="ow">in</span> <span class="n">in_out_list</span><span class="p">:</span>
+            <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_out_file</span><span class="p">)</span>
+            <span class="n">user_out_file</span> <span class="o">=</span> <span class="n">work_folder</span> <span class="o">/</span> <span class="n">std_out_file</span><span class="o">.</span><span class="n">name</span>
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="c1"># command = f'"{template.execute}" &lt; "{std_in_file}" &gt; "{user_out_file}"'</span>
+            <span class="c1"># logger.debug(command)</span>
+            <span class="c1"># os.system(command)</span>
+            <span class="k">try</span><span class="p">:</span>
+                <span class="n">args</span> <span class="o">=</span> <span class="n">shlex</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">execute</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Execute: [</span><span class="si">{</span><span class="n">args</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"in: [</span><span class="si">{</span><span class="n">std_in_file</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"out: [</span><span class="si">{</span><span class="n">user_out_file</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
+                <span class="c1"># 使用subprocess运行二进制程序</span>
+                <span class="n">process</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
+                    <span class="n">args</span><span class="p">,</span>
+                    <span class="n">stdin</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span>
+                    <span class="n">stdout</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">user_out_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">),</span>
+                    <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span>
+                    <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+                <span class="p">)</span>
+                <span class="c1"># 获取程序执行的进程ID</span>
+                <span class="n">pid</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">pid</span>
+                <span class="n">virtual_memory_size_mb</span> <span class="o">=</span> <span class="mi">0</span>
+                <span class="c1"># 这个比 ru_maxrss 更和cf的一致</span>
+                <span class="k">while</span> <span class="n">process</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># 进程存在时</span>
+                    <span class="c1"># 使用psutil获取程序的虚拟内存信息</span>
+                    <span class="n">p</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>  <span class="c1"># noqa: F821</span>
+                    <span class="n">virtual_memory_info</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">memory_info</span><span class="p">()</span>
+                    <span class="c1"># 获取虚拟内存大小（以字节为单位）</span>
+                    <span class="n">virtual_memory_size</span> <span class="o">=</span> <span class="n">virtual_memory_info</span><span class="o">.</span><span class="n">vms</span>
+                    <span class="n">virtual_memory_size_mb</span> <span class="o">=</span> <span class="nb">round</span><span class="p">(</span><span class="n">virtual_memory_size</span> <span class="o">/</span> <span class="mi">1024</span> <span class="o">/</span> <span class="mi">1024</span><span class="p">,</span> <span class="mi">2</span><span class="p">)</span>
+                    <span class="c1"># print( f"Virtual Memory Size of the binary program: {virtual_memory_size_mb} MB ")</span>
+                    <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 暂停一秒钟，可根据需要调整</span>
 
-            <span class="c1"># 等待程序执行完成</span>
-            <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>  <span class="c1"># stdout is None (to the file)</span>
-            <span class="k">if</span> <span class="n">stderr</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"stderr:"</span><span class="p">,</span> <span class="n">stderr</span><span class="p">)</span>
-            <span class="n">return_code</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">returncode</span>
-            <span class="k">if</span> <span class="n">return_code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="s2">"return code:"</span><span class="p">,</span> <span class="n">return_code</span><span class="p">)</span>
-        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error running binary program: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-            <span class="k">return</span> <span class="kc">None</span>
+                <span class="c1"># 等待程序执行完成</span>
+                <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>  <span class="c1"># stdout is None (to the file)</span>
+                <span class="k">if</span> <span class="n">stderr</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">"stderr:"</span><span class="p">,</span> <span class="n">stderr</span><span class="p">)</span>
+                <span class="n">return_code</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">returncode</span>
+                <span class="k">if</span> <span class="n">return_code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                    <span class="nb">print</span><span class="p">(</span><span class="s2">"return code:"</span><span class="p">,</span> <span class="n">return_code</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error running binary program: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                <span class="k">return</span> <span class="kc">None</span>
 
-        <span class="n">end_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="n">end_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
 
-        <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
-        <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">min_width</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
-        <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
-        <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
-            <span class="s2">"TestCase"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">std_in_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> =&gt; </span><span class="si">{</span><span class="n">std_out_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
-            <span class="s2">"Time spend"</span><span class="p">,</span>
-            <span class="sa">f</span><span class="s2">"[green]</span><span class="si">{</span><span class="p">(</span><span class="n">end_time</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span><span class="si">}</span><span class="s2"> s[/green]"</span><span class="p">,</span>
-        <span class="p">)</span>
-        <span class="c1"># TODO COMPARE TIME</span>
-        <span class="k">if</span> <span class="n">virtual_memory_size_mb</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+            <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">min_width</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">()</span>
             <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
-                <span class="s2">"Virtual Memory"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"[green]</span><span class="si">{</span><span class="n">virtual_memory_size_mb</span><span class="si">}</span><span class="s2"> MB[/green]"</span>
+                <span class="s2">"TestCase"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">std_in_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2"> =&gt; </span><span class="si">{</span><span class="n">std_out_file</span><span class="o">.</span><span class="n">name</span><span class="si">}</span><span class="s2">"</span><span class="p">,</span>
             <span class="p">)</span>
-        <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
-        <span class="n">diff_fn</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span><span class="p">,</span> <span class="n">user_out_file</span><span class="p">)</span>
-
-    <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="s2">"../"</span><span class="p">)</span></div>
+            <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                <span class="s2">"Time spend"</span><span class="p">,</span>
+                <span class="sa">f</span><span class="s2">"[green]</span><span class="si">{</span><span class="p">(</span><span class="n">end_time</span><span class="w"> </span><span class="o">-</span><span class="w"> </span><span class="n">start_time</span><span class="p">)</span><span class="o">.</span><span class="n">total_seconds</span><span class="p">()</span><span class="si">}</span><span class="s2"> s[/green]"</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="c1"># TODO COMPARE TIME</span>
+            <span class="k">if</span> <span class="n">virtual_memory_size_mb</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+                <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
+                    <span class="s2">"Virtual Memory"</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"[green]</span><span class="si">{</span><span class="n">virtual_memory_size_mb</span><span class="si">}</span><span class="s2"> MB[/green]"</span>
+                <span class="p">)</span>
+            <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span>
+            <span class="n">diff_fn</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span><span class="p">,</span> <span class="n">user_out_file</span><span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">origin_cwd</span><span class="p">)</span></div>
 
 
 
@@ -411,11 +410,13 @@
 <a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.t3st.t3st_main">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">t3st_main</span><span class="p">(</span><span class="n">in_out_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">]])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="n">tm</span><span class="p">:</span> <span class="n">TemplateManager</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_TEMPMAN</span><span class="p">)</span>
+    <span class="n">config_folder</span><span class="p">:</span> <span class="n">ConfigFolder</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_CFG</span><span class="p">)</span>
 
     <span class="c1"># get language config</span>
-    <span class="n">state_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">STATE_FILE</span><span class="p">)</span>
+    <span class="n">_</span><span class="p">,</span> <span class="n">fetched_dir</span><span class="p">,</span> <span class="n">cache_dir</span> <span class="o">=</span> <span class="n">config_folder</span><span class="o">.</span><span class="n">resolve_problem_dirs</span><span class="p">()</span>
+    <span class="n">state_file</span> <span class="o">=</span> <span class="n">fetched_dir</span> <span class="o">/</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">state_file</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">state_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
-        <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"STATE_FILE [</span><span class="si">{</span><span class="n">STATE_FILE</span><span class="si">}</span><span class="s2">] NOT EXIST!"</span><span class="p">)</span>
+        <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"STATE_FILE [</span><span class="si">{</span><span class="n">state_file</span><span class="si">}</span><span class="s2">] NOT EXIST!"</span><span class="p">)</span>
     <span class="n">state_oj</span> <span class="o">=</span> <span class="n">FolderState</span><span class="p">()</span>
     <span class="k">with</span> <span class="n">state_file</span><span class="o">.</span><span class="n">open</span><span class="p">()</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
         <span class="n">state_oj</span><span class="o">.</span><span class="vm">__dict__</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
@@ -432,12 +433,12 @@
     <span class="n">source_file_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">in_out_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-        <span class="n">testcase_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
-        <span class="k">assert</span> <span class="n">IN_PREFIX</span> <span class="o">!=</span> <span class="n">OUT_PREFIX</span>
-        <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">testcase_folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()}</span>
-        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
-            <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">IN_PREFIX</span><span class="p">):</span>
-                <span class="n">out_name</span> <span class="o">=</span> <span class="n">OUT_PREFIX</span> <span class="o">+</span> <span class="n">filename</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">IN_PREFIX</span><span class="p">)</span> <span class="p">:]</span>
+        <span class="n">testcase_folder</span> <span class="o">=</span> <span class="n">fetched_dir</span>
+        <span class="k">assert</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span> <span class="o">!=</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">out_prefix</span>
+        <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">testcase_folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()}</span> <span class="k">if</span> <span class="n">testcase_folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
+        <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span><span class="p">):</span>
+                <span class="n">out_name</span> <span class="o">=</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">out_prefix</span> <span class="o">+</span> <span class="n">filename</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span><span class="p">):]</span>
                 <span class="k">if</span> <span class="n">out_name</span> <span class="ow">in</span> <span class="n">files</span><span class="p">:</span>
                     <span class="n">in_out_list</span><span class="o">.</span><span class="n">append</span><span class="p">(</span>
                         <span class="p">(</span>
@@ -453,16 +454,16 @@
                         <span class="sa">f</span><span class="s2">"[red]Input file found &lt;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&gt;, output file not found.[/red]"</span>
                     <span class="p">)</span>
 
-    <span class="n">Path</span><span class="p">(</span><span class="n">TEST_FOLDER</span><span class="p">)</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
+    <span class="n">cache_dir</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">tester</span><span class="p">(</span>
         <span class="n">in_out_list</span><span class="o">=</span><span class="n">in_out_list</span><span class="p">,</span>
-        <span class="n">work_folder</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">TEST_FOLDER</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(),</span>
+        <span class="n">work_folder</span><span class="o">=</span><span class="n">cache_dir</span><span class="o">.</span><span class="n">resolve</span><span class="p">(),</span>
         <span class="n">test_files</span><span class="o">=</span><span class="p">[</span><span class="n">Path</span><span class="p">(</span><span class="n">source_file_name</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()],</span>
         <span class="n">template</span><span class="o">=</span><span class="n">template</span><span class="p">,</span>
         <span class="n">diff_fn</span><span class="o">=</span><span class="n">diff_result_fn</span><span class="p">,</span>
     <span class="p">)</span>
 
-    <span class="c1"># shutil.rmtree(TEST_FOLDER)</span>
+    <span class="c1"># shutil.rmtree(cache_dir)</span>
     <span class="c1"># logger.debug('test finished')</span>
     <span class="k">return</span> <span class="kc">True</span></div>
 

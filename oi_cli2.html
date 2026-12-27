@@ -330,6 +330,7 @@
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.html#oi_cli2.cli.contest.createDir"><code class="docutils literal notranslate"><span class="pre">createDir()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.html#oi_cli2.cli.contest.create_problem"><code class="docutils literal notranslate"><span class="pre">create_problem()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.html#oi_cli2.cli.contest.generate_table"><code class="docutils literal notranslate"><span class="pre">generate_table()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.cli.html#oi_cli2.cli.contest.resolve_contest_target"><code class="docutils literal notranslate"><span class="pre">resolve_contest_target()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="oi_cli2.cli.html#module-oi_cli2.cli.init">oi_cli2.cli.init module</a></li>
@@ -606,8 +607,8 @@
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_account_manager"><code class="docutils literal notranslate"><span class="pre">gen_account_manager()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_cfg"><code class="docutils literal notranslate"><span class="pre">gen_cfg()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_http_util"><code class="docutils literal notranslate"><span class="pre">gen_http_util()</span></code></a></li>
-<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_json_db"><code class="docutils literal notranslate"><span class="pre">gen_json_db()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_json_db_cookies"><code class="docutils literal notranslate"><span class="pre">gen_json_db_cookies()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_json_db_template"><code class="docutils literal notranslate"><span class="pre">gen_json_db_template()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_logger"><code class="docutils literal notranslate"><span class="pre">gen_logger()</span></code></a></li>
 <li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.Provider2.gen_template_manager"><code class="docutils literal notranslate"><span class="pre">gen_template_manager()</span></code></a></li>
 </ul>
@@ -652,6 +653,9 @@
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_config_file_path"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.get_config_file_path()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_file_path"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.get_file_path()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_root_folder"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.get_root_folder()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.log_path"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.log_path()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.resolve_contest_from_cwd"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.resolve_contest_from_cwd()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.resolve_problem_dirs"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.resolve_problem_dirs()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.resolve_template_path"><code class="docutils literal notranslate"><span class="pre">ConfigFolder.resolve_template_path()</span></code></a></li>
 </ul>
 </li>
@@ -662,6 +666,12 @@
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.JsonFileDB.file_path"><code class="docutils literal notranslate"><span class="pre">JsonFileDB.file_path</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.JsonFileDB.load"><code class="docutils literal notranslate"><span class="pre">JsonFileDB.load()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.JsonFileDB.save"><code class="docutils literal notranslate"><span class="pre">JsonFileDB.save()</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.PlatformJsonDB"><code class="docutils literal notranslate"><span class="pre">PlatformJsonDB</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.PlatformJsonDB.for_platform"><code class="docutils literal notranslate"><span class="pre">PlatformJsonDB.for_platform()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.PlatformJsonDB.platforms"><code class="docutils literal notranslate"><span class="pre">PlatformJsonDB.platforms()</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.db.PlatformJsonDB.root_folder"><code class="docutils literal notranslate"><span class="pre">PlatformJsonDB.root_folder</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -676,6 +686,24 @@
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.enc.AESCipher.encrypt"><code class="docutils literal notranslate"><span class="pre">AESCipher.encrypt()</span></code></a></li>
 </ul>
 </li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="oi_cli2.utils.html#module-oi_cli2.utils.fetchStatus">oi_cli2.utils.fetchStatus module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus"><code class="docutils literal notranslate"><span class="pre">FetchStatus</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.complete"><code class="docutils literal notranslate"><span class="pre">FetchStatus.complete</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.contest_id"><code class="docutils literal notranslate"><span class="pre">FetchStatus.contest_id</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.model_config"><code class="docutils literal notranslate"><span class="pre">FetchStatus.model_config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.platform"><code class="docutils literal notranslate"><span class="pre">FetchStatus.platform</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.problems"><code class="docutils literal notranslate"><span class="pre">FetchStatus.problems</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.succeeded"><code class="docutils literal notranslate"><span class="pre">FetchStatus.succeeded</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.total"><code class="docutils literal notranslate"><span class="pre">FetchStatus.total</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.FetchStatus.updated_at"><code class="docutils literal notranslate"><span class="pre">FetchStatus.updated_at</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.fetch_status_path"><code class="docutils literal notranslate"><span class="pre">fetch_status_path()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.load_fetch_status"><code class="docutils literal notranslate"><span class="pre">load_fetch_status()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.load_platform_fetch_statuses"><code class="docutils literal notranslate"><span class="pre">load_platform_fetch_statuses()</span></code></a></li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.fetchStatus.save_fetch_status"><code class="docutils literal notranslate"><span class="pre">save_fetch_status()</span></code></a></li>
 </ul>
 </li>
 <li class="toctree-l2"><a class="reference internal" href="oi_cli2.utils.html#module-oi_cli2.utils.force_symlink">oi_cli2.utils.force_symlink module</a><ul>
@@ -696,6 +724,38 @@
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.language.LanguageManager.load"><code class="docutils literal notranslate"><span class="pre">LanguageManager.load()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.language.LanguageManager.save"><code class="docutils literal notranslate"><span class="pre">LanguageManager.save()</span></code></a></li>
 <li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.language.LanguageManager.validate"><code class="docutils literal notranslate"><span class="pre">LanguageManager.validate()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="oi_cli2.utils.html#module-oi_cli2.utils.settings">oi_cli2.utils.settings module</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings"><code class="docutils literal notranslate"><span class="pre">EnvSettings</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings.cloudflare_bypass_url"><code class="docutils literal notranslate"><span class="pre">EnvSettings.cloudflare_bypass_url</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings.model_config"><code class="docutils literal notranslate"><span class="pre">EnvSettings.model_config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings.oiterminal_env"><code class="docutils literal notranslate"><span class="pre">EnvSettings.oiterminal_env</span></code></a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings"><code class="docutils literal notranslate"><span class="pre">LayoutSettings</span></code></a><ul>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.account_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.account_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.cache"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.cache</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.codeforces_cookie_suffix"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.codeforces_cookie_suffix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.codeforces_ua_suffix"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.codeforces_ua_suffix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.config"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.cookies_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.cookies_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.dist"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.dist</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.fetch_status_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.fetch_status_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.fetched"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.fetched</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.in_prefix"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.in_prefix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.lang_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.lang_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.log_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.log_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.logs"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.logs</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.model_config"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.model_config</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.out_prefix"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.out_prefix</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.root"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.root</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.secret"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.secret</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.state_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.state_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.template_file"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.template_file</span></code></a></li>
+<li class="toctree-l4"><a class="reference internal" href="oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings.template_source_dir"><code class="docutils literal notranslate"><span class="pre">LayoutSettings.template_source_dir</span></code></a></li>
 </ul>
 </li>
 </ul>

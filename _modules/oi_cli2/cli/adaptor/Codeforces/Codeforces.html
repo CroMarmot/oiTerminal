@@ -664,7 +664,14 @@
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_contest_list</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.contestList</span><span class="w"> </span><span class="kn">import</span> <span class="n">printData</span>
-    <span class="n">printData</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.fetchStatus</span><span class="w"> </span><span class="kn">import</span> <span class="n">load_platform_fetch_statuses</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">config_folder</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_CFG</span><span class="p">)</span>
+      <span class="n">fetch_statuses</span> <span class="o">=</span> <span class="n">load_platform_fetch_statuses</span><span class="p">(</span><span class="n">config_folder</span><span class="p">,</span> <span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+      <span class="n">fetch_statuses</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="n">printData</span><span class="p">(</span><span class="n">result</span><span class="p">,</span> <span class="n">fetch_statuses</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span></div>
 
 
