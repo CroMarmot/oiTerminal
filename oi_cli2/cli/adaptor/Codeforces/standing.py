@@ -1,6 +1,6 @@
-from dataclasses import dataclass, field
 from typing import List, Optional
 
+from pydantic import BaseModel, Field
 from rich.console import Console
 from rich.table import Table
 from rich.style import Style
@@ -10,22 +10,20 @@ from rich.style import Style
 from codeforces_core.contest_standing import Standing
 
 
-@dataclass
-class StandingProblem:
+class StandingProblem(BaseModel):
   id: str = ''
   score: str = ''
   time: str = ''
 
 
-@dataclass
-class StandingRow:
+class StandingRow(BaseModel):
   rank: str = ''
   who: str = ''
   passed: Optional[str] = None
   score: str = ''
   hack: str = ''
   penalty: str = ''
-  problems: List[StandingProblem] = field(default_factory=lambda: [])
+  problems: List[StandingProblem] = Field(default_factory=list)
 
 
 def printData(result: Standing, title: str, handle: str):

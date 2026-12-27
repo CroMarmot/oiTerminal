@@ -1,7 +1,6 @@
-from dataclasses import dataclass
+from pydantic import BaseModel
 
 
-@dataclass
-class TestCase:
+class TestCase(BaseModel):
   in_data: str = ''
   out_data: str = ''

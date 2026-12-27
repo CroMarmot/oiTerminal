@@ -1,10 +1,9 @@
-from dataclasses import dataclass
 from enum import Enum
+from pydantic import BaseModel
 from oi_cli2.cli.constant import GREEN, RED, YELLOW, DEFAULT
 
 
-@dataclass
-class SubmissionResult:
+class SubmissionResult(BaseModel):
 
   class Status(Enum):
     PENDING, RUNNING, AC, RE, CE, WA, TLE, MLE, IDLE, UNKNOWN = range(10)

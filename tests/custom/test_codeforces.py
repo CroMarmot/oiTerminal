@@ -20,7 +20,7 @@ def test_problem_by_id():
   problem_id = '1843F2'
   oj: BaseOj = Codeforces(http_util=MockAioHttp(host), logger=FakeLogger(), account=Account())
   result = oj.problem_by_id(problem_id)
-  assert result.status == ParsedProblemResult.status.NOTVIS
+  assert result.status == ParsedProblemResult.Status.NOTVIS
   assert result.title == 'A+B (Trial Problem)'
   assert result.test_cases == [TestCase(in_data='4\n1 5\n314 15\n-99 99\n123 987', out_data='6\n329\n0\n1110')]
   assert result.id == '1843F2'
