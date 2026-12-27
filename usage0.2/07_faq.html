@@ -292,9 +292,9 @@
 </div>
 <p>Possible solution:</p>
 <p>the platform’s <code class="docutils literal notranslate"><span class="pre">language</span> <span class="pre">id</span></code> might change</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># check with command</span>
-oi<span class="w"> </span>lang<span class="w"> </span>AtCoder
-oi<span class="w"> </span>lang<span class="w"> </span>Codeforces
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># check with command (force refresh the cached language list first)</span>
+oi<span class="w"> </span>lang<span class="w"> </span>AtCoder<span class="w"> </span>--update
+oi<span class="w"> </span>lang<span class="w"> </span>Codeforces<span class="w"> </span>--update
 oi<span class="w"> </span>config<span class="w"> </span>template<span class="w"> </span>list<span class="w"> </span>--detail
 <span class="c1"># modify with</span>
 oi<span class="w"> </span>config<span class="w"> </span>template<span class="w"> </span>modify<span class="w"> </span>AtCoder<span class="w"> </span>&lt;your<span class="w"> </span>template<span class="w"> </span>name&gt;<span class="w"> </span>--langid<span class="w"> </span>&lt;new<span class="w"> </span>language<span class="w"> </span>id&gt;
@@ -308,27 +308,10 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 </section>
 <section id="login-failed-cloudflare">
 <span id="cloudflare-bypass"></span><h2>Login failed / Cloudflare<a class="headerlink" href="#login-failed-cloudflare" title="Link to this heading">¶</a></h2>
-<p>Symptom:</p>
-<p><code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> fails to login, and the log shows errors like:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">ERROR</span><span class="p">]:</span> <span class="n">expected</span> <span class="n">string</span> <span class="ow">or</span> <span class="nb">bytes</span><span class="o">-</span><span class="n">like</span> <span class="nb">object</span><span class="p">,</span> <span class="n">got</span> <span class="s1">'NoneType'</span>
-</pre></div>
-</div>
-<p>This usually happens when Codeforces is protected by Cloudflare, so the request gets a Cloudflare challenge page instead of the login page.</p>
-<p>This tool does <strong>not</strong> embed Cloudflare bypass logic. Start the external <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> service manually:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<p>Codeforces is protected by Cloudflare. This tool does <strong>not</strong> embed Cloudflare bypass logic. Start the external <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> service manually:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># if a proxy is needed to access Codeforces, pass it to the container via environment variables</span>
+docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-
-<span class="c1"># check logs</span>
-docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span><span class="w"> </span>cloudflare-bypass
-</pre></div>
-</div>
-<p>If your network needs a proxy to access Codeforces, pass the proxy environment variables to the container:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTP_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTPS_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 </pre></div>
@@ -338,14 +321,21 @@ docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </s
 <span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
 </pre></div>
 </div>
-<p>Run <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> again. oiTerminal tries a direct connection first; only when the direct request fails (e.g. blocked by Cloudflare) and <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> is configured will requests be forwarded through the external bypass service.</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>Setting <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> only configures the service address and does not guarantee the service is running; start the external bypass service first. If the configured service is unreachable, oiTerminal prints a hint that the bypass service is not running.</p>
+</section>
+<section id="atcoder-login-turnstile">
+<span id="atcoder-turnstile"></span><h2>AtCoder login / Turnstile<a class="headerlink" href="#atcoder-login-turnstile" title="Link to this heading">¶</a></h2>
+<p>AtCoder’s login form is protected by Cloudflare Turnstile. When the saved cookie expires, <code class="docutils literal notranslate"><span class="pre">oi</span></code> uses a local headless browser (<a class="reference external" href="https://github.com/daijro/camoufox">Camoufox</a>) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.</p>
+<p>Fetch the browser runtime once before the first login:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># run in the oiTerminal project environment (or in the environment where oi is installed)</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoufox<span class="w"> </span>fetch
+</pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>The default port of the external bypass service is <code class="docutils literal notranslate"><span class="pre">8000</span></code>, so the local documentation server uses <code class="docutils literal notranslate"><span class="pre">8001</span></code> to avoid conflicts.</p>
+<p>The browser also respects <code class="docutils literal notranslate"><span class="pre">HTTP_PROXY</span></code> / <code class="docutils literal notranslate"><span class="pre">HTTPS_PROXY</span></code> environment variables if they are needed to reach Cloudflare.</p>
+<p>If automatic login still fails, log in at <a class="reference external" href="https://atcoder.jp/login">atcoder.jp</a> in your own browser, copy the <code class="docutils literal notranslate"><span class="pre">REVEL_SESSION</span></code> cookie value from DevTools (Application -&gt; Cookies -&gt; atcoder.jp), and update the local cookie:</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> </span>cookie<span class="w"> </span>AtCoder<span class="w"> </span>&lt;account&gt;
+<span class="c1"># paste: REVEL_SESSION=&lt;value&gt;</span>
+oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> </span><span class="nb">test</span><span class="w"> </span>AtCoder<span class="w"> </span>&lt;account&gt;
+</pre></div>
 </div>
 </section>
 </section>
@@ -408,6 +398,7 @@ docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </s
 <li><a class="reference internal" href="#">FAQ</a><ul>
 <li><a class="reference internal" href="#no-successful-submit">No successful submit</a></li>
 <li><a class="reference internal" href="#login-failed-cloudflare">Login failed / Cloudflare</a></li>
+<li><a class="reference internal" href="#atcoder-login-turnstile">AtCoder login / Turnstile</a></li>
 </ul>
 </li>
 </ul>

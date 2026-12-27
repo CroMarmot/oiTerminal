@@ -272,6 +272,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">requests.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span><span class="p">,</span> <span class="n">CIPHER_KEY</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.LangKV</span><span class="w"> </span><span class="kn">import</span> <span class="n">LangKV</span>
@@ -281,6 +282,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.TestCase</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestCase</span>
 <span class="c1"># from oi_cli2.utils.async2sync import iter_over_async</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_login</span><span class="p">,</span> <span class="n">async_fetch_logged_in</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.contest_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_contest_list</span>
@@ -499,8 +502,23 @@
                                          <span class="n">lang_id</span><span class="o">=</span><span class="n">language_id</span><span class="p">,</span>
                                          <span class="n">logger</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">api_sub_logger</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'submit_id = </span><span class="si">{</span><span class="n">submit_id</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">submit_id</span> <span class="ow">and</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">resp</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="s1">'Choose valid language'</span> <span class="ow">in</span> <span class="n">resp</span><span class="p">:</span>
+      <span class="c1"># TODO: move invalid-language error detection to codeforces_core as an enum error type</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s1">'Codeforces rejected the language id; updating cached language list...'</span><span class="p">)</span>
+      <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_auto_sync_language_cache</span><span class="p">()</span>
     <span class="k">return</span> <span class="nb">bool</span><span class="p">(</span><span class="n">submit_id</span><span class="p">)</span></div>
 
+
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_auto_sync_language_cache</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">languages</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_get_language</span><span class="p">()</span>
+      <span class="n">manager</span> <span class="o">=</span> <span class="n">LanguageManager</span><span class="p">(</span><span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_CFG</span><span class="p">),</span> <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">)</span>
+      <span class="n">cache</span> <span class="o">=</span> <span class="n">manager</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="p">,</span> <span class="n">languages</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
+          <span class="sa">f</span><span class="s1">'Language list for </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1"> updated (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">languages</span><span class="p">)</span><span class="si">}</span><span class="s1"> languages). '</span>
+          <span class="s1">'Please update template/state.json language id and retry submit.'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Failed to update language list for </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
 
 <div class="viewcode-block" id="Codeforces.async_get_result_yield">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.async_get_result_yield">[docs]</a>
@@ -614,11 +632,13 @@
 <div class="viewcode-block" id="Codeforces.async_get_language">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.async_get_language">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_language</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LangKV</span><span class="p">:</span>
-    <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_login_website</span><span class="p">()</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_login_website</span><span class="p">():</span>
+      <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'Login Failed'</span><span class="p">)</span>
     <span class="n">res</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_language</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">)</span>
     <span class="n">ret</span><span class="p">:</span> <span class="n">LangKV</span> <span class="o">=</span> <span class="p">{}</span>
     <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">res</span><span class="p">:</span>
-      <span class="n">ret</span><span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
+      <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">value</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">and</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">ret</span><span class="p">[</span><span class="n">item</span><span class="o">.</span><span class="n">value</span><span class="p">]</span> <span class="o">=</span> <span class="n">item</span><span class="o">.</span><span class="n">text</span>
     <span class="k">return</span> <span class="n">ret</span></div>
 
 

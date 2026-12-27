@@ -301,24 +301,27 @@ oi<span class="w"> </span>config<span class="w"> </span>template<span class="w">
 <h2>Remote language id<a class="headerlink" href="#remote-language-id" title="Link to this heading">¶</a></h2>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
-<p>Not updated in time, run <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">lang</span> <span class="pre">Codeforces</span></code>/<code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">lang</span> <span class="pre">AtCoder</span></code> to query the latest</p>
+<p>Language IDs are cached at <code class="docutils literal notranslate"><span class="pre">.oiTerminal/&lt;Platform&gt;/lang.json</span></code>. Run <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">lang</span> <span class="pre">Codeforces</span></code> / <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">lang</span> <span class="pre">AtCoder</span></code> to show the local cache (fetched automatically if missing), or <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">lang</span> <span class="pre">&lt;Platform&gt;</span> <span class="pre">--update</span></code> to force a refresh.</p>
 </div>
 <p>Codeforces:</p>
-<div class="highlight-Text notranslate"><div class="highlight"><pre><span></span>Updated: 2024-04-11
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Updated: 2026-12-27
 GNU GCC C11 5.1.0               43
-GNU G++14 6.4.0                 50
 GNU G++17 7.3.0                 54
 GNU G++20 13.2 (64 bit, winlibs)89
+GNU G++23 14.2 (64 bit, msys2)  91
 C# 8, .NET Core 3.1             65
 C# 10, .NET SDK 6.0             79
+C# 13, .NET SDK 9               96
 C# Mono 6.8                     9
 D DMD32 v2.105.0                28
-Go 1.19.5                       32
+F# 9, .NET SDK 9                97
+Go 1.22.2                       32
 Haskell GHC 8.10.1              12
 Java 21 64bit                   87
 Java 8 32bit                    36
 Kotlin 1.7.20                   83
 Kotlin 1.9.21                   88
+Kotlin 2.2.0                    99
 OCaml 4.02.1                    19
 Delphi 7                        3
 Free Pascal 3.2.2               4
@@ -326,12 +329,13 @@ PascalABC.NET 3.8.3             51
 Perl 5.20.1                     13
 PHP 8.1.7                       6
 Python 2.7.18                   7
-Python 3.8.10                   31
+Python 3.13.2                   31
 PyPy 2.7.13 (7.3.0)             40
 PyPy 3.6.9 (7.3.0)              41
-PyPy 3.9.10 (7.3.9, 64bit)      70
+PyPy 3.10 (7.3.15, 64bit)       70
 Ruby 3.2.2                      67
-Rust 1.75.0 (2021)              75
+Rust 1.89.0 (2021)              75
+Rust 1.89.0 (2024)              98
 Scala 2.12.8                    20
 JavaScript V8 4.8.0             34
 Node.js 15.8.0 (64bit)          55
@@ -357,97 +361,124 @@ Secret 2021                     68
 </pre></div>
 </div>
 <p>AtCoder:</p>
-<div class="highlight-Text notranslate"><div class="highlight"><pre><span></span>Updated: 2023-10-30
-C++ 20 (gcc 12.2)                           5001
-Go (go 1.20.6)                              5002
-C# 11.0 (.NET 7.0.7)                        5003
-Kotlin (Kotlin/JVM 1.8.20)                  5004
-Java (OpenJDK 17)                           5005
-Nim (Nim 1.6.14)                            5006
-V (V 0.4)                                   5007
-Zig (Zig 0.10.1)                            5008
-JavaScript (Node.js 18.16.1)                5009
-JavaScript (Deno 1.35.1)                    5010
-R (GNU R 4.2.1)                             5011
-D (DMD 2.104.0)                             5012
-D (LDC 1.32.2)                              5013
-Swift (swift 5.8.1)                         5014
-Dart (Dart 3.0.5)                           5015
-PHP (php 8.2.8)                             5016
-C (gcc 12.2.0)                              5017
-Ruby (ruby 3.2.2)                           5018
-Crystal (Crystal 1.9.1)                     5019
-Brainfuck (bf 20041219)                     5020
-F# 7.0 (.NET 7.0.7)                         5021
-Julia (Julia 1.9.2)                         5022
-Bash (bash 5.2.2)                           5023
-Text (cat 8.32)                             5024
-Haskell (GHC 9.4.5)                         5025
-Fortran (gfortran 12.2)                     5026
-Lua (LuaJIT 2.1.0-beta3)                    5027
-C++ 23 (gcc 12.2)                           5028
-Common Lisp (SBCL 2.3.6)                    5029
-COBOL (Free) (GnuCOBOL 3.1.2)               5030
-C++ 23 (Clang 16.0.6)                       5031
-Zsh (Zsh 5.9)                               5032
-SageMath (SageMath 9.5)                     5033
-Sed (GNU sed 4.8)                           5034
-bc (bc 1.07.1)                              5035
-dc (dc 1.07.1)                              5036
-Perl (perl  5.34)                           5037
-AWK (GNU Awk 5.0.1)                         5038
-なでしこ (cnako3 3.4.20)                    5039
-Assembly x64 (NASM 2.15.05)                 5040
-Pascal (fpc 3.2.2)                          5041
-C# 11.0 AOT (.NET 7.0.7)                    5042
-Lua (Lua 5.4.6)                             5043
-Prolog (SWI-Prolog 9.0.4)                   5044
-PowerShell (PowerShell 7.3.1)               5045
-Scheme (Gauche 0.9.12)                      5046
-Scala 3.3.0 (Scala Native 0.4.14)           5047
-Visual Basic 16.9 (.NET 7.0.7)              5048
-Forth (gforth 0.7.3)                        5049
-Clojure (babashka 1.3.181)                  5050
-Erlang (Erlang 26.0.2)                      5051
-TypeScript 5.1 (Deno 1.35.1)                5052
-C++ 17 (gcc 12.2)                           5053
-Rust (rustc 1.70.0)                         5054
-Python (CPython 3.11.4)                     5055
-Scala (Dotty 3.3.0)                         5056
-Koka (koka 2.4.0)                           5057
-TypeScript 5.1 (Node.js 18.16.1)            5058
-OCaml (ocamlopt 5.0.0)                      5059
-Raku (Rakudo 2023.06)                       5060
-Vim (vim 9.0.0242)                          5061
-Emacs Lisp (Native Compile) (GNU Emacs 28.2)5062
-Python (Mambaforge / CPython 3.10.10)       5063
-Clojure (clojure 1.11.1)                    5064
-プロデル (mono版プロデル 1.9.1182)          5065
-ECLiPSe (ECLiPSe 7.1_13)                    5066
-Nibbles (literate form) (nibbles 1.01)      5067
-Ada (GNAT 12.2)                             5068
-jq (jq 1.6)                                 5069
-Cyber (Cyber v0.2-Latest)                   5070
-Carp (Carp 0.5.5)                           5071
-C++ 17 (Clang 16.0.6)                       5072
-C++ 20 (Clang 16.0.6)                       5073
-LLVM IR (Clang 16.0.6)                      5074
-Emacs Lisp (Byte Compile) (GNU Emacs 28.2)  5075
-Factor (Factor 0.98)                        5076
-D (GDC 12.2)                                5077
-Python (PyPy 3.10-v7.3.12)                  5078
-Whitespace (whitespacers 1.0.0)             5079
-&gt;&lt;&gt; (fishr 0.1.0)                           5080
-ReasonML (reason 3.9.0)                     5081
-Python (Cython 0.29.34)                     5082
-Octave (GNU Octave 8.2.0)                   5083
-Haxe (JVM) (Haxe 4.3.1)                     5084
-Elixir (Elixir 1.15.2)                      5085
-Mercury (Mercury 22.01.6)                   5086
-Seed7 (Seed7 3.2.1)                         5087
-Emacs Lisp (No Compile) (GNU Emacs 28.2)    5088
-Unison (Unison M5b)                         5089
-COBOL (GnuCOBOL(Fixed) 3.1.2)               5090
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span>Updated: 2026-12-27
+&gt;&lt;&gt; (fishr 0.1.0)                                               6001
+Ada 2022 (GNAT 15.2.0)                                          6002
+APL (GNU APL 1.9)                                               6003
+Assembly MIPS O32 ABI (GNU assembler 2.42)                      6004
+Assembly x64 (NASM 2.16.03)                                     6005
+AWK (GNU awk 5.2.1)                                             6006
+A言語 (interpreter af48a2a)                                     6007
+Bash (bash 5.3)                                                 6008
+BASIC (FreeBASIC 1.10.1)                                        6009
+bc (GNU bc 1.08.2)                                              6010
+Befunge93 (TBC 1.0)                                             6011
+Brainfuck (Tritium 1.2.73)                                      6012
+C23 (Clang 21.1.0)                                              6013
+C23 (GCC 14.2.0)                                                6014
+C# 13.0 (.NET 9.0.8)                                            6015
+C# 13.0 (.NET Native AOT 9.0.8)                                 6016
+C++23 (GCC 15.2.0)                                              6017
+C3 (c3c 0.7.5)                                                  6018
+Carp(Carp 0.5.5)                                                6019
+cLay (cLay 20250308-1 (GCC 15.2.0))                             6020
+Clojure (babashka 1.12.208)                                     6021
+Clojure (clojure 1.12.2)                                        6022
+Clojure (Clojure AOT 1.12.2)                                    6023
+Clojure (ClojureScript 1.12.42 (Clojure 1.12.2 Node.js 22.19.0))6025
+COBOL (Free) (GnuCOBOL 3.2)                                     6026
+Common Lisp (SBCL 2.5.8)                                        6027
+Crystal (Crystal 1.17.0)                                        6028
+Cyber (Cyber v0.3)                                              6029
+D (DMD 2.111.0)                                                 6030
+D (GDC 15.2)                                                    6031
+D (LDC 1.41.0)                                                  6032
+Dart (Dart 3.9.2)                                               6033
+dc 1.5.2 (GNU bc 1.08.2)                                        6034
+ECLiPSe (ECLiPSe 7.1_13)                                        6035
+Eiffel (Gobo Eiffel 22.01)                                      6036
+Eiffel (Liberty Eiffel 07829e3)                                 6037
+Elixir (Elixir 1.18.4 (OTP 28.0.2))                             6038
+Emacs Lisp(Native Compile)(GNU Emacs 29.4)                      6039
+Emojicode 1.0 beta 2 (emojicodec 1.0 beta 2)                    6040
+Erlang (Erlang 28.0.2)                                          6041
+F# 9.0 (.NET 9.0.8)                                             6042
+Factor (Factor 0.100)                                           6043
+Fish (fish 4.0.2)                                               6044
+Forth (gforth 0.7.3)                                            6045
+Fortran2018 (Flang 20.1.7)                                      6046
+Fortran2023 (GCC 14.2.0)                                        6047
+FORTRAN77 (GCC 14.2.0)                                          6048
+Gleam (Gleam 1.12.0 (OTP 28.0.2))                               6049
+Go 1.18 (gccgo 15.2.0)                                          6050
+Go (go 1.25.1)                                                  6051
+Haskell (GHC 9.8.4)                                             6052
+Haxe/JVM 4.3.7 (hxjava 4.2.0)                                   6053
+C++ IOI-Style(GNU++20) (GCC 14.2.0)                             6054
+ISLisp (Easy-ISLisp 5.43)                                       6055
+Java24 (OpenJDK 24.0.2)                                         6056
+JavaScript (Bun 1.2.21)                                         6057
+JavaScript (Deno 2.4.5)                                         6058
+JavaScript (Node.js 22.19.0)                                    6059
+Jule (jule 0.1.6)                                               6060
+Koka (koka v3.2.2)                                              6061
+Kotlin (Kotlin/JVM 2.2.10)                                      6062
+Kuin (kuincl v.2021.8.17)                                       6063
+Lazy K (irori v1.0.0)                                           6064
+Lean (lean v4.22.0)                                             6065
+LLVM IR (Clang 21.1.0)                                          6066
+Lua (Lua 5.4.7)                                                 6067
+Lua (LuaJIT 2.1.1703358377)                                     6068
+Mercury (Mercury 22.01.8)                                       6069
+Nim (Nim 1.6.20)                                                6071
+Nim (Nim 2.2.4)                                                 6072
+OCaml (ocamlopt 5.3.0)                                          6073
+Octave (GNU Octave 10.2.0)                                      6074
+Pascal (fpc 3.2.2)                                              6075
+Perl (perl 5.38.2)                                              6076
+PHP (PHP 8.4.12)                                                6077
+Piet (your-diary/piet_programming_language 3.0.0) (PPM image)   6078
+Pony (ponyc 0.59.0)                                             6079
+PowerShell (PowerShell 7.5.2)                                   6080
+Prolog (SWI-Prolog 9.2.9)                                       6081
+Python (CPython 3.13.7)                                         6082
+Python (PyPy 3.11-v7.3.20)                                      6083
+R (GNU R 4.5.0)                                                 6084
+ReasonML (reson 3.16.0)                                         6085
+Ruby 3.3 (truffleruby 25.0.0)                                   6086
+Ruby 3.4 (ruby 3.4.5)                                           6087
+Rust (rustc 1.89.0)                                             6088
+SageMath (SageMath 10.7)                                        6089
+Scala (Dotty 3.7.2)                                             6090
+Scala 3.7.2 (Scala Native 0.5.8)                                6091
+Scheme (ChezScheme 10.2.0)                                      6092
+Scheme (Gauche 0.9.15)                                          6093
+Seed7 (Seed7 3.5.0)                                             6094
+Swift 6.2                                                       6095
+Tcl (tclsh 9.0.1)                                               6096
+Terra (Terra 1.2.0)                                             6097
+TeX (tex 3.141592653)                                           6098
+Text (cat 9.4)                                                  6099
+TypeScript 5.8 (Deno 2.4.5)                                     6100
+TypeScript 5.9 (tsc 5.9.2 (Bun 1.2.21))                         6101
+TypeScript 5.9 (tsc 5.9.2 (Node.js 22.19.0))                    6102
+Uiua (uiua 0.16.2)                                              6103
+Unison (Unison 0.5.47)                                          6104
+V (0.4.10)                                                      6105
+Vala (valac 0.56.18)                                            6106
+Verilog 2012 (Icarus Verilog 12.0)                              6107
+Veryl (veryl 0.16.4)                                            6108
+WebAssembly (wabt 1.0.34 + iwasm 2.4.1)                         6109
+Whitespace (whitespacers 1.3.0)                                 6110
+Zig (Zig 0.15.1)                                                6111
+なでしこ (cnako3 3.7.8 (Node.js 22.19.0))                       6112
+プロデル (mono版プロデル 2.0.1353)                              6113
+Julia (Julia 1.11.6)                                            6114
+Python (Codon 0.19.3)                                           6115
+C++23 (Clang 21.1.0)                                            6116
+Fix (1.1.0-alpha.12)                                            6117
+SQL (DuckDB 1.3.2)                                              6118
+Visual Basic 16.9 (.NET 9.0.8)                                  6119
 </pre></div>
 </div>
 </section>

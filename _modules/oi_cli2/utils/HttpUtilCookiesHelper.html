@@ -269,7 +269,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.consts.ids</span><span class="w"> </span><span class="kn">import</span> <span class="n">DB_COOKIES_ID</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsonFileDB</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">requests.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">dict_from_cookiejar</span><span class="p">,</span> <span class="n">cookiejar_from_dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">requests.cookies</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_cookie</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">requests.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">dict_from_cookiejar</span>
+
+<span class="n">COOKIE_DOMAINS</span> <span class="o">=</span> <span class="p">{</span>
+    <span class="s1">'AtCoder'</span><span class="p">:</span> <span class="s1">'atcoder.jp'</span><span class="p">,</span>
+<span class="p">}</span>
 
 
 <div class="viewcode-block" id="HttpUtilCookiesHelper">
@@ -302,7 +307,10 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">db</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">DB_COOKIES_ID</span><span class="o">.</span><span class="n">cookies</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">platform</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
       <span class="k">if</span> <span class="n">account</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">platform</span><span class="p">]:</span>
-        <span class="n">http_util</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">cookiejar_from_dict</span><span class="p">(</span><span class="n">data</span><span class="p">[</span><span class="n">platform</span><span class="p">][</span><span class="n">account</span><span class="p">]))</span>
+        <span class="c1"># 必须带上 domain/path，否则会与服务器下发的新 cookie 形成同名重复，导致 CSRF 校验失败</span>
+        <span class="n">domain</span> <span class="o">=</span> <span class="n">COOKIE_DOMAINS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+        <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">platform</span><span class="p">][</span><span class="n">account</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
+          <span class="n">http_util</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span><span class="n">create_cookie</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'/'</span><span class="p">))</span>
         <span class="k">return</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="kc">False</span></div>
 </div>

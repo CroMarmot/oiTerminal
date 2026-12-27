@@ -307,6 +307,15 @@
 <section id="submodules">
 <h2>Submodules<a class="headerlink" href="#submodules" title="Link to this heading">¶</a></h2>
 </section>
+<section id="module-oi_cli2.utils.BrowserSubmit">
+<span id="oi-cli2-utils-browsersubmit-module"></span><h2>oi_cli2.utils.BrowserSubmit module<a class="headerlink" href="#module-oi_cli2.utils.BrowserSubmit" title="Link to this heading">¶</a></h2>
+<dl class="py function">
+<dt class="sig sig-object py" id="oi_cli2.utils.BrowserSubmit.browser_submit_form">
+<span class="sig-prename descclassname"><span class="pre">oi_cli2.utils.BrowserSubmit.</span></span><span class="sig-name descname"><span class="pre">browser_submit_form</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fields</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">submit_selector</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">cookie_domain</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">timeout</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">int</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">90</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></span><a class="reference internal" href="_modules/oi_cli2/utils/BrowserSubmit.html#browser_submit_form"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.BrowserSubmit.browser_submit_form" title="Link to this definition">¶</a></dt>
+<dd><p>用隐身浏览器打开页面，自动处理 Cloudflare Turnstile，填写表单并提交，返回目标域 cookie</p>
+</dd></dl>
+
+</section>
 <section id="module-oi_cli2.utils.FileUtil">
 <span id="oi-cli2-utils-fileutil-module"></span><h2>oi_cli2.utils.FileUtil module<a class="headerlink" href="#module-oi_cli2.utils.FileUtil" title="Link to this heading">¶</a></h2>
 <dl class="py class">
@@ -667,6 +676,69 @@
 <dd></dd></dl>
 
 </section>
+<section id="module-oi_cli2.utils.language">
+<span id="oi-cli2-utils-language-module"></span><h2>oi_cli2.utils.language module<a class="headerlink" href="#module-oi_cli2.utils.language" title="Link to this heading">¶</a></h2>
+<dl class="py class">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LangCache">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.utils.language.</span></span><span class="sig-name descname"><span class="pre">LangCache</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">*</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">platform:</span> <span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_at:</span> <span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">languages:</span> <span class="pre">~typing.Dict[str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">str]</span> <span class="pre">=</span> <span class="pre">&lt;factory&gt;</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LangCache"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LangCache" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">BaseModel</span></code></p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LangCache.languages">
+<span class="sig-name descname"><span class="pre">languages</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></em><a class="headerlink" href="#oi_cli2.utils.language.LangCache.languages" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LangCache.model_config">
+<span class="sig-name descname"><span class="pre">model_config</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">ClassVar</span><span class="p"><span class="pre">[</span></span><span class="pre">ConfigDict</span><span class="p"><span class="pre">]</span></span></em><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">{}</span></em><a class="headerlink" href="#oi_cli2.utils.language.LangCache.model_config" title="Link to this definition">¶</a></dt>
+<dd><p>Configuration for the model, should be a dictionary conforming to [<cite>ConfigDict</cite>][pydantic.config.ConfigDict].</p>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LangCache.platform">
+<span class="sig-name descname"><span class="pre">platform</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#oi_cli2.utils.language.LangCache.platform" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LangCache.updated_at">
+<span class="sig-name descname"><span class="pre">updated_at</span></span><em class="property"><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="pre">str</span></em><a class="headerlink" href="#oi_cli2.utils.language.LangCache.updated_at" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+</dd></dl>
+
+<dl class="py class">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager">
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.utils.language.</span></span><span class="sig-name descname"><span class="pre">LanguageManager</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">config_folder</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oi_cli2.utils.configFolder.ConfigFolder" title="oi_cli2.utils.configFolder.ConfigFolder"><span class="pre">ConfigFolder</span></a></span></em>, <em class="sig-param"><span class="n"><span class="pre">logger</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Logger</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">object</span></code></p>
+<p>管理平台语言 ID 的本地缓存，路径为 .oiTerminal/&lt;Platform&gt;/lang.json</p>
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager.format_updated_at">
+<em class="property"><span class="pre">static</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">format_updated_at</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">cache</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><a class="reference internal" href="#oi_cli2.utils.language.LangCache" title="oi_cli2.utils.language.LangCache"><span class="pre">LangCache</span></a></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">str</span></span></span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager.format_updated_at"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager.format_updated_at" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager.get_cache_path">
+<span class="sig-name descname"><span class="pre">get_cache_path</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">Path</span></span></span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager.get_cache_path"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager.get_cache_path" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager.load">
+<span class="sig-name descname"><span class="pre">load</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#oi_cli2.utils.language.LangCache" title="oi_cli2.utils.language.LangCache"><span class="pre">LangCache</span></a><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span></span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager.load"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager.load" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager.save">
+<span class="sig-name descname"><span class="pre">save</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">languages</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">Dict</span><span class="p"><span class="pre">[</span></span><span class="pre">str</span><span class="p"><span class="pre">,</span></span><span class="w"> </span><span class="pre">str</span><span class="p"><span class="pre">]</span></span></span></em>, <em class="sig-param"><span class="n"><span class="pre">updated_at</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="#oi_cli2.utils.language.LangCache" title="oi_cli2.utils.language.LangCache"><span class="pre">LangCache</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager.save"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager.save" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="oi_cli2.utils.language.LanguageManager.validate">
+<span class="sig-name descname"><span class="pre">validate</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">platform</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">lang_id</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">source</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">bool</span></span></span><a class="reference internal" href="_modules/oi_cli2/utils/language.html#LanguageManager.validate"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.utils.language.LanguageManager.validate" title="Link to this definition">¶</a></dt>
+<dd><p>检查本地模板/state 使用的语言 ID 是否存在于本地缓存中，仅告警不中断</p>
+</dd></dl>
+
+</dd></dl>
+
+</section>
 <section id="module-oi_cli2.utils.start_terminal">
 <span id="oi-cli2-utils-start-terminal-module"></span><h2>oi_cli2.utils.start_terminal module<a class="headerlink" href="#module-oi_cli2.utils.start_terminal" title="Link to this heading">¶</a></h2>
 <dl class="py function">
@@ -848,6 +920,10 @@
 <li><a class="reference internal" href="#">oi_cli2.utils package</a><ul>
 <li><a class="reference internal" href="#subpackages">Subpackages</a></li>
 <li><a class="reference internal" href="#submodules">Submodules</a></li>
+<li><a class="reference internal" href="#module-oi_cli2.utils.BrowserSubmit">oi_cli2.utils.BrowserSubmit module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.utils.BrowserSubmit.browser_submit_form"><code class="docutils literal notranslate"><span class="pre">browser_submit_form()</span></code></a></li>
+</ul>
+</li>
 <li><a class="reference internal" href="#module-oi_cli2.utils.FileUtil">oi_cli2.utils.FileUtil module</a><ul>
 <li><a class="reference internal" href="#oi_cli2.utils.FileUtil.FileUtil"><code class="docutils literal notranslate"><span class="pre">FileUtil</span></code></a><ul>
 <li><a class="reference internal" href="#oi_cli2.utils.FileUtil.FileUtil.copy"><code class="docutils literal notranslate"><span class="pre">FileUtil.copy()</span></code></a></li>
@@ -966,6 +1042,24 @@
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.utils.force_symlink">oi_cli2.utils.force_symlink module</a><ul>
 <li><a class="reference internal" href="#oi_cli2.utils.force_symlink.force_symlink"><code class="docutils literal notranslate"><span class="pre">force_symlink()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#module-oi_cli2.utils.language">oi_cli2.utils.language module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LangCache"><code class="docutils literal notranslate"><span class="pre">LangCache</span></code></a><ul>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LangCache.languages"><code class="docutils literal notranslate"><span class="pre">LangCache.languages</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LangCache.model_config"><code class="docutils literal notranslate"><span class="pre">LangCache.model_config</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LangCache.platform"><code class="docutils literal notranslate"><span class="pre">LangCache.platform</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LangCache.updated_at"><code class="docutils literal notranslate"><span class="pre">LangCache.updated_at</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager"><code class="docutils literal notranslate"><span class="pre">LanguageManager</span></code></a><ul>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager.format_updated_at"><code class="docutils literal notranslate"><span class="pre">LanguageManager.format_updated_at()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager.get_cache_path"><code class="docutils literal notranslate"><span class="pre">LanguageManager.get_cache_path()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager.load"><code class="docutils literal notranslate"><span class="pre">LanguageManager.load()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager.save"><code class="docutils literal notranslate"><span class="pre">LanguageManager.save()</span></code></a></li>
+<li><a class="reference internal" href="#oi_cli2.utils.language.LanguageManager.validate"><code class="docutils literal notranslate"><span class="pre">LanguageManager.validate()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.utils.start_terminal">oi_cli2.utils.start_terminal module</a><ul>

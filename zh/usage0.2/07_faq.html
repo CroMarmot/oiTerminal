@@ -267,9 +267,9 @@
 </div>
 <p>可能的解决方案：</p>
 <p>平台的 <code class="docutils literal notranslate"><span class="pre">language</span> <span class="pre">id</span></code> 可能发生了变化</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 使用以下命令检查</span>
-oi<span class="w"> </span>lang<span class="w"> </span>AtCoder
-oi<span class="w"> </span>lang<span class="w"> </span>Codeforces
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 使用以下命令检查（先强制更新本地语言列表缓存）</span>
+oi<span class="w"> </span>lang<span class="w"> </span>AtCoder<span class="w"> </span>--update
+oi<span class="w"> </span>lang<span class="w"> </span>Codeforces<span class="w"> </span>--update
 oi<span class="w"> </span>config<span class="w"> </span>template<span class="w"> </span>list<span class="w"> </span>--detail
 <span class="c1"># 使用以下命令修改</span>
 oi<span class="w"> </span>config<span class="w"> </span>template<span class="w"> </span>modify<span class="w"> </span>AtCoder<span class="w"> </span>&lt;your<span class="w"> </span>template<span class="w"> </span>name&gt;<span class="w"> </span>--langid<span class="w"> </span>&lt;new<span class="w"> </span>language<span class="w"> </span>id&gt;
@@ -283,24 +283,9 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 </section>
 <section id="cloudflare">
 <span id="cloudflare-bypass-zh"></span><h2>登录失败 / Cloudflare<a class="headerlink" href="#cloudflare" title="Link to this heading">¶</a></h2>
-<p>现象：</p>
-<p><code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code> 登录失败，日志中出现类似错误：</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="n">ERROR</span><span class="p">]:</span> <span class="n">expected</span> <span class="n">string</span> <span class="ow">or</span> <span class="nb">bytes</span><span class="o">-</span><span class="n">like</span> <span class="nb">object</span><span class="p">,</span> <span class="n">got</span> <span class="s1">'NoneType'</span>
-</pre></div>
-</div>
-<p>这通常是因为 Codeforces 被 Cloudflare 保护，请求拿到的是 Cloudflare 验证页面而不是登录页面。</p>
-<p>本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> 服务：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-
-<span class="c1"># 查看日志</span>
-docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </span>--tail<span class="w"> </span><span class="m">100</span><span class="w"> </span>cloudflare-bypass
-</pre></div>
-</div>
-<p>如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
+<p>Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> 服务：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理</span>
+docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTP_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTPS_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
@@ -313,14 +298,21 @@ docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </s
 <span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
 </pre></div>
 </div>
-<p>重新执行 <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code>。oiTerminal 默认先直连；只有直连失败（例如被 Cloudflare 拦截）且配置了 <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> 时，才会通过外部 bypass 服务转发请求。</p>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>配置 <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> 只是指定服务地址，并不保证服务已经启动，请先启动外部 bypass 服务。如果配置的服务无法连接，oiTerminal 会提示 bypass 服务未启动。</p>
+</section>
+<section id="atcoder-turnstile">
+<span id="atcoder-turnstile-zh"></span><h2>AtCoder 登录 / Turnstile<a class="headerlink" href="#atcoder-turnstile" title="Link to this heading">¶</a></h2>
+<p>AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，<code class="docutils literal notranslate"><span class="pre">oi</span></code> 会使用本地无头浏览器（<a class="reference external" href="https://github.com/daijro/camoufox">Camoufox</a>）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。</p>
+<p>首次登录前需要下载一次浏览器内核：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 在 oiTerminal 项目环境（或安装 oi 的环境中）执行</span>
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoufox<span class="w"> </span>fetch
+</pre></div>
 </div>
-<div class="admonition note">
-<p class="admonition-title">Note</p>
-<p>外部 bypass 服务默认使用 <code class="docutils literal notranslate"><span class="pre">8000</span></code> 端口，因此本地文档服务使用 <code class="docutils literal notranslate"><span class="pre">8001</span></code> 端口以避免冲突。</p>
+<p>浏览器同样会读取 <code class="docutils literal notranslate"><span class="pre">HTTP_PROXY</span></code> / <code class="docutils literal notranslate"><span class="pre">HTTPS_PROXY</span></code> 环境变量（如果访问 Cloudflare 需要代理）。</p>
+<p>如果自动登录仍然失败，可以在自己的浏览器中登录 <a class="reference external" href="https://atcoder.jp/login">atcoder.jp</a>，从开发者工具（Application -&gt; Cookies -&gt; atcoder.jp）复制 <code class="docutils literal notranslate"><span class="pre">REVEL_SESSION</span></code> 的值并更新本地 cookie：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> </span>cookie<span class="w"> </span>AtCoder<span class="w"> </span>&lt;account&gt;
+<span class="c1"># 粘贴：REVEL_SESSION=&lt;value&gt;</span>
+oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> </span><span class="nb">test</span><span class="w"> </span>AtCoder<span class="w"> </span>&lt;account&gt;
+</pre></div>
 </div>
 </section>
 </section>
@@ -375,6 +367,7 @@ docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </s
 <li><a class="reference internal" href="#">常见问题</a><ul>
 <li><a class="reference internal" href="#id2">提交未成功</a></li>
 <li><a class="reference internal" href="#cloudflare">登录失败 / Cloudflare</a></li>
+<li><a class="reference internal" href="#atcoder-turnstile">AtCoder 登录 / Turnstile</a></li>
 </ul>
 </li>
 </ul>

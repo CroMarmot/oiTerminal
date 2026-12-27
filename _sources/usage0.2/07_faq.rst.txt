@@ -31,9 +31,9 @@ the platform's ``language id`` might change
 
 .. code-block:: bash
     
-    # check with command 
-    oi lang AtCoder
-    oi lang Codeforces
+    # check with command (force refresh the cached language list first)
+    oi lang AtCoder --update
+    oi lang Codeforces --update
     oi config template list --detail
     # modify with
     oi config template modify AtCoder <your template name> --langid <new language id>
@@ -48,36 +48,13 @@ the platform's ``language id`` might change
 Login failed / Cloudflare
 -------------------------
 
-Symptom:
-
-``oi config account test Codeforces`` fails to login, and the log shows errors like:
-
-.. code-block::
-
-    [ERROR]: expected string or bytes-like object, got 'NoneType'
-
-This usually happens when Codeforces is protected by Cloudflare, so the request gets a Cloudflare challenge page instead of the login page.
-
-This tool does **not** embed Cloudflare bypass logic. Start the external `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ service manually:
+Codeforces is protected by Cloudflare. This tool does **not** embed Cloudflare bypass logic. Start the external `CloudflareBypassForScraping <https://github.com/sarperavci/CloudflareBypassForScraping>`_ service manually:
 
 .. code-block:: bash
 
+    # if a proxy is needed to access Codeforces, pass it to the container via environment variables
     docker run -d --rm \
       -p 8000:8000 \
-      --name cloudflare-bypass \
-      ghcr.io/sarperavci/cloudflarebypassforscraping:latest
-
-    # check logs
-    docker logs -f --tail 100 cloudflare-bypass
-
-If your network needs a proxy to access Codeforces, pass the proxy environment variables to the container:
-
-.. code-block:: bash
-
-    docker run -d --rm \
-      -p 8000:8000 \
-      -e 'HTTP_PROXY=http://172.17.0.1:12346' \
-      -e 'HTTPS_PROXY=http://172.17.0.1:12346' \
       --name cloudflare-bypass \
       ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 
@@ -88,12 +65,26 @@ Then configure the external Cloudflare bypass service address for oiTerminal via
     # default is empty (bypass disabled); when non-empty, used as fallback if the direct request fails
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
 
-Run ``oi config account test Codeforces`` again. oiTerminal tries a direct connection first; only when the direct request fails (e.g. blocked by Cloudflare) and ``OI_CLOUDFLARE_BYPASS_URL`` is configured will requests be forwarded through the external bypass service.
+.. _atcoder-turnstile:
 
-.. note::
+AtCoder login / Turnstile
+-------------------------
 
-    Setting ``OI_CLOUDFLARE_BYPASS_URL`` only configures the service address and does not guarantee the service is running; start the external bypass service first. If the configured service is unreachable, oiTerminal prints a hint that the bypass service is not running.
+AtCoder's login form is protected by Cloudflare Turnstile. When the saved cookie expires, ``oi`` uses a local headless browser (`Camoufox <https://github.com/daijro/camoufox>`_) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.
 
-.. note::
+Fetch the browser runtime once before the first login:
 
-    The default port of the external bypass service is ``8000``, so the local documentation server uses ``8001`` to avoid conflicts.
+.. code-block:: bash
+
+    # run in the oiTerminal project environment (or in the environment where oi is installed)
+    uv run python -m camoufox fetch
+
+The browser also respects ``HTTP_PROXY`` / ``HTTPS_PROXY`` environment variables if they are needed to reach Cloudflare.
+
+If automatic login still fails, log in at `atcoder.jp <https://atcoder.jp/login>`_ in your own browser, copy the ``REVEL_SESSION`` cookie value from DevTools (Application -> Cookies -> atcoder.jp), and update the local cookie:
+
+.. code-block:: bash
+
+    oi config account cookie AtCoder <account>
+    # paste: REVEL_SESSION=<value>
+    oi config account test AtCoder <account>

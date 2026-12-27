@@ -12,6 +12,14 @@ Subpackages
 Submodules
 ----------
 
+oi\_cli2.utils.BrowserSubmit module
+-----------------------------------
+
+.. automodule:: oi_cli2.utils.BrowserSubmit
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
 oi\_cli2.utils.FileUtil module
 ------------------------------
 
@@ -144,6 +152,14 @@ oi\_cli2.utils.force\_symlink module
 ------------------------------------
 
 .. automodule:: oi_cli2.utils.force_symlink
+   :members:
+   :undoc-members:
+   :show-inheritance:
+
+oi\_cli2.utils.language module
+------------------------------
+
+.. automodule:: oi_cli2.utils.language
    :members:
    :undoc-members:
    :show-inheritance:
