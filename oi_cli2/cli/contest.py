@@ -39,7 +39,7 @@ class VisitStatus(Enum):
   BEFORE = 1
   SUCCESS = 2
   FAILED = 3
-  TIMEOUT = 3
+  TIMEOUT = 4
 
 
 visitedTextMap = {
@@ -95,7 +95,7 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
 
       # if code file exist not cover code
       if not os.path.exists(config_folder.get_file_path(os.path.join(directory, os.path.basename(template.path)))):
-        file_util.copy(config_folder.get_file_path(template.path),
+        file_util.copy(config_folder.resolve_template_path(template.path),
                        config_folder.get_file_path(os.path.join(directory, os.path.basename(template.path))))
       # TODO 生成state.json ( 提供 自定义字段)
       STATE_FILE = 'state.json'
@@ -217,6 +217,17 @@ async def async_fetch(platform, contestid) -> None:
   except Exception as e:
     logger.exception(e)
     raise e
+
+  config_folder: ConfigFolder = Provider2().get(DI_CFG)
+  template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
+  template = template_manager.get_platform_default(type(oj).__name__)
+  if template is None:
+    logger.error(type(oj).__name__ + ' has no default template, run `oi config template` first')
+    return
+  template_path = config_folder.resolve_template_path(template.path)
+  if not os.path.isfile(template_path):
+    logger.error(f'Template file not found: {template_path}')
+    return
 
   await oj.init()
   try:

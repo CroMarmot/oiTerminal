@@ -21,6 +21,7 @@ def printData(cl: ContestList):
   table.add_column("Start")
   table.add_column("Length")
   table.add_column("Before Start")
+  table.add_column("Participants")
   table.add_column("Registered")
   table.add_column("Id", style="magenta")
 
@@ -29,10 +30,13 @@ def printData(cl: ContestList):
     timediff = startTime - datetime.now()
     if not item.participants:  # 未开放注册
       bgcolor = None
+      registered = ''
     elif item.registered:  # 已注册
       bgcolor = 'dark_green'
+      registered = 'Yes'
     else:  # 开放注册,未注册
       bgcolor = 'grey30'
+      registered = 'No'
     table.add_row(
         item.title,
         # item["writers"],  # tds[1].get_text().strip(),
@@ -42,6 +46,7 @@ def printData(cl: ContestList):
         item.length,  # tds[3].get_text().strip(),
         str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else 'Started',
         item.participants,  # tds[5].get_text().strip(),
+        registered,
         str(item.id),  # tds[5].get_text().strip(),
         style=Style(bgcolor=bgcolor))
 
@@ -53,7 +58,7 @@ def printData(cl: ContestList):
   # table.add_column("Writers", style="magenta")
   table.add_column("Start")
   table.add_column("Length")
-  table.add_column("Registered")
+  table.add_column("Participants")
   table.add_column("Id", style="magenta")
 
   for i in range(min(10, len(his))):

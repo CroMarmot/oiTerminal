@@ -1,3 +1,4 @@
+import os
 from typing import List, Optional
 import logging
 
@@ -12,6 +13,23 @@ class TemplateManager:
     self.db = db
     self.platform = platform
     self.keys = ['platform', 'alias', 'path', 'compilation', 'execute', 'clean', 'default']
+
+  def _normalize_path(self, path: str) -> str:
+    """将 oi 目录内的绝对路径转换为相对根目录的路径，避免配置绑定本机路径"""
+    if not path:
+      return path
+    expanded = os.path.abspath(os.path.expanduser(path))
+    db_path = getattr(self.db, 'file_path', None)
+    if not db_path:
+      return path
+    root = os.path.dirname(os.path.dirname(os.path.abspath(db_path)))
+    try:
+      rel = os.path.relpath(expanded, root)
+    except ValueError:
+      return path
+    if rel == os.pardir or rel.startswith(os.pardir + os.sep):
+      return path
+    return rel
 
   def _get_template_list(self) -> List[Template]:
     temp_list: List[dict] = self.db.load(Ids.template) or []
@@ -125,7 +143,7 @@ class TemplateManager:
 
     temps.append(Template().initial(platform=platform,
                                     alias=alias,
-                                    path=path,
+                                    path=self._normalize_path(path),
                                     compilation=compilation,
                                     execute=execute,
                                     uplang=uplang,
@@ -143,7 +161,7 @@ class TemplateManager:
   def modify_path(self, index: int, value: str):
     temps: List[Template] = self._get_template_list()
     assert 0 <= index < len(temps)
-    temps[index].path = value
+    temps[index].path = self._normalize_path(value)
     self._set_template_list(temps)
 
   def modify_compilation(self, index: int, value: str):
@@ -179,7 +197,7 @@ class TemplateManager:
       temps[idx].alias = newalias
 
     if path:
-      temps[idx].path = path
+      temps[idx].path = self._normalize_path(path)
 
     if compilation:
       temps[idx].compilation = compilation
