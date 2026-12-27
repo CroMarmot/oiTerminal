@@ -26,6 +26,7 @@ classifiers = [
   "Programming Language :: Python :: 3.11",
   "Programming Language :: Python :: 3.12",
   "Programming Language :: Python :: 3.13",
+  "Programming Language :: Python :: 3.14",
   "License :: OSI Approved :: MIT License",
 ]
 keywords = ["codeforces", "atcoder", "cli", "api", "yxr"]
@@ -38,9 +39,22 @@ license = { file = "LICENSE" }
 [project.scripts]
 oi = "oi_cli2.cli.main:main"
 
-[project.optional-dependencies]
-dev = ['build']
-tests = ['build', 'coverage >= 6', 'pytest >= 7']
+[dependency-groups]
+dev = [
+  "build",
+  "coverage >= 6",
+  "mypy",
+  "pytest >= 7",
+  "types-beautifulsoup4",
+  "types-requests",
+  "yapf",
+]
+docs = [
+  "sphinx",
+  "sphinx-autobuild",
+  "furo",
+  "myst-parser",
+]
 
 [tool.hatch.build]
 ignore-vcs = true

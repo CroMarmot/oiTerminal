@@ -1,12 +1,11 @@
 venv:
-	python3 -m venv venv
-	pip install -r requirements.txt
+	uv sync --group dev
 
 test:
-	python3 -m pytest
+	uv run pytest
 
 cov-html:
-	coverage run -m pytest && coverage html
+	uv run coverage run -m pytest && uv run coverage html
 
 cov:
-	coverage run -m pytest && coverage report
+	uv run coverage run -m pytest && uv run coverage report

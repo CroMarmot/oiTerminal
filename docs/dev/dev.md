@@ -1,67 +1,58 @@
 # Dev
 
-## Create virtual env
-
-```
-python3 -m venv venv
-```
-
-## Active virtual env
-
-```
-. venv/bin/active
-```
-
 ## Install dependencies
 
 ```
-pip3 install -r requirements.txt
-```
-
-```
-pip3 install -e <path to yxr-atcoder-core>
+uv sync --group dev
 ```
 
 ## Auto test
 
 ```
-pytest
+uv run pytest
 ```
 
 # Coverage test
 
 ```
-coverage run -m pytest
+uv run coverage run -m pytest
 ```
 
 ## Coverage report
 
 ```
-coverage html
+uv run coverage html
 ```
 
 ## Auto formatting
 
 ```
-yapf --in-place --recursive oiTerminal tests
+uv run yapf --in-place --recursive oiTerminal tests
 ```
 
 ## Build
 
 ```
-python -m build
+uv build
 ```
 
 ## Install at local for debug
 
 ```
-cd <code folder>
-pip3 install -e <当前项目根的路径>
+uv sync
 ```
 
 ## docs
 
-`cd docs && make html`
+```
+uv run --group docs sphinx-build -b html docs docs/_build/html
+```
+
+Live preview:
+
+```
+uv run --group docs sphinx-autobuild docs docs/_build/html --port 8001
+```
 
 ## 历史代码
 
@@ -74,8 +65,7 @@ development: `export OITERMINAL_ENV=dev`
 ## mypy static type test
 
 ```
-mypy --install-types
-mypy oi_cli2/cli/main.py
+uv run mypy oi_cli2/cli/main.py
 ```
 
 ## 自动补全
