@@ -267,7 +267,7 @@
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">cast</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
@@ -341,10 +341,11 @@
   <span class="n">am</span><span class="p">:</span> <span class="n">AccountManager</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_ACCMAN</span><span class="p">)</span>
   <span class="n">tm</span><span class="p">:</span> <span class="n">TemplateManager</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_TEMPMAN</span><span class="p">)</span>
   <span class="c1"># get lang config</span>
-  <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">STATE_FILE</span><span class="p">):</span>
+  <span class="n">state_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">STATE_FILE</span><span class="p">)</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">state_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
     <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s1">'STATE_FILE [</span><span class="si">{</span><span class="n">STATE_FILE</span><span class="si">}</span><span class="s1">] NOT EXIST!'</span><span class="p">)</span>
   <span class="n">state_oj</span> <span class="o">=</span> <span class="n">FolderState</span><span class="p">()</span>
-  <span class="k">with</span> <span class="nb">open</span><span class="p">(</span><span class="n">STATE_FILE</span><span class="p">)</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
+  <span class="k">with</span> <span class="n">state_file</span><span class="o">.</span><span class="n">open</span><span class="p">()</span> <span class="k">as</span> <span class="n">f</span><span class="p">:</span>
     <span class="n">state_oj</span><span class="o">.</span><span class="vm">__dict__</span> <span class="o">=</span> <span class="n">json</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">f</span><span class="p">)</span>
 
   <span class="n">oj</span> <span class="o">=</span> <span class="n">state_oj</span><span class="o">.</span><span class="n">oj</span>
@@ -354,13 +355,13 @@
 
   <span class="k">if</span> <span class="n">template</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Template not found by [</span><span class="si">{</span><span class="n">state_oj</span><span class="o">.</span><span class="n">oj</span><span class="si">}</span><span class="s1">,</span><span class="si">{</span><span class="n">state_oj</span><span class="o">.</span><span class="n">template_alias</span><span class="si">}</span><span class="s1">]'</span><span class="p">)</span>
-  <span class="n">source_file_name</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">basename</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">path</span><span class="p">)</span>
-  <span class="n">code_file</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="s1">'.'</span><span class="p">,</span> <span class="n">source_file_name</span><span class="p">)</span>
-  <span class="k">if</span> <span class="ow">not</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isfile</span><span class="p">(</span><span class="n">code_file</span><span class="p">):</span>
+  <span class="n">source_file_name</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">name</span>
+  <span class="n">code_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="s1">'.'</span><span class="p">)</span> <span class="o">/</span> <span class="n">source_file_name</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">code_file</span><span class="o">.</span><span class="n">is_file</span><span class="p">():</span>
     <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"code_file [</span><span class="si">{</span><span class="n">code_file</span><span class="si">}</span><span class="s2">] NOT EXIST!"</span><span class="p">)</span>
 
   <span class="n">account</span> <span class="o">=</span> <span class="n">am</span><span class="o">.</span><span class="n">get_default_account</span><span class="p">(</span><span class="n">oj</span><span class="p">)</span>
-  <span class="k">return</span> <span class="n">oj</span><span class="p">,</span> <span class="n">state_oj</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">up_lang</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="n">code_file</span><span class="p">,</span> <span class="n">state_oj</span><span class="o">.</span><span class="n">problem_url</span></div>
+  <span class="k">return</span> <span class="n">oj</span><span class="p">,</span> <span class="n">state_oj</span><span class="o">.</span><span class="n">id</span><span class="p">,</span> <span class="n">up_lang</span><span class="p">,</span> <span class="n">account</span><span class="p">,</span> <span class="nb">str</span><span class="p">(</span><span class="n">code_file</span><span class="p">),</span> <span class="n">state_oj</span><span class="o">.</span><span class="n">problem_url</span></div>
 
 
 

@@ -266,12 +266,12 @@
           <h1>Source code for oi_cli2.cli.adaptor.Codeforces.Codeforces</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">AsyncIterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">AsyncIterator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">requests.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span><span class="p">,</span> <span class="n">CIPHER_KEY</span><span class="p">,</span> <span class="n">GREEN</span><span class="p">,</span> <span class="n">DEFAULT</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span><span class="p">,</span> <span class="n">CIPHER_KEY</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.LangKV</span><span class="w"> </span><span class="kn">import</span> <span class="n">LangKV</span>
@@ -294,6 +294,20 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.url</span><span class="w"> </span><span class="kn">import</span> <span class="n">pid2url</span><span class="p">,</span> <span class="n">pid2split</span><span class="p">,</span> <span class="n">problem_url_parse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.websocket</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_contest_ws_task_yield</span>
 
+<span class="n">INVALID_CREDENTIALS_INDICATORS</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s1">'invalid handle/email or password'</span><span class="p">,</span>
+    <span class="s1">'invalid handle or password'</span><span class="p">,</span>
+    <span class="s1">'for__password'</span><span class="p">,</span>
+    <span class="s1">'invalid password'</span><span class="p">,</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_is_invalid_credentials_html</span><span class="p">(</span><span class="n">html</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">html</span><span class="p">:</span>
+    <span class="k">return</span> <span class="kc">False</span>
+  <span class="n">lowered</span> <span class="o">=</span> <span class="n">html</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
+  <span class="k">return</span> <span class="nb">any</span><span class="p">(</span><span class="n">indicator</span> <span class="ow">in</span> <span class="n">lowered</span> <span class="k">for</span> <span class="n">indicator</span> <span class="ow">in</span> <span class="n">INVALID_CREDENTIALS_INDICATORS</span><span class="p">)</span>
+
 
 <div class="viewcode-block" id="Codeforces">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces">[docs]</a>
@@ -307,6 +321,7 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span> <span class="o">=</span> <span class="n">account</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">http</span> <span class="o">=</span> <span class="n">http_util</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">api_sub_logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">APP_NAME</span><span class="si">}</span><span class="s1">.yxr-cf-core'</span><span class="p">)</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="Codeforces.init">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.init">[docs]</a>
@@ -330,7 +345,7 @@
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.pid2file_path">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">pid2file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
     <span class="n">contest_id</span><span class="p">,</span> <span class="n">problem_key</span> <span class="o">=</span> <span class="n">pid2split</span><span class="p">(</span><span class="n">problem_id</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">contest_id</span><span class="p">,</span> <span class="n">problem_key</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">contest_id</span><span class="p">)</span> <span class="o">/</span> <span class="n">problem_key</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Codeforces.problem_by_id">
@@ -391,12 +406,13 @@
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_login_website</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">force</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>  <span class="c1"># return successful</span>
     <span class="k">if</span> <span class="nb">hasattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">):</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">force</span><span class="p">:</span>
       <span class="c1"># try using cookies</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GREEN</span><span class="si">}</span><span class="s2">Checking Log in </span><span class="si">{</span><span class="n">DEFAULT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Checking Log in"</span><span class="p">)</span>
       <span class="k">try</span><span class="p">:</span>
         <span class="k">if</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_is_login</span><span class="p">():</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GREEN</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2"> is Logged in </span><span class="si">{</span><span class="n">Codeforces</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}{</span><span class="n">DEFAULT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2"> is Logged in </span><span class="si">{</span><span class="n">Codeforces</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
           <span class="k">return</span> <span class="kc">True</span>
       <span class="k">except</span> <span class="p">(</span><span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Http Timeout[</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
@@ -407,15 +423,25 @@
           <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
 
     <span class="k">try</span><span class="p">:</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">GREEN</span><span class="si">}{</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2"> Logining </span><span class="si">{</span><span class="n">Codeforces</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}{</span><span class="n">DEFAULT</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2"> Logining </span><span class="si">{</span><span class="n">Codeforces</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-      <span class="k">return</span> <span class="p">(</span><span class="k">await</span> <span class="n">async_login</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span>
-                                <span class="n">handle</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="p">,</span>
-                                <span class="n">password</span><span class="o">=</span><span class="n">AESCipher</span><span class="p">(</span><span class="n">CIPHER_KEY</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">password</span><span class="p">)))</span><span class="o">.</span><span class="n">success</span>
+      <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_login</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span>
+                                 <span class="n">handle</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="p">,</span>
+                                 <span class="n">password</span><span class="o">=</span><span class="n">AESCipher</span><span class="p">(</span><span class="n">CIPHER_KEY</span><span class="p">)</span><span class="o">.</span><span class="n">decrypt</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">password</span><span class="p">))</span>
+      <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">success</span><span class="p">:</span>
+        <span class="k">return</span> <span class="kc">True</span>
+      <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'cloudflare'</span>
+      <span class="k">elif</span> <span class="n">_is_invalid_credentials_html</span><span class="p">(</span><span class="n">result</span><span class="o">.</span><span class="n">html</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'invalid_credentials'</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'unknown'</span>
+      <span class="k">return</span> <span class="kc">False</span>
     <span class="k">except</span> <span class="p">(</span><span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Http Timeout[</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
       <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'cloudflare'</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Cloudflare challenge detected during login'</span><span class="p">)</span>
       <span class="k">else</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
@@ -612,6 +638,10 @@
 <div class="viewcode-block" id="Codeforces.async_print_contest_list">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.async_print_contest_list">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_print_contest_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">async_login_website</span><span class="p">()</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
     <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_contest_list</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">)</span>
     <span class="kn">from</span><span class="w"> </span><span class="nn">.contestList</span><span class="w"> </span><span class="kn">import</span> <span class="n">printData</span>
     <span class="n">printData</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>

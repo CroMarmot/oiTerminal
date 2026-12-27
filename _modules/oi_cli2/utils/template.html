@@ -264,7 +264,8 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.utils.template</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Optional</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
@@ -280,6 +281,21 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">db</span> <span class="o">=</span> <span class="n">db</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">platform</span> <span class="o">=</span> <span class="n">platform</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">keys</span> <span class="o">=</span> <span class="p">[</span><span class="s1">'platform'</span><span class="p">,</span> <span class="s1">'alias'</span><span class="p">,</span> <span class="s1">'path'</span><span class="p">,</span> <span class="s1">'compilation'</span><span class="p">,</span> <span class="s1">'execute'</span><span class="p">,</span> <span class="s1">'clean'</span><span class="p">,</span> <span class="s1">'default'</span><span class="p">]</span>
+
+  <span class="k">def</span><span class="w"> </span><span class="nf">_normalize_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""将 oi 目录内的绝对路径转换为相对根目录的路径，避免配置绑定本机路径"""</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">path</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">path</span>
+    <span class="n">expanded</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
+    <span class="n">db_path</span> <span class="o">=</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="p">,</span> <span class="s1">'file_path'</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">db_path</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">path</span>
+    <span class="n">root</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">db_path</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">parent</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">rel</span> <span class="o">=</span> <span class="n">expanded</span><span class="o">.</span><span class="n">relative_to</span><span class="p">(</span><span class="n">root</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">ValueError</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">path</span>
+    <span class="k">return</span> <span class="nb">str</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">_get_template_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="n">Template</span><span class="p">]:</span>
     <span class="n">temp_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">dict</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">db</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">Ids</span><span class="o">.</span><span class="n">template</span><span class="p">)</span> <span class="ow">or</span> <span class="p">[]</span>
@@ -425,7 +441,7 @@
 
     <span class="n">temps</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">Template</span><span class="p">()</span><span class="o">.</span><span class="n">initial</span><span class="p">(</span><span class="n">platform</span><span class="o">=</span><span class="n">platform</span><span class="p">,</span>
                                     <span class="n">alias</span><span class="o">=</span><span class="n">alias</span><span class="p">,</span>
-                                    <span class="n">path</span><span class="o">=</span><span class="n">path</span><span class="p">,</span>
+                                    <span class="n">path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">_normalize_path</span><span class="p">(</span><span class="n">path</span><span class="p">),</span>
                                     <span class="n">compilation</span><span class="o">=</span><span class="n">compilation</span><span class="p">,</span>
                                     <span class="n">execute</span><span class="o">=</span><span class="n">execute</span><span class="p">,</span>
                                     <span class="n">uplang</span><span class="o">=</span><span class="n">uplang</span><span class="p">,</span>
@@ -449,7 +465,7 @@
   <span class="k">def</span><span class="w"> </span><span class="nf">modify_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">index</span><span class="p">:</span> <span class="nb">int</span><span class="p">,</span> <span class="n">value</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
     <span class="n">temps</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Template</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_get_template_list</span><span class="p">()</span>
     <span class="k">assert</span> <span class="mi">0</span> <span class="o">&lt;=</span> <span class="n">index</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">temps</span><span class="p">)</span>
-    <span class="n">temps</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">value</span>
+    <span class="n">temps</span><span class="p">[</span><span class="n">index</span><span class="p">]</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_path</span><span class="p">(</span><span class="n">value</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_set_template_list</span><span class="p">(</span><span class="n">temps</span><span class="p">)</span></div>
 
 
@@ -497,7 +513,7 @@
       <span class="n">temps</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">alias</span> <span class="o">=</span> <span class="n">newalias</span>
 
     <span class="k">if</span> <span class="n">path</span><span class="p">:</span>
-      <span class="n">temps</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="n">path</span>
+      <span class="n">temps</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">path</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_normalize_path</span><span class="p">(</span><span class="n">path</span><span class="p">)</span>
 
     <span class="k">if</span> <span class="n">compilation</span><span class="p">:</span>
       <span class="n">temps</span><span class="p">[</span><span class="n">idx</span><span class="p">]</span><span class="o">.</span><span class="n">compilation</span> <span class="o">=</span> <span class="n">compilation</span>

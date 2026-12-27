@@ -274,16 +274,22 @@
 <h1>Install<a class="headerlink" href="#install" title="Link to this heading">¶</a></h1>
 <section id="install-from-pypi">
 <span id="installation"></span><h2>Install From Pypi<a class="headerlink" href="#install-from-pypi" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip3<span class="w"> </span>install<span class="w"> </span>yxr-oi-cli
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>yxr-oi-cli
 </pre></div>
 </div>
+<p><code class="docutils literal notranslate"><span class="pre">pipx</span> <span class="pre">install</span> <span class="pre">yxr-oi-cli</span></code> is also supported.</p>
 </section>
-<section id="install-from-github">
-<h2>Install From Github<a class="headerlink" href="#install-from-github" title="Link to this heading">¶</a></h2>
+<section id="development-mode-from-github">
+<h2>Development Mode (From Github)<a class="headerlink" href="#development-mode-from-github" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/CroMarmot/oiTerminal<span class="w"> </span>-b<span class="w"> </span>He
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>oiTerminal
-<span class="gp">$ </span>pip3<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+<span class="gp">$ </span>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--editable<span class="w"> </span>.
 </pre></div>
+</div>
+<p>This installs the <code class="docutils literal notranslate"><span class="pre">oi</span></code> command globally in an isolated environment while using your local source code, so changes take effect without reinstalling.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>Avoid <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code> in externally managed Python environments (PEP 668).</p>
 </div>
 </section>
 <section id="enable-tab-auto-completion">
@@ -357,7 +363,7 @@
             <ul>
 <li><a class="reference internal" href="#">Install</a><ul>
 <li><a class="reference internal" href="#install-from-pypi">Install From Pypi</a></li>
-<li><a class="reference internal" href="#install-from-github">Install From Github</a></li>
+<li><a class="reference internal" href="#development-mode-from-github">Development Mode (From Github)</a></li>
 <li><a class="reference internal" href="#enable-tab-auto-completion">Enable tab auto completion</a></li>
 </ul>
 </li>

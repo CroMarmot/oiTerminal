@@ -264,7 +264,10 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.utils.configFolder</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span><span class="p">,</span> <span class="n">Union</span>
+
+<span class="n">PathLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span>
 
 <span class="c1"># recursive search folder_name in dirpath and it's parent path</span>
 
@@ -278,13 +281,12 @@
 
 <div class="viewcode-block" id="ConfigFolder.get_root_folder">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_root_folder">[docs]</a>
-  <span class="k">def</span><span class="w"> </span><span class="nf">get_root_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
-    <span class="n">abs_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="s2">"./"</span><span class="p">)</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">get_root_folder</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Path</span><span class="p">]:</span>
+    <span class="n">abs_path</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span><span class="o">.</span><span class="n">resolve</span><span class="p">()</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-      <span class="n">test_dir_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">abs_path</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span><span class="p">)</span>
-      <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">isdir</span><span class="p">(</span><span class="n">test_dir_path</span><span class="p">):</span>
+      <span class="k">if</span> <span class="p">(</span><span class="n">abs_path</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span><span class="p">)</span><span class="o">.</span><span class="n">is_dir</span><span class="p">():</span>
         <span class="k">return</span> <span class="n">abs_path</span>
-      <span class="n">parent_path</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">abspath</span><span class="p">(</span><span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">abs_path</span><span class="p">,</span> <span class="n">os</span><span class="o">.</span><span class="n">pardir</span><span class="p">))</span>
+      <span class="n">parent_path</span> <span class="o">=</span> <span class="n">abs_path</span><span class="o">.</span><span class="n">parent</span>
       <span class="c1"># Root folder's parent = Root folder</span>
       <span class="k">if</span> <span class="n">parent_path</span> <span class="o">==</span> <span class="n">abs_path</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">None</span>
@@ -293,21 +295,46 @@
 
 <div class="viewcode-block" id="ConfigFolder.get_config_file_path">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_config_file_path">[docs]</a>
-  <span class="k">def</span><span class="w"> </span><span class="nf">get_config_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">get_config_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
     <span class="n">abs_folder</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_root_folder</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">abs_folder</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'Not a oi folder, please run `oi init` first'</span><span class="p">)</span>
-    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">abs_folder</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span><span class="p">,</span> <span class="n">file_path</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="n">abs_folder</span> <span class="o">/</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span> <span class="o">/</span> <span class="n">file_path</span></div>
 
 
 <div class="viewcode-block" id="ConfigFolder.get_file_path">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.get_file_path">[docs]</a>
-  <span class="k">def</span><span class="w"> </span><span class="nf">get_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">get_file_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">file_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
     <span class="n">abs_folder</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_root_folder</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">abs_folder</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'Not a oi folder, please run `oi init` first'</span><span class="p">)</span>
+    <span class="k">return</span> <span class="n">abs_folder</span> <span class="o">/</span> <span class="n">file_path</span></div>
 
-    <span class="k">return</span> <span class="n">os</span><span class="o">.</span><span class="n">path</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">abs_folder</span><span class="p">,</span> <span class="n">file_path</span><span class="p">)</span></div>
+
+<div class="viewcode-block" id="ConfigFolder.resolve_template_path">
+<a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.configFolder.ConfigFolder.resolve_template_path">[docs]</a>
+  <span class="k">def</span><span class="w"> </span><span class="nf">resolve_template_path</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">template_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Path</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""解析模板文件路径，兼容相对路径以及来自其他机器的旧绝对路径"""</span>
+    <span class="n">expanded</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">template_path</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="s1">'</span><span class="se">\\</span><span class="s1">'</span><span class="p">,</span> <span class="s1">'/'</span><span class="p">))</span><span class="o">.</span><span class="n">expanduser</span><span class="p">()</span>
+    <span class="k">if</span> <span class="n">expanded</span><span class="o">.</span><span class="n">is_absolute</span><span class="p">():</span>
+      <span class="k">if</span> <span class="n">expanded</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+        <span class="k">return</span> <span class="n">expanded</span>
+      <span class="c1"># 旧配置可能保存了其他机器/目录下的绝对路径，按 .oiTerminal 之后的部分映射到当前配置目录</span>
+      <span class="n">parts</span> <span class="o">=</span> <span class="n">expanded</span><span class="o">.</span><span class="n">parts</span>
+      <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span> <span class="ow">in</span> <span class="n">parts</span><span class="p">:</span>
+        <span class="n">idx</span> <span class="o">=</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span> <span class="o">-</span> <span class="n">parts</span><span class="p">[::</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">index</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">folder_name</span><span class="p">)</span>
+        <span class="n">rel</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="o">*</span><span class="n">parts</span><span class="p">[</span><span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span><span class="p">:])</span> <span class="k">if</span> <span class="n">idx</span> <span class="o">+</span> <span class="mi">1</span> <span class="o">&lt;</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="k">else</span> <span class="n">Path</span><span class="p">()</span>
+        <span class="n">candidate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config_file_path</span><span class="p">(</span><span class="n">rel</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+          <span class="k">return</span> <span class="n">candidate</span>
+      <span class="k">return</span> <span class="n">expanded</span>
+    <span class="n">candidate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_file_path</span><span class="p">(</span><span class="n">expanded</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+      <span class="k">return</span> <span class="n">candidate</span>
+    <span class="n">candidate</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_config_file_path</span><span class="p">(</span><span class="n">expanded</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">candidate</span><span class="o">.</span><span class="n">exists</span><span class="p">():</span>
+      <span class="k">return</span> <span class="n">candidate</span>
+    <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">get_file_path</span><span class="p">(</span><span class="n">expanded</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

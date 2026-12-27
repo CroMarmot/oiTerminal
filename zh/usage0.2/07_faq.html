@@ -308,14 +308,16 @@ docker<span class="w"> </span>logs<span class="w"> </span>-f<span class="w"> </s
 <span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 </pre></div>
 </div>
-<p>然后通过环境变量为 oiTerminal 启用 Cloudflare bypass：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 启用 Cloudflare bypass</span>
-<span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS</span><span class="o">=</span><span class="m">1</span>
-<span class="c1"># 可选，默认值为 http://127.0.0.1:8000</span>
+<p>然后通过环境变量配置外部 Cloudflare bypass 服务地址：</p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 默认为空字符串（不启用）；非空时作为直连失败后的回退地址</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
 </pre></div>
 </div>
-<p>重新执行 <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code>，Codeforces 的请求会通过外部 bypass 服务转发。</p>
+<p>重新执行 <code class="docutils literal notranslate"><span class="pre">oi</span> <span class="pre">config</span> <span class="pre">account</span> <span class="pre">test</span> <span class="pre">Codeforces</span></code>。oiTerminal 默认先直连；只有直连失败（例如被 Cloudflare 拦截）且配置了 <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> 时，才会通过外部 bypass 服务转发请求。</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>配置 <code class="docutils literal notranslate"><span class="pre">OI_CLOUDFLARE_BYPASS_URL</span></code> 只是指定服务地址，并不保证服务已经启动，请先启动外部 bypass 服务。如果配置的服务无法连接，oiTerminal 会提示 bypass 服务未启动。</p>
+</div>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>外部 bypass 服务默认使用 <code class="docutils literal notranslate"><span class="pre">8000</span></code> 端口，因此本地文档服务使用 <code class="docutils literal notranslate"><span class="pre">8001</span></code> 端口以避免冲突。</p>

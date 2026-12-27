@@ -249,16 +249,22 @@
 <h1>安装<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h1>
 <section id="pypi">
 <span id="installation-zh"></span><h2>从 PyPI 安装<a class="headerlink" href="#pypi" title="Link to this heading">¶</a></h2>
-<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>pip3<span class="w"> </span>install<span class="w"> </span>yxr-oi-cli
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>yxr-oi-cli
 </pre></div>
 </div>
+<p>同样支持 <code class="docutils literal notranslate"><span class="pre">pipx</span> <span class="pre">install</span> <span class="pre">yxr-oi-cli</span></code>。</p>
 </section>
 <section id="github">
-<h2>从 GitHub 安装<a class="headerlink" href="#github" title="Link to this heading">¶</a></h2>
+<h2>开发模式（从 GitHub 安装）<a class="headerlink" href="#github" title="Link to this heading">¶</a></h2>
 <div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="gp">$ </span>git<span class="w"> </span>clone<span class="w"> </span>https://github.com/CroMarmot/oiTerminal<span class="w"> </span>-b<span class="w"> </span>He
 <span class="gp">$ </span><span class="nb">cd</span><span class="w"> </span>oiTerminal
-<span class="gp">$ </span>pip3<span class="w"> </span>install<span class="w"> </span>-e<span class="w"> </span>.
+<span class="gp">$ </span>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span>--editable<span class="w"> </span>.
 </pre></div>
+</div>
+<p>这会在隔离环境中全局安装 <code class="docutils literal notranslate"><span class="pre">oi</span></code> 命令，同时直接使用本地源码，修改代码后无需重新安装即可生效。</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>在受外部管理的 Python 环境（PEP 668）中，避免使用 <code class="docutils literal notranslate"><span class="pre">pip3</span> <span class="pre">install</span> <span class="pre">-e</span> <span class="pre">.</span></code>。</p>
 </div>
 </section>
 <section id="tab">
@@ -332,7 +338,7 @@
             <ul>
 <li><a class="reference internal" href="#">安装</a><ul>
 <li><a class="reference internal" href="#pypi">从 PyPI 安装</a></li>
-<li><a class="reference internal" href="#github">从 GitHub 安装</a></li>
+<li><a class="reference internal" href="#github">开发模式（从 GitHub 安装）</a></li>
 <li><a class="reference internal" href="#tab">启用 Tab 自动补全</a></li>
 </ul>
 </li>

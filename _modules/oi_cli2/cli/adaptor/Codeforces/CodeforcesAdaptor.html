@@ -266,6 +266,8 @@
           <h1>Source code for oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">yarl</span><span class="w"> </span><span class="kn">import</span> <span class="n">URL</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_LOGGER</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
@@ -279,11 +281,10 @@
 <span class="n">CF_CHALLENGE_INDICATORS</span> <span class="o">=</span> <span class="p">(</span>
     <span class="s1">'Just a moment...'</span><span class="p">,</span>
     <span class="s1">'Attention Required! | Cloudflare'</span><span class="p">,</span>
-    <span class="s1">'cf-turnstile'</span><span class="p">,</span>
-    <span class="s1">'challenges.cloudflare.com'</span><span class="p">,</span>
     <span class="s1">'cf-chl'</span><span class="p">,</span>
     <span class="s1">'__cf_chl'</span><span class="p">,</span>
-    <span class="s1">'cdn-cgi/challenge-platform'</span><span class="p">,</span>
+    <span class="s1">'Enable JavaScript and cookies to continue'</span><span class="p">,</span>
+    <span class="s1">'Checking if the site connection is secure'</span><span class="p">,</span>
 <span class="p">)</span>
 
 
@@ -301,21 +302,20 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span> <span class="o">=</span> <span class="n">bypass_url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span> <span class="k">if</span> <span class="n">bypass_url</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_hostname</span> <span class="o">=</span> <span class="n">CF_HOST</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s1">'://'</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_cookies_loaded</span> <span class="o">=</span> <span class="kc">False</span>
 
-  <span class="k">def</span><span class="w"> </span><span class="nf">_rewrite_url</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span><span class="p">:</span>
-      <span class="k">return</span> <span class="n">url</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">_rewrite_url</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">base_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'/'</span><span class="p">):</span>
-      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span> <span class="o">+</span> <span class="n">url</span>
+      <span class="k">return</span> <span class="n">base_url</span> <span class="o">+</span> <span class="n">url</span>
     <span class="k">if</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">):</span>
-      <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span> <span class="o">+</span> <span class="n">url</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">):]</span>
+      <span class="k">return</span> <span class="n">base_url</span> <span class="o">+</span> <span class="n">url</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">):]</span>
     <span class="k">return</span> <span class="n">url</span>
 
-  <span class="k">def</span><span class="w"> </span><span class="nf">_build_headers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">_build_headers</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">bypass</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
     <span class="n">merged</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">default_headers</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">headers</span><span class="p">:</span>
       <span class="n">merged</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span><span class="p">:</span>
+    <span class="k">if</span> <span class="n">bypass</span><span class="p">:</span>
       <span class="n">merged</span><span class="p">[</span><span class="s1">'x-hostname'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_hostname</span>
     <span class="k">return</span> <span class="n">merged</span>
 
@@ -326,80 +326,126 @@
       <span class="k">return</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="kc">False</span>
 
-<div class="viewcode-block" id="CodeforcesHttpHelper.async_get">
-<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get">[docs]</a>
-  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_do_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
+    <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">request</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+      <span class="k">return</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
+
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_load_bypass_cookies</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">bypass_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_cookies_loaded</span><span class="p">:</span>
+      <span class="k">return</span>
+    <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_cookies_loaded</span> <span class="o">=</span> <span class="kc">True</span>
+    <span class="k">try</span><span class="p">:</span>
+      <span class="n">cookies_url</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s1">/cookies?url=</span><span class="si">{</span><span class="n">quote</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">,</span><span class="w"> </span><span class="n">safe</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span><span class="si">}</span><span class="s1">'</span>
+      <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">cookies_url</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+          <span class="k">return</span>
+        <span class="n">data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
+        <span class="n">cookies</span> <span class="o">=</span> <span class="n">data</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'cookies'</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
+        <span class="k">if</span> <span class="n">cookies</span> <span class="ow">and</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">update_cookies</span><span class="p">(</span><span class="n">cookies</span><span class="p">,</span> <span class="n">response_url</span><span class="o">=</span><span class="n">URL</span><span class="p">(</span><span class="n">CF_HOST</span><span class="p">))</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Loaded </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cookies</span><span class="p">)</span><span class="si">}</span><span class="s1"> cookies from Cloudflare bypass service'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Failed to load cookies from Cloudflare bypass service: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'Please open_session() before async_get()'</span><span class="p">)</span>
-    <span class="n">headers</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">csrf</span> <span class="ow">and</span> <span class="s1">'csrf'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">:</span>
-      <span class="n">headers</span> <span class="o">=</span> <span class="n">add_header</span><span class="p">({</span><span class="s1">'X-Csrf-Token'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">[</span><span class="s1">'csrf'</span><span class="p">]},</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rewrite_url</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'/'</span><span class="p">):</span>
-      <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">+</span> <span class="n">url</span>
+      <span class="n">headers_with_csrf</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">add_header</span><span class="p">({</span><span class="s1">'X-Csrf-Token'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">[</span><span class="s1">'csrf'</span><span class="p">]},</span> <span class="n">headers</span><span class="o">=</span><span class="n">h</span><span class="p">)</span>
+    <span class="k">else</span><span class="p">:</span>
+      <span class="n">headers_with_csrf</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">h</span>
+
+    <span class="c1"># 1. 默认直连</span>
+    <span class="n">direct_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rewrite_url</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span><span class="p">)</span>
+    <span class="n">direct_headers</span> <span class="o">=</span> <span class="n">headers_with_csrf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_build_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">))</span>
+    <span class="n">direct_cf</span> <span class="o">=</span> <span class="kc">False</span>
+    <span class="n">direct_error</span> <span class="o">=</span> <span class="kc">None</span>
     <span class="k">try</span><span class="p">:</span>
-      <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">):</span>
+      <span class="n">status</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_do_request</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">direct_url</span><span class="p">,</span> <span class="n">direct_headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">_is_cloudflare_challenge</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="n">direct_cf</span> <span class="o">=</span> <span class="kc">True</span>
+      <span class="k">elif</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">check_rcpc</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">text</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="n">direct_error</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span>
+    <span class="k">except</span> <span class="n">RCPCRedirectionError</span><span class="p">:</span>
+      <span class="n">status</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_do_request</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">direct_url</span><span class="p">,</span> <span class="n">direct_headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">_is_cloudflare_challenge</span><span class="p">(</span><span class="n">text</span><span class="p">):</span>
+        <span class="n">direct_cf</span> <span class="o">=</span> <span class="kc">True</span>
+      <span class="k">elif</span> <span class="n">status</span> <span class="o">==</span> <span class="mi">200</span><span class="p">:</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
+        <span class="k">return</span> <span class="n">text</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="n">direct_error</span> <span class="o">=</span> <span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="n">direct_error</span> <span class="o">=</span> <span class="n">e</span>
+
+    <span class="c1"># 2. 直连失败后，若配置了外部 bypass 服务才使用</span>
+    <span class="n">bypass_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span>
+    <span class="k">if</span> <span class="n">bypass_url</span><span class="p">:</span>
+      <span class="n">target_url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rewrite_url</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">bypass_url</span><span class="p">)</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Using Cloudflare bypass: OI_CLOUDFLARE_BYPASS_URL=</span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s1">, target=</span><span class="si">{</span><span class="n">target_url</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+      <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_load_bypass_cookies</span><span class="p">(</span><span class="n">bypass_url</span><span class="p">)</span>
+      <span class="n">bypass_headers</span> <span class="o">=</span> <span class="n">headers_with_csrf</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">_build_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">,</span> <span class="n">bypass</span><span class="o">=</span><span class="kc">True</span><span class="p">))</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="n">status</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_do_request</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">target_url</span><span class="p">,</span> <span class="n">bypass_headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
           <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
           <span class="k">return</span> <span class="kc">None</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">check_rcpc</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
         <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
           <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
         <span class="k">return</span> <span class="n">text</span>
-    <span class="k">except</span> <span class="n">RCPCRedirectionError</span><span class="p">:</span>
-      <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">):</span>
+      <span class="k">except</span> <span class="n">RCPCRedirectionError</span><span class="p">:</span>
+        <span class="k">try</span><span class="p">:</span>
+          <span class="n">status</span><span class="p">,</span> <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_do_request</span><span class="p">(</span><span class="n">method</span><span class="p">,</span> <span class="n">target_url</span><span class="p">,</span> <span class="n">bypass_headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
+          <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">status</span><span class="p">):</span>
+            <span class="k">return</span> <span class="kc">None</span>
+          <span class="k">if</span> <span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+            <span class="k">return</span> <span class="kc">None</span>
+          <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
+          <span class="k">return</span> <span class="n">text</span>
+        <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="ow">or</span> <span class="n">direct_cf</span>
+          <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Cloudflare bypass service [</span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s1">] is not running or unreachable'</span><span class="p">)</span>
+          <span class="k">else</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
           <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-          <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">text</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">e</span><span class="p">)</span></div>
+      <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="ow">or</span> <span class="n">direct_cf</span>
+        <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">e</span><span class="p">,</span> <span class="ne">OSError</span><span class="p">):</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Cloudflare bypass service [</span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s1">] is not running or unreachable'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+        <span class="k">return</span> <span class="kc">None</span>
+
+    <span class="c1"># 3. 未配置 bypass 或直连失败且无法使用 bypass 时，保持原有错误处理</span>
+    <span class="k">if</span> <span class="n">direct_cf</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">cloudflare_blocked</span> <span class="o">=</span> <span class="kc">True</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Cloudflare challenge detected'</span><span class="p">)</span>
+    <span class="k">elif</span> <span class="n">direct_error</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">direct_error</span><span class="p">)</span>
+    <span class="k">return</span> <span class="kc">None</span>
+
+<div class="viewcode-block" id="CodeforcesHttpHelper.async_get">
+<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get">[docs]</a>
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request</span><span class="p">(</span><span class="s1">'GET'</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="n">csrf</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CodeforcesHttpHelper.async_post">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_post">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_post</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">data</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">):</span>
-    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-      <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s1">'Please open_session() before async_get()'</span><span class="p">)</span>
-    <span class="n">headers</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_build_headers</span><span class="p">(</span><span class="n">headers</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">csrf</span> <span class="ow">and</span> <span class="s1">'csrf'</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">:</span>
-      <span class="n">headers</span> <span class="o">=</span> <span class="n">add_header</span><span class="p">({</span><span class="s1">'X-Csrf-Token'</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">[</span><span class="s1">'csrf'</span><span class="p">]},</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">)</span>
-    <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_rewrite_url</span><span class="p">(</span><span class="n">url</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'/'</span><span class="p">):</span>
-      <span class="n">url</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">+</span> <span class="n">url</span>
-    <span class="k">try</span><span class="p">:</span>
-      <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">):</span>
-          <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-          <span class="k">return</span> <span class="kc">None</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">check_rcpc</span><span class="p">(</span><span class="n">text</span><span class="p">)</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">text</span>
-    <span class="k">except</span> <span class="n">RCPCRedirectionError</span><span class="p">:</span>
-      <span class="k">async</span> <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span><span class="o">.</span><span class="n">post</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">)</span> <span class="k">as</span> <span class="n">response</span><span class="p">:</span>
-        <span class="n">text</span> <span class="o">=</span> <span class="k">await</span> <span class="n">response</span><span class="o">.</span><span class="n">text</span><span class="p">()</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">_check_cloudflare</span><span class="p">(</span><span class="n">text</span><span class="p">,</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="p">):</span>
-          <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="n">response</span><span class="o">.</span><span class="n">status</span> <span class="o">!=</span> <span class="mi">200</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'HTTP status </span><span class="si">{</span><span class="n">response</span><span class="o">.</span><span class="n">status</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
-          <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">:</span>
-          <span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar</span><span class="o">.</span><span class="n">save</span><span class="p">(</span><span class="n">file_path</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">cookie_jar_path</span><span class="p">)</span>
-        <span class="k">return</span> <span class="n">text</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">e</span><span class="p">)</span></div>
+    <span class="k">return</span> <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">_request</span><span class="p">(</span><span class="s1">'POST'</span><span class="p">,</span> <span class="n">url</span><span class="p">,</span> <span class="n">headers</span><span class="o">=</span><span class="n">headers</span><span class="p">,</span> <span class="n">data</span><span class="o">=</span><span class="n">data</span><span class="p">,</span> <span class="n">csrf</span><span class="o">=</span><span class="n">csrf</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CodeforcesHttpHelper.get_cookie">
@@ -426,7 +472,7 @@
     <span class="n">http_logger</span> <span class="o">=</span> <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">APP_NAME</span> <span class="o">+</span> <span class="s2">".platforms.codeforces.httphelper"</span><span class="p">)</span>
     <span class="n">bypass_url</span> <span class="o">=</span> <span class="n">get_cloudflare_bypass_url</span><span class="p">()</span>
     <span class="k">if</span> <span class="n">bypass_url</span><span class="p">:</span>
-      <span class="n">http_logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using Cloudflare bypass service: </span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+      <span class="n">http_logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Cloudflare bypass fallback configured: </span><span class="si">{</span><span class="n">bypass_url</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
     <span class="n">http</span> <span class="o">=</span> <span class="n">CodeforcesHttpHelper</span><span class="p">(</span>
         <span class="n">bypass_url</span><span class="o">=</span><span class="n">bypass_url</span><span class="p">,</span>
         <span class="n">token_path</span><span class="o">=</span><span class="s2">""</span><span class="p">,</span>

@@ -81,16 +81,18 @@
       --name cloudflare-bypass \
       ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 
-然后通过环境变量为 oiTerminal 启用 Cloudflare bypass：
+然后通过环境变量配置外部 Cloudflare bypass 服务地址：
 
 .. code-block:: bash
 
-    # 启用 Cloudflare bypass
-    export OI_CLOUDFLARE_BYPASS=1
-    # 可选，默认值为 http://127.0.0.1:8000
+    # 默认为空字符串（不启用）；非空时作为直连失败后的回退地址
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
 
-重新执行 ``oi config account test Codeforces``，Codeforces 的请求会通过外部 bypass 服务转发。
+重新执行 ``oi config account test Codeforces``。oiTerminal 默认先直连；只有直连失败（例如被 Cloudflare 拦截）且配置了 ``OI_CLOUDFLARE_BYPASS_URL`` 时，才会通过外部 bypass 服务转发请求。
+
+.. note::
+
+    配置 ``OI_CLOUDFLARE_BYPASS_URL`` 只是指定服务地址，并不保证服务已经启动，请先启动外部 bypass 服务。如果配置的服务无法连接，oiTerminal 会提示 bypass 服务未启动。
 
 .. note::
 

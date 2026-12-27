@@ -81,16 +81,18 @@ If your network needs a proxy to access Codeforces, pass the proxy environment v
       --name cloudflare-bypass \
       ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 
-Then enable Cloudflare bypass for oiTerminal via environment variables:
+Then configure the external Cloudflare bypass service address for oiTerminal via environment variable:
 
 .. code-block:: bash
 
-    # enable Cloudflare bypass
-    export OI_CLOUDFLARE_BYPASS=1
-    # optional, default is http://127.0.0.1:8000
+    # default is empty (bypass disabled); when non-empty, used as fallback if the direct request fails
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
 
-Run ``oi config account test Codeforces`` again; Codeforces requests will be forwarded through the external bypass service.
+Run ``oi config account test Codeforces`` again. oiTerminal tries a direct connection first; only when the direct request fails (e.g. blocked by Cloudflare) and ``OI_CLOUDFLARE_BYPASS_URL`` is configured will requests be forwarded through the external bypass service.
+
+.. note::
+
+    Setting ``OI_CLOUDFLARE_BYPASS_URL`` only configures the service address and does not guarantee the service is running; start the external bypass service first. If the configured service is unreachable, oiTerminal prints a hint that the bypass service is not running.
 
 .. note::
 

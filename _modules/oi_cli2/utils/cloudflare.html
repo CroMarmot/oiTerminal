@@ -269,22 +269,18 @@
 
 <span class="c1"># 外部 Cloudflare bypass 服务配置</span>
 <span class="c1"># https://github.com/sarperavci/CloudflareBypassForScraping</span>
-<span class="n">CLOUDFLARE_BYPASS_ENV</span> <span class="o">=</span> <span class="s1">'OI_CLOUDFLARE_BYPASS'</span>
 <span class="n">CLOUDFLARE_BYPASS_URL_ENV</span> <span class="o">=</span> <span class="s1">'OI_CLOUDFLARE_BYPASS_URL'</span>
-<span class="n">DEFAULT_CLOUDFLARE_BYPASS_URL</span> <span class="o">=</span> <span class="s1">'http://127.0.0.1:8000'</span>
-
 <span class="n">CLOUDFLARE_BYPASS_DOC_EN</span> <span class="o">=</span> <span class="s1">'https://cromarmot.github.io/oiTerminal/usage0.2/07_faq.html#cloudflare-bypass'</span>
 
 
 <div class="viewcode-block" id="get_cloudflare_bypass_url">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.cloudflare.get_cloudflare_bypass_url">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">get_cloudflare_bypass_url</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">  </span><span class="sd">"""从环境变量读取外部 Cloudflare bypass 服务地址，未启用时返回 None"""</span>
+<span class="w">  </span><span class="sd">"""从环境变量读取外部 Cloudflare bypass 服务地址，为空表示未启用"""</span>
   <span class="n">url</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">CLOUDFLARE_BYPASS_URL_ENV</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
-  <span class="n">enabled</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">getenv</span><span class="p">(</span><span class="n">CLOUDFLARE_BYPASS_ENV</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span> <span class="ow">in</span> <span class="p">(</span><span class="s1">'1'</span><span class="p">,</span> <span class="s1">'true'</span><span class="p">,</span> <span class="s1">'yes'</span><span class="p">,</span> <span class="s1">'on'</span><span class="p">)</span>
-  <span class="k">if</span> <span class="ow">not</span> <span class="n">enabled</span> <span class="ow">and</span> <span class="ow">not</span> <span class="n">url</span><span class="p">:</span>
+  <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="p">:</span>
     <span class="k">return</span> <span class="kc">None</span>
-  <span class="k">return</span> <span class="p">(</span><span class="n">url</span> <span class="ow">or</span> <span class="n">DEFAULT_CLOUDFLARE_BYPASS_URL</span><span class="p">)</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span></div>
+  <span class="k">return</span> <span class="n">url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s1">'/'</span><span class="p">)</span></div>
 
 </pre></div>
         </article>
