@@ -1,9 +1,9 @@
 from oi_cli2.utils.template import TemplateManager
-from tests.mock.DB import FakeDB
+from tests.mock.DB import FakePlatformDB
 
 
 def test_template():
-  db = FakeDB()
+  db = FakePlatformDB()
   am = TemplateManager(db)
 
   platform = 'Codeforces'

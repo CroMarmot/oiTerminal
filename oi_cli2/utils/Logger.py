@@ -1,5 +1,4 @@
 import logging
-import os
 import sys
 import traceback
 from pathlib import Path
@@ -8,21 +7,20 @@ from typing import Union
 from oi_cli2.utils.Singleton import Singleton
 
 from oi_cli2.cli.constant import APP_NAME
+from oi_cli2.utils.settings import EnvSettings
 
 
 @Singleton
 class LogConfig:
 
   def __init__(self):
-    self.env = os.getenv('OITERMINAL_ENV')
-    if self.env is None:
-      self.env = 'production'  # default
-    elif self.env == 'dev':
+    self.env = EnvSettings().oiterminal_env
+    if self.env == 'dev':
       pass
     elif self.env == 'production':
       pass
     else:
-      print(f'Unrecognized configuration: OITERMINAL_ENV={self.env}',file=sys.stderr)
+      print(f'Unrecognized configuration: OITERMINAL_ENV={self.env}', file=sys.stderr)
 
   def is_production(self):
     return self.env == 'production'

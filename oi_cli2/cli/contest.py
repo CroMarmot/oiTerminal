@@ -30,6 +30,7 @@ from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.settings import LAYOUT
 
 # file_util can be any thing , everything is file
 from oi_cli2.utils.template import TemplateManager
@@ -89,18 +90,19 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
       updater()
 
       test_cases: List[TestCase] = result.test_cases
-      directory = config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id / pm.id)
+      code_dir = config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id / pm.id)
+      fetched_dir = config_folder.get_config_file_path(
+          Path(LAYOUT.fetched) / type(oj).__name__ / contest_id / pm.id)
+      fetched_dir.mkdir(parents=True, exist_ok=True)
 
       for i in range(len(test_cases)):
-        file_util.write(directory / f'in.{i}', test_cases[i].in_data)
-        file_util.write(directory / f'out.{i}', test_cases[i].out_data)
+        file_util.write(fetched_dir / f'{LAYOUT.in_prefix}{i}', test_cases[i].in_data)
+        file_util.write(fetched_dir / f'{LAYOUT.out_prefix}{i}', test_cases[i].out_data)
 
       # if code file exist not cover code
-      template_dest = directory / Path(template.path).name
+      template_dest = code_dir / Path(template.path).name
       if not template_dest.exists():
         file_util.copy(config_folder.resolve_template_path(template.path), template_dest)
-      # TODO 生成state.json ( 提供 自定义字段)
-      STATE_FILE = 'state.json'
 
       # TODO provide more info, like single test and
       # generate state.json
@@ -112,9 +114,8 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
                                  template_alias=template.alias,
                                  up_lang=template.uplang)  # TODO get data from analyzer
       logger.debug(f'create folder_state {folder_state}')
-      with open(directory / STATE_FILE, "w") as statejson:
+      with open(fetched_dir / LAYOUT.state_file, "w") as statejson:
         json.dump(folder_state.__dict__, statejson)
-        statejson.close()
       data[2] = True
       updater()
       return True
@@ -165,7 +166,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
         task.start()
       for t in tasks:  # wait all task finished
         t.join()
-    return config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id)
+    return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
   async def async_oj():  # use async/await
     logger.info("async oj")
@@ -181,7 +182,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
       await asyncio.gather(*tasks)  # wait all task finished
 
     live.update(generate_table(result), refresh=True)
-    return config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id)
+    return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
   if oj.__class__.__name__ == 'AtCoder':
     return await sync_oj()

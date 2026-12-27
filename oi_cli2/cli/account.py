@@ -10,7 +10,7 @@ from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.consts.ids import DB_COOKIES_ID
-from oi_cli2.utils.db import JsonFileDB
+from oi_cli2.utils.db import PlatformJsonDB
 
 console = Console(color_system='256', style=None)
 
@@ -145,10 +145,11 @@ def cookie(ctx, platform: str, account: str) -> None:
   if not cookies:
     console.print('[red bold]No cookie provided')
     return
-  db: JsonFileDB = provider.get(DI_DB_COOKIES)
-  data = db.load(DB_COOKIES_ID.cookies) or {}
-  data.setdefault(platform, {}).setdefault(account, {}).update(cookies)
-  db.save(DB_COOKIES_ID.cookies, data)
+  db: PlatformJsonDB = provider.get(DI_DB_COOKIES)
+  platform_db = db.for_platform(platform)
+  data = platform_db.load(DB_COOKIES_ID.cookies) or {}
+  data.setdefault(account, {}).update(cookies)
+  platform_db.save(DB_COOKIES_ID.cookies, data)
   console.print("[green bold]Successful cookie update.")
 
 

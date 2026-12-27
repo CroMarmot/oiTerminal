@@ -1,10 +1,10 @@
 from oi_cli2.utils.account import AccountManager
 from tests.mock.Cipher import FakeCipher
-from tests.mock.DB import FakeDB
+from tests.mock.DB import FakePlatformDB
 
 
 def test_account():
-  db = FakeDB()
+  db = FakePlatformDB()
   cipher = FakeCipher()
   am = AccountManager(db, cipher)
 

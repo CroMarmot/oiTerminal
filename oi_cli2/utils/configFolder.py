@@ -1,5 +1,7 @@
 from pathlib import Path
-from typing import Optional, Union
+from typing import Optional, Tuple, Union
+
+from oi_cli2.utils.settings import LAYOUT
 
 PathLike = Union[str, Path]
 
@@ -33,6 +35,27 @@ class ConfigFolder(object):
     if abs_folder is None:
       raise Exception('Not a oi folder, please run `oi init` first')
     return abs_folder / file_path
+
+  def log_path(self) -> Path:
+    return self.get_config_file_path(Path(LAYOUT.logs) / LAYOUT.log_file)
+
+  def resolve_problem_dirs(self) -> Tuple[Path, Path, Path]:
+    """根据当前代码目录 `dist/<Platform>/<cid>/<pid>` 解析 (代码目录, 拉取目录, 缓存目录)"""
+    root = self.get_root_folder()
+    if root is None:
+      raise Exception('Not a oi folder, please run `oi init` first')
+    code_dir = Path.cwd().resolve()
+    try:
+      rel = code_dir.relative_to(root)
+    except ValueError:
+      raise Exception(f'Current folder [{code_dir}] is not inside oi root [{root}]')
+    parts = rel.parts
+    if len(parts) < 4 or parts[0] != LAYOUT.dist:
+      raise Exception(f'Run in a problem folder like {LAYOUT.dist}/<Platform>/<cid>/<pid>, got [{rel}]')
+    key = Path(*parts[1:])
+    fetched_dir = self.get_config_file_path(Path(LAYOUT.fetched) / key)
+    cache_dir = self.get_config_file_path(Path(LAYOUT.cache) / key)
+    return code_dir, fetched_dir, cache_dir
 
   def resolve_template_path(self, template_path: PathLike) -> Path:
     """解析模板文件路径，兼容相对路径以及来自其他机器的旧绝对路径"""

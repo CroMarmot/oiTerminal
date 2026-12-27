@@ -54,13 +54,15 @@ cliAccept = {
 
 
 def _account_candidates(platform: str) -> List[str]:
-  from oi_cli2.cli.constant import CIPHER_KEY, OT_FOLDER, USER_CONFIG_FILE
+  from oi_cli2.cli.constant import CIPHER_KEY
   from oi_cli2.utils.account import AccountManager
   from oi_cli2.utils.configFolder import ConfigFolder
-  from oi_cli2.utils.db import JsonFileDB
+  from oi_cli2.utils.db import PlatformJsonDB
   from oi_cli2.utils.enc import AESCipher
+  from oi_cli2.utils.settings import LAYOUT
   try:
-    db = JsonFileDB(ConfigFolder(OT_FOLDER).get_config_file_path(USER_CONFIG_FILE), logger=logging.getLogger('oi'))
+    config_folder = ConfigFolder(LAYOUT.root)
+    db = PlatformJsonDB(config_folder, LAYOUT.secret, LAYOUT.account_file, logger=logging.getLogger('oi'))
     am = AccountManager(db=db, cipher=AESCipher(CIPHER_KEY))
     return [acc.account for acc in am.get_list() if acc.platform == platform]
   except Exception:

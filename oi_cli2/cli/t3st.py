@@ -14,18 +14,14 @@ from typing import List, Callable
 import click
 from rich.console import Console
 from rich.table import Table
-from oi_cli2.cli.constant import (
-    APP_NAME,
-    IN_PREFIX,
-    OUT_PREFIX,
-    STATE_FILE,
-    TEST_FOLDER,
-)
+from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.utils.Provider2 import Provider2
-from oi_cli2.core.DI import DI_TEMPMAN
+from oi_cli2.core.DI import DI_CFG, DI_TEMPMAN
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.Template import Template
+from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.diffTool import diff_result_fn
+from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
@@ -50,6 +46,8 @@ def tester(
     """
     print()
     work_folder = Path(work_folder)
+    work_folder.mkdir(parents=True, exist_ok=True)
+    origin_cwd = Path.cwd()
     # makefolder & mv code 2 folder
     for code_path in test_files:
         code_path = Path(code_path)
@@ -57,94 +55,97 @@ def tester(
         if not code_path.exists():
             raise FileNotFoundError(f"'{code_path}' not found!")
         shutil.copy(code_path, work_folder / fname)
-    # compile
-    os.chdir(work_folder)
-    logger.info(f"Tester folder: {work_folder}")
-    logger.info("Start compiling.")
-    logger.info(f"Run [{template.compilation}]")
-    if os.system(template.compilation) != 0:
-        logger.error("Complete Failed.")
-        return
-    logger.info("Successful compilation.")
-    # run  "" not better than 'time' in bash but worse is better :-)
-    # TODO 指定测试后缀
-    for std_in_file, std_out_file in in_out_list:
-        std_in_file, std_out_file = Path(std_in_file), Path(std_out_file)
-        user_out_file = work_folder / std_out_file.name
-        start_time = datetime.datetime.now()
-        # command = f'"{template.execute}" < "{std_in_file}" > "{user_out_file}"'
-        # logger.debug(command)
-        # os.system(command)
-        try:
-            args = shlex.split(template.execute)
-            logger.info(f"Execute: [{args}]")
-            logger.debug(f"in: [{std_in_file}]")
-            logger.debug(f"out: [{user_out_file}]")
-            # 使用subprocess运行二进制程序
-            process = subprocess.Popen(
-                args,
-                stdin=open(std_in_file),
-                stdout=open(user_out_file, "w"),
-                stderr=subprocess.PIPE,
-                text=True,
-            )
-            # 获取程序执行的进程ID
-            pid = process.pid
-            virtual_memory_size_mb = 0
-            # 这个比 ru_maxrss 更和cf的一致
-            while process.poll() is None:  # 进程存在时
-                # 使用psutil获取进程的虚拟内存信息
-                p = psutil.Process(pid)  # noqa: F821
-                virtual_memory_info = p.memory_info()
-                # 获取虚拟内存大小（以字节为单位）
-                virtual_memory_size = virtual_memory_info.vms
-                virtual_memory_size_mb = round(virtual_memory_size / 1024 / 1024, 2)
-                # print( f"Virtual Memory Size of the binary program: {virtual_memory_size_mb} MB ")
-                time.sleep(0.1)  # 暂停一秒钟，可根据需要调整
+    try:
+        # compile
+        os.chdir(work_folder)
+        logger.info(f"Tester folder: {work_folder}")
+        logger.info("Start compiling.")
+        logger.info(f"Run [{template.compilation}]")
+        if os.system(template.compilation) != 0:
+            logger.error("Complete Failed.")
+            return
+        logger.info("Successful compilation.")
+        # run  "" not better than 'time' in bash but worse is better :-)
+        # TODO 指定测试后缀
+        for std_in_file, std_out_file in in_out_list:
+            std_in_file, std_out_file = Path(std_in_file), Path(std_out_file)
+            user_out_file = work_folder / std_out_file.name
+            start_time = datetime.datetime.now()
+            # command = f'"{template.execute}" < "{std_in_file}" > "{user_out_file}"'
+            # logger.debug(command)
+            # os.system(command)
+            try:
+                args = shlex.split(template.execute)
+                logger.info(f"Execute: [{args}]")
+                logger.debug(f"in: [{std_in_file}]")
+                logger.debug(f"out: [{user_out_file}]")
+                # 使用subprocess运行二进制程序
+                process = subprocess.Popen(
+                    args,
+                    stdin=open(std_in_file),
+                    stdout=open(user_out_file, "w"),
+                    stderr=subprocess.PIPE,
+                    text=True,
+                )
+                # 获取程序执行的进程ID
+                pid = process.pid
+                virtual_memory_size_mb = 0
+                # 这个比 ru_maxrss 更和cf的一致
+                while process.poll() is None:  # 进程存在时
+                    # 使用psutil获取程序的虚拟内存信息
+                    p = psutil.Process(pid)  # noqa: F821
+                    virtual_memory_info = p.memory_info()
+                    # 获取虚拟内存大小（以字节为单位）
+                    virtual_memory_size = virtual_memory_info.vms
+                    virtual_memory_size_mb = round(virtual_memory_size / 1024 / 1024, 2)
+                    # print( f"Virtual Memory Size of the binary program: {virtual_memory_size_mb} MB ")
+                    time.sleep(0.1)  # 暂停一秒钟，可根据需要调整
 
-            # 等待程序执行完成
-            stdout, stderr = process.communicate()  # stdout is None (to the file)
-            if stderr != "":
-                print("stderr:", stderr)
-            return_code = process.returncode
-            if return_code != 0:
-                print("return code:", return_code)
-        except Exception as e:
-            print(f"Error running binary program: {e}")
-            return None
+                # 等待程序执行完成
+                stdout, stderr = process.communicate()  # stdout is None (to the file)
+                if stderr != "":
+                    print("stderr:", stderr)
+                return_code = process.returncode
+                if return_code != 0:
+                    print("return code:", return_code)
+            except Exception as e:
+                print(f"Error running binary program: {e}")
+                return None
 
-        end_time = datetime.datetime.now()
+            end_time = datetime.datetime.now()
 
-        table = Table().grid()
-        table.add_column(min_width=20)
-        table.add_column()
-        table.add_row(
-            "TestCase",
-            f"{std_in_file.name} => {std_out_file.name}",
-        )
-        table.add_row(
-            "Time spend",
-            f"[green]{(end_time - start_time).total_seconds()} s[/green]",
-        )
-        # TODO COMPARE TIME
-        if virtual_memory_size_mb != 0:
+            table = Table().grid()
+            table.add_column(min_width=20)
+            table.add_column()
             table.add_row(
-                "Virtual Memory", f"[green]{virtual_memory_size_mb} MB[/green]"
+                "TestCase",
+                f"{std_in_file.name} => {std_out_file.name}",
             )
-        console.print(table)
-        diff_fn(std_in_file, std_out_file, user_out_file)
-
-    os.chdir("../")
+            table.add_row(
+                "Time spend",
+                f"[green]{(end_time - start_time).total_seconds()} s[/green]",
+            )
+            # TODO COMPARE TIME
+            if virtual_memory_size_mb != 0:
+                table.add_row(
+                    "Virtual Memory", f"[green]{virtual_memory_size_mb} MB[/green]"
+                )
+            console.print(table)
+            diff_fn(std_in_file, std_out_file, user_out_file)
+    finally:
+        os.chdir(origin_cwd)
 
 
 # t3st is test, don't trigger pytest
 def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
     tm: TemplateManager = Provider2().get(DI_TEMPMAN)
+    config_folder: ConfigFolder = Provider2().get(DI_CFG)
 
     # get language config
-    state_file = Path(STATE_FILE)
+    _, fetched_dir, cache_dir = config_folder.resolve_problem_dirs()
+    state_file = fetched_dir / LAYOUT.state_file
     if not state_file.is_file():
-        raise Exception(f"STATE_FILE [{STATE_FILE}] NOT EXIST!")
+        raise Exception(f"STATE_FILE [{state_file}] NOT EXIST!")
     state_oj = FolderState()
     with state_file.open() as f:
         state_oj.__dict__ = json.load(f)
@@ -161,12 +162,12 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
     source_file_name = Path(template.path).name
 
     if len(in_out_list) == 0:
-        testcase_folder = Path.cwd()
-        assert IN_PREFIX != OUT_PREFIX
-        files = {path.name for path in testcase_folder.iterdir()}
-        for filename in files:
-            if filename.startswith(IN_PREFIX):
-                out_name = OUT_PREFIX + filename[len(IN_PREFIX) :]
+        testcase_folder = fetched_dir
+        assert LAYOUT.in_prefix != LAYOUT.out_prefix
+        files = {path.name for path in testcase_folder.iterdir()} if testcase_folder.is_dir() else set()
+        for filename in sorted(files):
+            if filename.startswith(LAYOUT.in_prefix):
+                out_name = LAYOUT.out_prefix + filename[len(LAYOUT.in_prefix):]
                 if out_name in files:
                     in_out_list.append(
                         (
@@ -182,16 +183,16 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
                         f"[red]Input file found <{filename}>, output file not found.[/red]"
                     )
 
-    Path(TEST_FOLDER).mkdir(parents=True, exist_ok=True)
+    cache_dir.mkdir(parents=True, exist_ok=True)
     tester(
         in_out_list=in_out_list,
-        work_folder=Path(TEST_FOLDER).resolve(),
+        work_folder=cache_dir.resolve(),
         test_files=[Path(source_file_name).resolve()],
         template=template,
         diff_fn=diff_result_fn,
     )
 
-    # shutil.rmtree(TEST_FOLDER)
+    # shutil.rmtree(cache_dir)
     # logger.debug('test finished')
     return True
 

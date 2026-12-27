@@ -8,6 +8,7 @@ from typing import Dict, Optional
 from pydantic import BaseModel, Field
 
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.settings import LAYOUT
 
 
 class LangCache(BaseModel):
@@ -17,14 +18,14 @@ class LangCache(BaseModel):
 
 
 class LanguageManager:
-  """管理平台语言 ID 的本地缓存，路径为 .oiTerminal/<Platform>/lang.json"""
+  """管理平台语言 ID 的本地缓存，路径为 .oiTerminal/cache/<Platform>/lang.json"""
 
   def __init__(self, config_folder: ConfigFolder, logger: logging.Logger) -> None:
     self.config_folder = config_folder
     self.logger = logger
 
   def get_cache_path(self, platform: str) -> Path:
-    return self.config_folder.get_config_file_path(Path(platform) / 'lang.json')
+    return self.config_folder.get_config_file_path(Path(LAYOUT.cache) / platform / LAYOUT.lang_file)
 
   def load(self, platform: str) -> Optional[LangCache]:
     path = self.get_cache_path(platform)

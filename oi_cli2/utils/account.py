@@ -3,7 +3,7 @@ from typing import List, Optional
 
 from oi_cli2.model.Account import Account
 # 依赖注入
-from oi_cli2.utils.db import JsonFileDB
+from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.enc import AESCipher
 # 静态配置
 from oi_cli2.utils.consts.ids import Ids
@@ -11,42 +11,54 @@ from oi_cli2.utils.consts.ids import Ids
 
 class AccountManager:
 
-  def __init__(self, db: JsonFileDB, cipher: AESCipher, logger=logging):
+  def __init__(self, db: PlatformJsonDB, cipher: AESCipher, logger=logging):
     self.db = db
     self.cipher = cipher
     self.logger = logger
 
-  def _get_account_list(self) -> List[Account]:
-    acc_list: List[dict] = self.db.load(Ids.account) or []
-    return list(map(lambda d: Account().dict_init(d), acc_list))
-
-  def _set_account_list(self, acc_list: List[Account]):
+  @staticmethod
+  def _sort_accounts(acc_list: List[Account]):
     acc_list.sort(key=lambda acc0: (acc0.platform, -acc0.default, acc0.account, acc0.password))
-    self.db.save(Ids.account, list(map(lambda d: d.__dict__, acc_list)))
+
+  def _get_account_list(self, platform: Optional[str] = None) -> List[Account]:
+    if platform is not None:
+      raw_list: List[dict] = self.db.for_platform(platform).load(Ids.account) or []
+      return list(map(lambda d: Account().dict_init(d), raw_list))
+    acc_list: List[Account] = []
+    for platform_name in self.db.platforms():
+      acc_list.extend(self._get_account_list(platform_name))
+    return acc_list
+
+  def _set_account_list(self, platform: str, acc_list: List[Account]):
+    self._sort_accounts(acc_list)
+    self.db.for_platform(platform).save(Ids.account, list(map(lambda d: d.__dict__, acc_list)))
 
   def get_list(self) -> List[Account]:
-    return self._get_account_list()
+    acc_list = self._get_account_list()
+    self._sort_accounts(acc_list)
+    return acc_list
 
   def set_default(self, index: int):
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self.get_list()
     assert 0 <= index < len(accs)
-    for i in range(len(accs)):
-      if i == index:
-        accs[i].default = True
-      elif accs[i].platform == accs[index].platform:
-        accs[i].default = False
-
-    self._set_account_list(accs)
+    target = accs[index]
+    platform_accs = self._get_account_list(target.platform)
+    for i in range(len(platform_accs)):
+      if platform_accs[i].account == target.account:
+        platform_accs[i].default = True
+      else:
+        platform_accs[i].default = False
+    self._set_account_list(target.platform, platform_accs)
 
   def get_default_account(self, platform: str) -> Account:
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self._get_account_list(platform)
     for i in range(len(accs)):
       if accs[i].platform == platform and accs[i].default:
         return accs[i]
     raise Exception(f'Account Not Found in Platform [{platform}]')
 
   def get_account(self, platform: str, account: str) -> Optional[Account]:
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self._get_account_list(platform)
     for i in range(len(accs)):
       if accs[i].platform == platform and accs[i].account == account:
         return accs[i]
@@ -55,7 +67,7 @@ class AccountManager:
 
   def modify(self, platform: str, account: str, password=None, default=None) -> bool:
     modified = False
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self._get_account_list(platform)
     for item in accs:
       if item.platform == platform:
         if item.account == account:
@@ -66,15 +78,15 @@ class AccountManager:
           modified = True
         elif default:
           item.default = False
-    self._set_account_list(accs)
+    self._set_account_list(platform, accs)
     return modified
 
   # Delete
   def delete(self, platform: str, account: str) -> bool:
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self._get_account_list(platform)
     for i in range(len(accs)):
       acc = accs[i]
-      if acc.account != account or acc.platform != platform:
+      if acc.account != account:
         continue
       if acc.default:
         # set new default
@@ -85,13 +97,13 @@ class AccountManager:
             accs[i].default = True
             break
       del accs[i]
-      self._set_account_list(accs)
+      self._set_account_list(platform, accs)
       return True
 
     return False
 
   def new(self, platform, account, password, default=False) -> bool:
-    accs: List[Account] = self._get_account_list()
+    accs: List[Account] = self._get_account_list(platform)
     self.logger.debug("platform = %s, account = %s, default = %s", platform, account, default)
     has_default = False
     for item in accs:
@@ -113,5 +125,5 @@ class AccountManager:
         if item.platform == platform and item.account != account:
           item.default = False
 
-    self._set_account_list(accs)
+    self._set_account_list(platform, accs)
     return True

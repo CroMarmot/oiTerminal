@@ -2,9 +2,10 @@ import logging
 from typing import List
 
 import click
-from oi_cli2.core.DI import DI_DB, DI_LOGGER, DI_TEMPMAN
+from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
 
 from oi_cli2.model.Template import Template
+from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.template import TemplateManager
 
 
@@ -12,8 +13,8 @@ from oi_cli2.utils.template import TemplateManager
 @click.pass_context
 def template(ctx):
   """Manage templates"""
-  db = ctx.obj[DI_DB]
-  ctx.obj[DI_TEMPMAN] = TemplateManager(db)
+  if DI_TEMPMAN not in ctx.obj:
+    ctx.obj[DI_TEMPMAN] = Provider2().get(DI_TEMPMAN)
 
 
 @template.command(name='list')

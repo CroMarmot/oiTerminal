@@ -3,13 +3,13 @@ from typing import List, Optional
 import logging
 
 from oi_cli2.model.Template import Template
-from oi_cli2.utils.db import JsonFileDB
+from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.consts.ids import Ids
 
 
 class TemplateManager:
 
-  def __init__(self, db: JsonFileDB, platform: str = ''):
+  def __init__(self, db: PlatformJsonDB, platform: str = ''):
     self.db = db
     self.platform = platform
     self.keys = ['platform', 'alias', 'path', 'compilation', 'execute', 'clean', 'default']
@@ -18,27 +18,34 @@ class TemplateManager:
     """将 oi 目录内的绝对路径转换为相对根目录的路径，避免配置绑定本机路径"""
     if not path:
       return path
-    expanded = Path(path).expanduser().resolve()
-    db_path = getattr(self.db, 'file_path', None)
-    if not db_path:
+    root = self.db.root_folder
+    if root is None:
       return path
-    root = Path(db_path).resolve().parent.parent
+    expanded = Path(path).expanduser().resolve()
     try:
       rel = expanded.relative_to(root)
     except ValueError:
       return path
     return str(rel)
 
-  def _get_template_list(self) -> List[Template]:
-    temp_list: List[dict] = self.db.load(Ids.template) or []
+  def _get_platform_list(self, platform: str) -> List[Template]:
+    temp_list: List[dict] = self.db.for_platform(platform).load(Ids.template) or []
     return list(map(lambda d: Template().dict_init(d), temp_list))
 
-  def _set_template_list(self, temp_list: List[Template]):
+  def _get_template_list(self) -> List[Template]:
+    temp_list: List[Template] = []
+    for platform_name in self.db.platforms():
+      temp_list.extend(self._get_platform_list(platform_name))
+    return temp_list
+
+  def _set_platform_list(self, platform: str, temp_list: List[Template]):
     temp_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.alias))
-    self.db.save(Ids.template, list(map(lambda d: d.__dict__, temp_list)))
+    self.db.for_platform(platform).save(Ids.template, list(map(lambda d: d.__dict__, temp_list)))
 
   def get_list(self) -> List[Template]:
-    return self._get_template_list()
+    temp_list = self._get_template_list()
+    temp_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.alias))
+    return temp_list
 
   def alias_exist(self, temps: List[Template], platform: str, alias: str):
     return self.find_alias(temps=temps, platform=platform, alias=alias) != -1
@@ -50,7 +57,7 @@ class TemplateManager:
     return -1
 
   def get_platform_default(self, platform: str) -> Optional[Template]:
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(platform)
     for i in range(len(temps)):
       if temps[i].platform == platform and temps[i].default:
         return temps[i]
@@ -60,14 +67,14 @@ class TemplateManager:
     if not self.platform:
       logging.error('Please set platform first or using get_platform_default()')
       return None
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(self.platform)
     for i in range(len(temps)):
       if temps[i].platform == self.platform and temps[i].default:
         return temps[i]
     return None
 
   def get_template_by_name(self, platform: str, name: str) -> Optional[Template]:
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(platform)
     for i in range(len(temps)):
       if temps[i].platform == platform and temps[i].alias == name:
         return temps[i]
@@ -80,7 +87,7 @@ class TemplateManager:
     if not self.platform:
       logging.error('Please set platform first or using get_platform_default()')
       return None
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(self.platform)
     for i in range(len(temps)):
       if temps[i].platform == self.platform and temps[i].alias == alias:
         return temps[i]
@@ -97,16 +104,15 @@ class TemplateManager:
   def set_default(self, index: int):
     temps: List[Template] = self._get_template_list()
     assert 0 <= index < len(temps)
-    for i in range(len(temps)):
-      if i == index:
-        temps[i].default = True
-      elif temps[i].platform == temps[index].platform:
-        temps[i].default = False
-
-    self._set_template_list(temps)
+    target = temps[index]
+    platform_temps = self._get_platform_list(target.platform)
+    platform_index = self.find_alias(platform_temps, target.platform, target.alias)
+    assert platform_index != -1
+    self.set_temps_default(platform_temps, platform_index)
+    self._set_platform_list(target.platform, platform_temps)
 
   def delete_template(self, platform: str, name: str) -> bool:
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(platform)
     idx = -1
     for i in range(len(temps)):
       if temps[i].platform == platform and temps[i].alias == name:
@@ -124,12 +130,12 @@ class TemplateManager:
           break
 
     del temps[idx]
-    self._set_template_list(temps)
+    self._set_platform_list(platform, temps)
     return True
 
   # set default if no platform there
   def add_template(self, platform, alias, path, compilation, execute, uplang) -> None:
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(platform)
     if self.find_alias(temps, platform, alias) != -1:
       raise Exception('Duplicate alias')
 
@@ -146,44 +152,43 @@ class TemplateManager:
                                     execute=execute,
                                     uplang=uplang,
                                     default=is_default))
-    self._set_template_list(temps)
+    self._set_platform_list(platform, temps)
+
+  def _update_field_by_index(self, index: int, field: str, value: str):
+    temps: List[Template] = self._get_template_list()
+    assert 0 <= index < len(temps)
+    target = temps[index]
+    platform_temps = self._get_platform_list(target.platform)
+    platform_index = self.find_alias(platform_temps, target.platform, target.alias)
+    assert platform_index != -1
+    if field == 'path':
+      value = self._normalize_path(value)
+    setattr(platform_temps[platform_index], field, value)
+    self._set_platform_list(target.platform, platform_temps)
 
   def modify_alias(self, index: int, value: str):
     temps: List[Template] = self._get_template_list()
     assert 0 <= index < len(temps)
     if self.alias_exist(temps, temps[index].platform, value):
       raise Exception('Duplicate alias')
-    temps[index].alias = value
-    self._set_template_list(temps)
+    self._update_field_by_index(index, 'alias', value)
 
   def modify_path(self, index: int, value: str):
-    temps: List[Template] = self._get_template_list()
-    assert 0 <= index < len(temps)
-    temps[index].path = self._normalize_path(value)
-    self._set_template_list(temps)
+    self._update_field_by_index(index, 'path', value)
 
   def modify_compilation(self, index: int, value: str):
-    temps: List[Template] = self._get_template_list()
-    assert 0 <= index < len(temps)
-    temps[index].compilation = value
-    self._set_template_list(temps)
+    self._update_field_by_index(index, 'compilation', value)
 
   def modify_execute(self, index: int, value: str):
-    temps: List[Template] = self._get_template_list()
-    assert 0 <= index < len(temps)
-    temps[index].execute = value
-    self._set_template_list(temps)
+    self._update_field_by_index(index, 'execute', value)
 
   def modify_clean(self, index: int, value: str):
-    temps: List[Template] = self._get_template_list()
-    assert 0 <= index < len(temps)
-    temps[index].clean = value
-    self._set_template_list(temps)
+    self._update_field_by_index(index, 'clean', value)
 
   # update
   def update_template(self, platform, alias: str, newalias: str, path: str, compilation: str, execute: str, uplang: str,
                       default: bool):
-    temps: List[Template] = self._get_template_list()
+    temps: List[Template] = self._get_platform_list(platform)
     idx = self.find_alias(temps, platform, alias)
     if idx == -1:
       raise Exception('Template Not Exist')
@@ -206,4 +211,4 @@ class TemplateManager:
     if uplang:
       temps[idx].uplang = uplang
 
-    self._set_template_list(temps)
+    self._set_platform_list(platform, temps)

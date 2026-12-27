@@ -4,7 +4,7 @@ import os
 import sys
 import json
 from typing import List, Type
-from oi_cli2.cli.constant import CIPHER_KEY, OT_FOLDER, USER_CONFIG_FILE
+from oi_cli2.cli.constant import CIPHER_KEY
 
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult

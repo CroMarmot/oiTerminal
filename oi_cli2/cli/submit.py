@@ -11,7 +11,7 @@ from rich.table import Table
 from rich.live import Live
 
 from oi_cli2.cli.adaptor.ojman import OJManager
-from oi_cli2.cli.constant import FETCH_RESULT_INTERVAL, STATE_FILE
+from oi_cli2.cli.constant import FETCH_RESULT_INTERVAL
 from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_LOGGER, DI_TEMPMAN
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
@@ -21,6 +21,7 @@ from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system='256', style=None)
@@ -66,9 +67,11 @@ def submit_parser() -> Tuple[str, str, str, Account, str, str]:
   am: AccountManager = Provider2().get(DI_ACCMAN)
   tm: TemplateManager = Provider2().get(DI_TEMPMAN)
   # get lang config
-  state_file = Path(STATE_FILE)
+  config_folder: ConfigFolder = Provider2().get(DI_CFG)
+  _, fetched_dir, _ = config_folder.resolve_problem_dirs()
+  state_file = fetched_dir / LAYOUT.state_file
   if not state_file.is_file():
-    raise Exception(f'STATE_FILE [{STATE_FILE}] NOT EXIST!')
+    raise Exception(f'STATE_FILE [{state_file}] NOT EXIST!')
   state_oj = FolderState()
   with state_file.open() as f:
     state_oj.__dict__ = json.load(f)
@@ -95,7 +98,7 @@ def submit_command() -> None:
   try:
     platform, sid, up_lang, account, code_path, problem_url = submit_parser()
     config_folder: ConfigFolder = Provider2().get(DI_CFG)
-    LanguageManager(config_folder, logger).validate(platform=platform, lang_id=up_lang, source='state.json')
+    LanguageManager(config_folder, logger).validate(platform=platform, lang_id=up_lang, source=LAYOUT.state_file)
 
     table = Table().grid()
     table.add_column(min_width=12)
