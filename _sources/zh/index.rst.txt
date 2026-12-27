@@ -10,4 +10,4 @@ oi-cli 文档
    :hidden:
    :caption: 目录:
 
-   usage0.2/index
+   usage0.3/index

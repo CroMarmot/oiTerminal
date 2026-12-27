@@ -5,7 +5,7 @@ auto generate from code
 
 .. code-block::
 
-    uv run --group docs sphinx-apidoc -f -o docs/ . tests setup.py testlogin.py
+    uv run --group docs sphinx-apidoc -f -o docs/ . tests setup.py debug.py testlogin.py
 
 This will force overwriting the files list below
 
