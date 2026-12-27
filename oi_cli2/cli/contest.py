@@ -9,8 +9,9 @@ import subprocess
 import sys
 import threading
 import time
+from urllib.parse import urljoin, urlparse
 from requests.exceptions import ReadTimeout, ConnectTimeout
-from typing import Callable, List
+from typing import Callable, List, Optional, Tuple
 import click
 from rich.live import Live
 from rich.table import Table
@@ -38,6 +39,18 @@ from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system='256', style=None)
 logger = logging.getLogger(APP_NAME+'.contest')
+
+
+def resolve_contest_target(platform: Optional[str], contestid: Optional[str]) -> Tuple[str, str]:
+  if platform is not None:
+    if not contestid:
+      raise click.UsageError('CONTESTID is required when PLATFORM is provided')
+    return platform, contestid
+  config_folder: ConfigFolder = Provider2().get(DI_CFG)
+  resolved = config_folder.resolve_contest_from_cwd()
+  if resolved is None:
+    raise click.UsageError('PLATFORM and CONTESTID are required outside a generated contest folder')
+  return resolved
 
 class VisitStatus(Enum):
   BEFORE = 1
@@ -291,15 +304,16 @@ def list_command(platform: str):
 
 
 @contest.command()
-@click.argument('platform')
-@click.argument('contestid')
-def detail(platform, contestid) -> None:
+@click.argument('platform', required=False)
+@click.argument('contestid', required=False)
+def detail(platform: Optional[str], contestid: Optional[str]) -> None:
   """Display problem set and your submit status of a specific contest"
 
-  PLATFORM    e.g. AtCoder, Codeforces
+  PLATFORM    e.g. AtCoder, Codeforces (optional inside a generated contest folder)
 
   CONTESTID   The id in the url, e.g. Codeforces(1122),AtCoder(abc230)
   """
+  platform, contestid = resolve_contest_target(platform, contestid)
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
@@ -311,13 +325,18 @@ def detail(platform, contestid) -> None:
     raise e
 
   cm = oj.get_contest_meta(contestid)
-  table = Table(title=f"Contest {cm.url}")
-  table.add_column("ID", style="cyan", no_wrap=False)
-  table.add_column("Name")
-  table.add_column("Time")
-  table.add_column("Memory")
-  table.add_column("Passed")
-  table.add_column("Url")
+  parsed = urlparse(oj.cid2url(contestid))
+  origin = f'{parsed.scheme}://{parsed.netloc}/'
+
+  def full_url(url: str) -> str:
+    return urljoin(origin, url) if url else url
+
+  table = Table(title=f"Contest {full_url(cm.url)}")
+  table.add_column("ID", style="cyan", no_wrap=True)
+  table.add_column("Name", no_wrap=True)
+  table.add_column("Time", no_wrap=True)
+  table.add_column("Memory", no_wrap=True)
+  table.add_column("Passed", no_wrap=True)
   for o in cm.problems:
     style = Style()
 
@@ -325,12 +344,12 @@ def detail(platform, contestid) -> None:
       style = Style(bgcolor="dark_green")
     elif o.status == E_STATUS.ERROR:
       style = Style(bgcolor="dark_red")
+    url = full_url(o.url)
     table.add_row(o.id,
-                  o.name,
-                  str(o.time_limit_msec / 1000) + "s",
-                  str(o.memory_limit_kb / 1000) + "mb",
+                  f"{o.name}\n{url}",
+                  f'{o.time_limit_msec / 1000:g}s',
+                  f'{o.memory_limit_kb / 1000:g}mb',
                   o.passed,
-                  o.url,
                   style=style)
 
   console = Console()
@@ -338,15 +357,16 @@ def detail(platform, contestid) -> None:
 
 
 @contest.command()
-@click.argument('platform')
-@click.argument('contestid')
-def standing(platform, contestid) -> None:
+@click.argument('platform', required=False)
+@click.argument('contestid', required=False)
+def standing(platform: Optional[str], contestid: Optional[str]) -> None:
   """Display your friends standing of a specific contest"
 
-  PLATFORM    e.g. AtCoder, Codeforces
+  PLATFORM    e.g. AtCoder, Codeforces (optional inside a generated contest folder)
 
   CONTESTID   The id in the url, e.g. Codeforces(1122),AtCoder(abc230)
   """
+  platform, contestid = resolve_contest_target(platform, contestid)
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
@@ -361,9 +381,10 @@ def standing(platform, contestid) -> None:
 
 
 @contest.command(name='open')
-@click.argument('platform')
-@click.argument('contestid')
-def open_browser(platform, contestid) -> None:
+@click.argument('platform', required=False)
+@click.argument('contestid', required=False)
+def open_browser(platform: Optional[str], contestid: Optional[str]) -> None:
+  platform, contestid = resolve_contest_target(platform, contestid)
 
   def open_url_with_default_browser(url: str) -> None:
     if sys.platform == 'win32':

@@ -57,6 +57,20 @@ class ConfigFolder(object):
     cache_dir = self.get_config_file_path(Path(LAYOUT.cache) / key)
     return code_dir, fetched_dir, cache_dir
 
+  def resolve_contest_from_cwd(self) -> Optional[Tuple[str, str]]:
+    """从当前目录 `dist/<Platform>/<cid>[/<pid>]` 反向解析 (平台, 比赛 ID)"""
+    root = self.get_root_folder()
+    if root is None:
+      return None
+    try:
+      rel = Path.cwd().resolve().relative_to(root)
+    except ValueError:
+      return None
+    parts = rel.parts
+    if len(parts) < 3 or parts[0] != LAYOUT.dist:
+      return None
+    return parts[1], parts[2]
+
   def resolve_template_path(self, template_path: PathLike) -> Path:
     """解析模板文件路径，兼容相对路径以及来自其他机器的旧绝对路径"""
     expanded = Path(str(template_path).replace('\\', '/')).expanduser()
