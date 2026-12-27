@@ -3,21 +3,20 @@ Publish
 =======
 
 
-config `~/.pypirc` follow https://packaging.python.org/en/latest/specifications/pypirc/
+Create a PyPI API token and export it as ``UV_PUBLISH_TOKEN`` (or pass ``--token``), see https://docs.astral.sh/uv/guides/publish/
 
-.. code-block::
+.. code-block:: bash
 
-  pipx install hatch twine
   # update oi_cli2/__version__.py
   rm -rf dist/
-  hatch build
-  twine check dist/*
+  uv build
   tar -tvf dist/yxr_oi_cli-*.tar.gz
+
   # upload to test server
-  twine upload --repository testpypi dist/*
-  pip install --index-url https://test.pypi.org/simple/ --no-deps yxr-oi-cli==<VERSION>
+  uv publish --publish-url https://test.pypi.org/legacy/ --token "$TEST_PYPI_TOKEN" dist/*
+  uv pip install --index-url https://test.pypi.org/simple/ --no-deps "yxr-oi-cli==<VERSION>"
 
   # upload
-  twine upload dist/*
+  uv publish --token "$PYPI_TOKEN" dist/*
   # If you use a mirror of PIP, through designated official pypi to test whether the upload successfully
-  pip install --index-url https://pypi.org/simple/ yxr-oi-cli==<VERSION>
+  uv pip install --index-url https://pypi.org/simple/ "yxr-oi-cli==<VERSION>"

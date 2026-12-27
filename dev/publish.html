@@ -272,21 +272,20 @@
         <article role="main" id="furo-main-content">
           <section id="publish">
 <h1>Publish<a class="headerlink" href="#publish" title="Link to this heading">¶</a></h1>
-<p>config <cite>~/.pypirc</cite> follow <a class="reference external" href="https://packaging.python.org/en/latest/specifications/pypirc/">https://packaging.python.org/en/latest/specifications/pypirc/</a></p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">pipx</span> <span class="n">install</span> <span class="n">hatch</span> <span class="n">twine</span>
-<span class="c1"># update oi_cli2/__version__.py</span>
-<span class="n">rm</span> <span class="o">-</span><span class="n">rf</span> <span class="n">dist</span><span class="o">/</span>
-<span class="n">hatch</span> <span class="n">build</span>
-<span class="n">twine</span> <span class="n">check</span> <span class="n">dist</span><span class="o">/*</span>
-<span class="n">tar</span> <span class="o">-</span><span class="n">tvf</span> <span class="n">dist</span><span class="o">/</span><span class="n">yxr_oi_cli</span><span class="o">-*.</span><span class="n">tar</span><span class="o">.</span><span class="n">gz</span>
+<p>Create a PyPI API token and export it as <code class="docutils literal notranslate"><span class="pre">UV_PUBLISH_TOKEN</span></code> (or pass <code class="docutils literal notranslate"><span class="pre">--token</span></code>), see <a class="reference external" href="https://docs.astral.sh/uv/guides/publish/">https://docs.astral.sh/uv/guides/publish/</a></p>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># update oi_cli2/__version__.py</span>
+rm<span class="w"> </span>-rf<span class="w"> </span>dist/
+uv<span class="w"> </span>build
+tar<span class="w"> </span>-tvf<span class="w"> </span>dist/yxr_oi_cli-*.tar.gz
+
 <span class="c1"># upload to test server</span>
-<span class="n">twine</span> <span class="n">upload</span> <span class="o">--</span><span class="n">repository</span> <span class="n">testpypi</span> <span class="n">dist</span><span class="o">/*</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">test</span><span class="o">.</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="o">--</span><span class="n">no</span><span class="o">-</span><span class="n">deps</span> <span class="n">yxr</span><span class="o">-</span><span class="n">oi</span><span class="o">-</span><span class="n">cli</span><span class="o">==&lt;</span><span class="n">VERSION</span><span class="o">&gt;</span>
+uv<span class="w"> </span>publish<span class="w"> </span>--publish-url<span class="w"> </span>https://test.pypi.org/legacy/<span class="w"> </span>--token<span class="w"> </span><span class="s2">"</span><span class="nv">$TEST_PYPI_TOKEN</span><span class="s2">"</span><span class="w"> </span>dist/*
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://test.pypi.org/simple/<span class="w"> </span>--no-deps<span class="w"> </span><span class="s2">"yxr-oi-cli==&lt;VERSION&gt;"</span>
 
 <span class="c1"># upload</span>
-<span class="n">twine</span> <span class="n">upload</span> <span class="n">dist</span><span class="o">/*</span>
+uv<span class="w"> </span>publish<span class="w"> </span>--token<span class="w"> </span><span class="s2">"</span><span class="nv">$PYPI_TOKEN</span><span class="s2">"</span><span class="w"> </span>dist/*
 <span class="c1"># If you use a mirror of PIP, through designated official pypi to test whether the upload successfully</span>
-<span class="n">pip</span> <span class="n">install</span> <span class="o">--</span><span class="n">index</span><span class="o">-</span><span class="n">url</span> <span class="n">https</span><span class="p">:</span><span class="o">//</span><span class="n">pypi</span><span class="o">.</span><span class="n">org</span><span class="o">/</span><span class="n">simple</span><span class="o">/</span> <span class="n">yxr</span><span class="o">-</span><span class="n">oi</span><span class="o">-</span><span class="n">cli</span><span class="o">==&lt;</span><span class="n">VERSION</span><span class="o">&gt;</span>
+uv<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--index-url<span class="w"> </span>https://pypi.org/simple/<span class="w"> </span><span class="s2">"yxr-oi-cli==&lt;VERSION&gt;"</span>
 </pre></div>
 </div>
 </section>
