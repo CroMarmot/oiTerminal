@@ -1,7 +1,7 @@
 import asyncio
 import json
 import logging
-import os
+from pathlib import Path
 import traceback
 from typing import Tuple, cast
 import click
@@ -64,10 +64,11 @@ def submit_parser() -> Tuple[str, str, str, Account, str, str]:
   am: AccountManager = Provider2().get(DI_ACCMAN)
   tm: TemplateManager = Provider2().get(DI_TEMPMAN)
   # get lang config
-  if not os.path.isfile(STATE_FILE):
+  state_file = Path(STATE_FILE)
+  if not state_file.is_file():
     raise Exception(f'STATE_FILE [{STATE_FILE}] NOT EXIST!')
   state_oj = FolderState()
-  with open(STATE_FILE) as f:
+  with state_file.open() as f:
     state_oj.__dict__ = json.load(f)
 
   oj = state_oj.oj
@@ -77,13 +78,13 @@ def submit_parser() -> Tuple[str, str, str, Account, str, str]:
 
   if template is None:
     raise Exception(f'Template not found by [{state_oj.oj},{state_oj.template_alias}]')
-  source_file_name = os.path.basename(template.path)
-  code_file = os.path.join('.', source_file_name)
-  if not os.path.isfile(code_file):
+  source_file_name = Path(template.path).name
+  code_file = Path('.') / source_file_name
+  if not code_file.is_file():
     raise Exception(f"code_file [{code_file}] NOT EXIST!")
 
   account = am.get_default_account(oj)
-  return oj, state_oj.id, up_lang, account, code_file, state_oj.problem_url
+  return oj, state_oj.id, up_lang, account, str(code_file), state_oj.problem_url
 
 
 @click.command(name="submit")

@@ -1,11 +1,15 @@
-import os
 import errno
+from pathlib import Path
+from typing import Union
+
+PathLike = Union[str, Path]
 
 
-def force_symlink(src: str, dst: str):
+def force_symlink(src: PathLike, dst: PathLike):
+  src_path, dst_path = Path(src), Path(dst)
   try:
-    os.symlink(src, dst)
+    dst_path.symlink_to(src_path)
   except OSError as e:
     if e.errno == errno.EEXIST:
-      os.remove(dst)
-      os.symlink(src, dst)
+      dst_path.unlink()
+      dst_path.symlink_to(src_path)

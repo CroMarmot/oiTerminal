@@ -3,6 +3,7 @@ import datetime
 import json
 import logging
 import os
+from pathlib import Path
 import shutil
 import subprocess
 import traceback
@@ -33,11 +34,11 @@ logger = logging.getLogger(APP_NAME + ".tester")
 
 
 def tester(
-    in_out_list: list[tuple[str, str]],
-    work_folder: str,
-    test_files: List[str],
+    in_out_list: list[tuple[Path, Path]],
+    work_folder: Path,
+    test_files: List[Path],
     template: Template,
-    diff_fn: Callable[[str, str, str], None],
+    diff_fn: Callable[[Path, Path, Path], None],
 ):
     """
     all path is abspath
@@ -48,12 +49,14 @@ def tester(
     - compare std_out with user_out
     """
     print()
+    work_folder = Path(work_folder)
     # makefolder & mv code 2 folder
     for code_path in test_files:
-        fname = os.path.split(code_path)[-1]
-        if not os.path.exists(code_path):
+        code_path = Path(code_path)
+        fname = code_path.name
+        if not code_path.exists():
             raise FileNotFoundError(f"'{code_path}' not found!")
-        shutil.copy(code_path, os.path.join(work_folder, fname))
+        shutil.copy(code_path, work_folder / fname)
     # compile
     os.chdir(work_folder)
     logger.info(f"Tester folder: {work_folder}")
@@ -66,7 +69,8 @@ def tester(
     # run  "" not better than 'time' in bash but worse is better :-)
     # TODO 指定测试后缀
     for std_in_file, std_out_file in in_out_list:
-        user_out_file = os.path.join(work_folder, os.path.split(std_out_file)[-1])
+        std_in_file, std_out_file = Path(std_in_file), Path(std_out_file)
+        user_out_file = work_folder / std_out_file.name
         start_time = datetime.datetime.now()
         # command = f'"{template.execute}" < "{std_in_file}" > "{user_out_file}"'
         # logger.debug(command)
@@ -116,7 +120,7 @@ def tester(
         table.add_column()
         table.add_row(
             "TestCase",
-            f"{os.path.split(std_in_file)[-1]} => {os.path.split(std_out_file)[-1]}",
+            f"{std_in_file.name} => {std_out_file.name}",
         )
         table.add_row(
             "Time spend",
@@ -134,14 +138,15 @@ def tester(
 
 
 # t3st is test, don't trigger pytest
-def t3st_main(in_out_list: list[tuple[str, str]]) -> bool:
+def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
     tm: TemplateManager = Provider2().get(DI_TEMPMAN)
 
     # get language config
-    if not os.path.isfile(STATE_FILE):
+    state_file = Path(STATE_FILE)
+    if not state_file.is_file():
         raise Exception(f"STATE_FILE [{STATE_FILE}] NOT EXIST!")
     state_oj = FolderState()
-    with open(STATE_FILE) as f:
+    with state_file.open() as f:
         state_oj.__dict__ = json.load(f)
     logger.debug(f"Loaded state:{state_oj}")
 
@@ -153,20 +158,20 @@ def t3st_main(in_out_list: list[tuple[str, str]]) -> bool:
         logger.error(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
         return False
 
-    source_file_name = os.path.basename(template.path)
+    source_file_name = Path(template.path).name
 
     if len(in_out_list) == 0:
-        testcase_folder = os.path.abspath(".")
+        testcase_folder = Path.cwd()
         assert IN_PREFIX != OUT_PREFIX
-        files = set(os.listdir(os.path.join(testcase_folder)))
+        files = {path.name for path in testcase_folder.iterdir()}
         for filename in files:
             if filename.startswith(IN_PREFIX):
                 out_name = OUT_PREFIX + filename[len(IN_PREFIX) :]
                 if out_name in files:
                     in_out_list.append(
                         (
-                            os.path.join(testcase_folder, filename),
-                            os.path.join(testcase_folder, out_name),
+                            testcase_folder / filename,
+                            testcase_folder / out_name,
                         )
                     )
                 else:
@@ -177,11 +182,11 @@ def t3st_main(in_out_list: list[tuple[str, str]]) -> bool:
                         f"[red]Input file found <{filename}>, output file not found.[/red]"
                     )
 
-    os.makedirs(TEST_FOLDER, exist_ok=True)
+    Path(TEST_FOLDER).mkdir(parents=True, exist_ok=True)
     tester(
         in_out_list=in_out_list,
-        work_folder=os.path.abspath(TEST_FOLDER),
-        test_files=[os.path.abspath(source_file_name)],
+        work_folder=Path(TEST_FOLDER).resolve(),
+        test_files=[Path(source_file_name).resolve()],
         template=template,
         diff_fn=diff_result_fn,
     )
@@ -198,7 +203,7 @@ def t3st_command(input: str, output: str) -> None:
     try:
         if (input != "") == (output != ""):
             if input != "":
-                t3st_main([(os.path.abspath(input), os.path.abspath(output))])
+                t3st_main([(Path(input).resolve(), Path(output).resolve())])
             else:
                 t3st_main([])
         else:

@@ -1,4 +1,4 @@
-import os
+from pathlib import Path
 from typing import List, Optional
 import logging
 
@@ -18,18 +18,16 @@ class TemplateManager:
     """将 oi 目录内的绝对路径转换为相对根目录的路径，避免配置绑定本机路径"""
     if not path:
       return path
-    expanded = os.path.abspath(os.path.expanduser(path))
+    expanded = Path(path).expanduser().resolve()
     db_path = getattr(self.db, 'file_path', None)
     if not db_path:
       return path
-    root = os.path.dirname(os.path.dirname(os.path.abspath(db_path)))
+    root = Path(db_path).resolve().parent.parent
     try:
-      rel = os.path.relpath(expanded, root)
+      rel = expanded.relative_to(root)
     except ValueError:
       return path
-    if rel == os.pardir or rel.startswith(os.pardir + os.sep):
-      return path
-    return rel
+    return str(rel)
 
   def _get_template_list(self) -> List[Template]:
     temp_list: List[dict] = self.db.load(Ids.template) or []

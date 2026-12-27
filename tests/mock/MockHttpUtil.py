@@ -1,5 +1,5 @@
-import os
 import re
+from pathlib import Path
 import requests
 from requests import RequestException, Response
 
@@ -27,7 +27,7 @@ class MockHttpUtil(object):
   def get(self, url, **kwargs):
     for key in url2file:
       if re.match(key, url):
-        file = open(os.path.join(os.path.dirname(__file__), f'.mock/{url2file[key]}'), mode='r')
+        file = (Path(__file__).parent / '.mock' / url2file[key]).open(mode='r')
         all_of_it = file.read()
         file.close()
         resp = Response()

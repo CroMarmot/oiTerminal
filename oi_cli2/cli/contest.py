@@ -4,6 +4,7 @@ from enum import Enum
 import json
 import logging
 import os
+from pathlib import Path
 import subprocess
 import sys
 import threading
@@ -87,16 +88,16 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
       updater()
 
       test_cases: List[TestCase] = result.test_cases
-      directory = config_folder.get_file_path(os.path.join('dist', type(oj).__name__, contest_id, pm.id))
+      directory = config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id / pm.id)
 
       for i in range(len(test_cases)):
-        file_util.write(config_folder.get_file_path(os.path.join(directory, f'in.{i}')), test_cases[i].in_data)
-        file_util.write(config_folder.get_file_path(os.path.join(directory, f'out.{i}')), test_cases[i].out_data)
+        file_util.write(directory / f'in.{i}', test_cases[i].in_data)
+        file_util.write(directory / f'out.{i}', test_cases[i].out_data)
 
       # if code file exist not cover code
-      if not os.path.exists(config_folder.get_file_path(os.path.join(directory, os.path.basename(template.path)))):
-        file_util.copy(config_folder.resolve_template_path(template.path),
-                       config_folder.get_file_path(os.path.join(directory, os.path.basename(template.path))))
+      template_dest = directory / Path(template.path).name
+      if not template_dest.exists():
+        file_util.copy(config_folder.resolve_template_path(template.path), template_dest)
       # TODO 生成state.json ( 提供 自定义字段)
       STATE_FILE = 'state.json'
 
@@ -110,7 +111,7 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
                                  template_alias=template.alias,
                                  up_lang=template.uplang)  # TODO get data from analyzer
       logger.debug(f'create folder_state {folder_state}')
-      with open(config_folder.get_file_path(os.path.join(directory, STATE_FILE)), "w") as statejson:
+      with open(directory / STATE_FILE, "w") as statejson:
         json.dump(folder_state.__dict__, statejson)
         statejson.close()
       data[2] = True
@@ -163,7 +164,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
         task.start()
       for t in tasks:  # wait all task finished
         t.join()
-    return config_folder.get_file_path(os.path.join('dist', type(oj).__name__, contest_id))
+    return config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id)
 
   async def async_oj():  # use async/await
     logger.info("async oj")
@@ -179,7 +180,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
       await asyncio.gather(*tasks)  # wait all task finished
 
     live.update(generate_table(result), refresh=True)
-    return config_folder.get_file_path(os.path.join('dist', type(oj).__name__, contest_id))
+    return config_folder.get_file_path(Path('dist') / type(oj).__name__ / contest_id)
 
   if oj.__class__.__name__ == 'AtCoder':
     return await sync_oj()
@@ -225,7 +226,7 @@ async def async_fetch(platform, contestid) -> None:
     logger.error(type(oj).__name__ + ' has no default template, run `oi config template` first')
     return
   template_path = config_folder.resolve_template_path(template.path)
-  if not os.path.isfile(template_path):
+  if not template_path.is_file():
     logger.error(f'Template file not found: {template_path}')
     return
 

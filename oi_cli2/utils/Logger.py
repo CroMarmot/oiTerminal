@@ -2,6 +2,8 @@ import logging
 import os
 import sys
 import traceback
+from pathlib import Path
+from typing import Union
 
 from oi_cli2.utils.Singleton import Singleton
 
@@ -29,9 +31,10 @@ class LogConfig:
     return self.env == 'dev'
 
 
-def getLogger(logger_path):
+def getLogger(logger_path: Union[str, Path]):
+  path = Path(logger_path)
   try:
-    os.makedirs(os.path.dirname(logger_path))
+    path.parent.mkdir(parents=True, exist_ok=True)
   except FileExistsError:
     pass
   except Exception as e:
@@ -46,7 +49,7 @@ def getLogger(logger_path):
   logging.getLogger().handlers.clear()
 
   # file
-  fh = logging.FileHandler(logger_path)
+  fh = logging.FileHandler(path)
   fileformatter = logging.Formatter(
       '[%(asctime)s %(name)s %(levelname)s %(filename)s %(funcName)s %(lineno)d]: %(message)s')
   fh.setFormatter(fileformatter)

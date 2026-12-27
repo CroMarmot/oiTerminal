@@ -1,6 +1,6 @@
 import asyncio
 import logging
-import os
+from pathlib import Path
 from typing import Any, Optional, Tuple, AsyncIterator
 
 from requests.exceptions import ReadTimeout, ConnectTimeout
@@ -66,7 +66,7 @@ class Codeforces(BaseOj):
 
   def pid2file_path(self, problem_id: str):
     contest_id, problem_key = pid2split(problem_id)
-    return os.path.join(contest_id, problem_key)
+    return str(Path(contest_id) / problem_key)
 
   def problem_by_id(self, problem_id: str) -> ParsedProblemResult:
     return self.async_2_sync_session_wrap(lambda: self.async_problem_by_id(problem_id))
