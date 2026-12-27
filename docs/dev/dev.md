@@ -38,8 +38,17 @@ uv build
 
 ## Install at local for debug
 
+Editable global install (recommended, `oi` available everywhere and picks up local changes):
+
+```
+uv tool install --editable .
+```
+
+Or run without installing globally:
+
 ```
 uv sync
+uv run oi --help
 ```
 
 ## docs

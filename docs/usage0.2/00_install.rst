@@ -8,16 +8,24 @@ Install From Pypi
 
 .. code-block:: console
 
-    $ pip3 install yxr-oi-cli
+    $ uv tool install yxr-oi-cli
 
-Install From Github
--------------------
+``pipx install yxr-oi-cli`` is also supported.
+
+Development Mode (From Github)
+------------------------------
 
 .. code-block:: console
 
     $ git clone https://github.com/CroMarmot/oiTerminal -b He
     $ cd oiTerminal
-    $ pip3 install -e .
+    $ uv tool install --editable .
+
+This installs the ``oi`` command globally in an isolated environment while using your local source code, so changes take effect without reinstalling.
+
+.. note::
+
+    Avoid ``pip3 install -e .`` in externally managed Python environments (PEP 668).
 
 Enable tab auto completion
 --------------------------

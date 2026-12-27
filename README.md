@@ -2,6 +2,18 @@
 
 [User Doc](https://cromarmot.github.io/oiTerminal/usage0.2/index.html) | [中文版](https://cromarmot.github.io/oiTerminal/zh/usage0.2/index.html)
 
+## 安装
+
+```bash
+uv tool install yxr-oi-cli
+```
+
+开发模式（全局安装并使用本地源码，修改即时生效）：
+
+```bash
+uv tool install --editable .
+```
+
 ## 本地文档
 
 ```bash
