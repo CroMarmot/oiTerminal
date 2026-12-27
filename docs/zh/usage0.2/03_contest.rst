@@ -67,9 +67,11 @@
     A  B  C  D  E  Ex  F  G
     $ cd A
     $ ls
-    in.0  in.1  Main.cpp  out.0  out.1  state.json  TEST
+    Main.cpp
+    $ ls /home/cromarmot/mycode/.oiTerminal/fetched/AtCoder/abc284/A
+    in.0  in.1  out.0  out.1  state.json
 
-现在你可以在 ``Main.cpp`` 中编写代码了
+现在你可以在 ``Main.cpp`` 中编写代码了。拉取的测试数据与 ``state.json`` 位于 ``.oiTerminal/fetched/<Platform>/<cid>/<pid>/``，测试编译产物与输出位于 ``.oiTerminal/cache/<Platform>/<cid>/<pid>/``。
 
 排名
 ----

@@ -3,7 +3,7 @@ Submit Code
 
 The remote language used for submiting code is configured with ``oi config template``
 
-In your code folder where the state.json exist, (e.g. ``/home/cromarmot/mycode/dist/AtCoder/abc300/G``)
+In your code folder (e.g. ``/home/cromarmot/mycode/dist/AtCoder/abc300/G``). ``state.json`` is read from ``.oiTerminal/fetched/<Platform>/<cid>/<pid>/``.
 
 .. code-block:: console
 

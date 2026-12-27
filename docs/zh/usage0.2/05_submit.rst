@@ -3,7 +3,7 @@
 
 远程提交使用的语言通过 ``oi config template`` 配置
 
-在包含 state.json 的代码目录中执行（例如 ``/home/cromarmot/mycode/dist/AtCoder/abc300/G``）
+在代码目录中执行（例如 ``/home/cromarmot/mycode/dist/AtCoder/abc300/G``）。``state.json`` 从 ``.oiTerminal/fetched/<Platform>/<cid>/<pid>/`` 读取。
 
 .. code-block:: console
 
