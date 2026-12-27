@@ -1,4 +1,6 @@
+import asyncio
 import logging
+import re
 import time
 from pathlib import Path
 from typing import Optional
@@ -12,37 +14,77 @@ from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.settings import LAYOUT
 from codeforces_core.constants import CF_HOST
 from codeforces_core.httphelper import HttpHelper, default_headers, add_header, RCPCRedirectionError
 
-CF_CHALLENGE_INDICATORS = (
-    'Just a moment...',
-    'Attention Required! | Cloudflare',
-    'cf-chl',
-    '__cf_chl',
-    'Enable JavaScript and cookies to continue',
-    'Checking if the site connection is secure',
-    'Your browser is being checked',
+# 仅匹配真正的 Cloudflare 挑战页特征，避免正常页面内嵌的 Cloudflare 脚本/文本造成误判
+CF_CHALLENGE_TITLES = (
+    'just a moment...',
+    'attention required! | cloudflare',
+    'please wait... | cloudflare',
+    'checking your browser before accessing',
+    'access denied | ',
 )
+CF_CHALLENGE_MARKERS = (
+    'window._cf_chl_opt',
+    'id="challenge-error-text"',
+    'id="challenge-form"',
+    'id="challenge-running"',
+    'id="cf-challenge-running"',
+    'cf-browser-verification',
+    'enable javascript and cookies to continue',
+    'checking if the site connection is secure',
+    'your browser is being checked',
+)
+# 真实 Codeforces 页面（登录页、首页等）具有这些结构，绝不判定为 Cloudflare 挑战页
+CODEFORCES_PAGE_MARKERS = (
+    'class="lang-chooser"',
+    'name="x-csrf-token"',
+    'class="csrf-token"',
+)
+CF_COOKIE_PREFIXES = ('cf_', '__cf', '_cf')
 
 
-def _is_cloudflare_challenge(text: str) -> bool:
-  return bool(text) and any(indicator in text for indicator in CF_CHALLENGE_INDICATORS)
+def _cloudflare_challenge_reason(text: str) -> Optional[str]:
+  if not text:
+    return None
+  lowered = text.lower()
+  if any(marker in lowered for marker in CODEFORCES_PAGE_MARKERS):
+    return None
+  title_match = re.search(r'<title[^>]*>(.*?)</title>', lowered, re.S)
+  if title_match:
+    title = title_match.group(1).strip()
+    for indicator in CF_CHALLENGE_TITLES:
+      if indicator in title:
+        return f'title={title[:60]}'
+  for marker in CF_CHALLENGE_MARKERS:
+    if marker in lowered:
+      return f'marker={marker}'
+  return None
 
 
 class CodeforcesHttpHelper(HttpHelper):
   """支持外部 Cloudflare bypass 服务，并能识别 Cloudflare 拦截页面"""
 
-  def __init__(self, bypass_url: Optional[str] = None, **kwargs) -> None:
+  def __init__(self,
+               bypass_url: Optional[str] = None,
+               ua_cache_path: Optional[str] = None,
+               **kwargs) -> None:
     super().__init__(**kwargs)
     self._bypass_url = bypass_url.rstrip('/') if bypass_url else None
+    self._ua_cache_path = ua_cache_path
+    self._user_agent: Optional[str] = None
     self._hostname = CF_HOST.split('://', 1)[-1]
     self.cloudflare_blocked = False
-    self._bypass_cookies_loaded = False
     self._bypass_failed_at: Optional[float] = None
     self._bypass_cooldown = 120.0
 
   async def open_session(self) -> aiohttp.ClientSession:
+    if not self._user_agent and self._ua_cache_path:
+      ua_path = Path(self._ua_cache_path)
+      if ua_path.is_file():
+        self._user_agent = ua_path.read_text(encoding='utf-8').strip() or None
     try:
       return await super().open_session()
     except Exception as e:
@@ -69,18 +111,17 @@ class CodeforcesHttpHelper(HttpHelper):
     merged = dict(default_headers)
     if headers:
       merged.update(headers)
+    if self._user_agent:
+      for key in list(merged.keys()):
+        if key.lower() == 'user-agent':
+          del merged[key]
+      merged['User-Agent'] = self._user_agent
     if bypass:
       merged['x-hostname'] = self._hostname
     return merged
 
-  def _check_cloudflare(self, text: str, status: int) -> bool:
-    if _is_cloudflare_challenge(text):
-      self.cloudflare_blocked = True
-      self.logger.debug(f'Cloudflare challenge detected (HTTP {status})')
-      return True
-    return False
-
   async def _do_request(self, method: str, url: str, headers, data=None, **kwargs):
+    assert self.session is not None
     async with self.session.request(method, url, headers=headers, data=data, **kwargs) as response:
       return response.status, await response.text()
 
@@ -102,6 +143,14 @@ class CodeforcesHttpHelper(HttpHelper):
 
   def _mark_bypass_failed(self) -> None:
     self._bypass_failed_at = time.monotonic()
+
+  def _log_bypass_error(self, bypass_url: str, e: Exception) -> None:
+    if isinstance(e, (asyncio.TimeoutError, TimeoutError)):
+      self.logger.warning(f'Cloudflare bypass service [{bypass_url}] timed out while solving Cloudflare challenge')
+    elif isinstance(e, OSError):
+      self.logger.warning(f'Cloudflare bypass service [{bypass_url}] is not running or unreachable')
+    else:
+      self.logger.error(e)
 
   async def _bypass_request(self, method: str, url: str, bypass_url: str, headers: dict, data=None):
     """通过 bypass 服务转发请求，并手动跟随重定向，避免 aiohttp 直接跳到 Codeforces 被 Cloudflare 拦截"""
@@ -139,28 +188,93 @@ class CodeforcesHttpHelper(HttpHelper):
     self.logger.error('Too many redirects from Cloudflare bypass service')
     return 0, ''
 
-  async def _load_bypass_cookies(self, bypass_url: str, url: str) -> bool:
-    if self._bypass_cookies_loaded:
-      return True
+  def _set_user_agent(self, user_agent: str) -> None:
+    self._user_agent = user_agent.strip() or None
+    if self._user_agent and self._ua_cache_path:
+      ua_path = Path(self._ua_cache_path)
+      ua_path.parent.mkdir(parents=True, exist_ok=True)
+      ua_path.write_text(self._user_agent, encoding='utf-8')
+
+  def _apply_clearance_cookies(self, cookies: dict) -> None:
+    if self.cookie_jar is None:
+      return
+    existing = self.cookie_jar.filter_cookies(URL(CF_HOST))
+    to_update = {}
+    for name, value in cookies.items():
+      # 只更新 Cloudflare 校验 cookie；Codeforces 会话 cookie 仅在本地不存在时补充，
+      # 避免 bypass 浏览器的未登录 cookie 覆盖本地已登录会话
+      if name.startswith(CF_COOKIE_PREFIXES) or name not in existing:
+        to_update[name] = value
+    if to_update:
+      self.cookie_jar.update_cookies(to_update, response_url=URL(CF_HOST))
+
+  async def _refresh_clearance(self, url: str) -> bool:
+    bypass_url = self._bypass_url
+    if not bypass_url or self._bypass_in_cooldown():
+      return False
+    assert self.session is not None
+    full_url = self._rewrite_url(url, CF_HOST)
+    cookies_url = f'{bypass_url}/cookies?url={quote(full_url, safe="")}'
+    self.logger.debug(f'Using Cloudflare bypass: OI_CLOUDFLARE_BYPASS_URL={bypass_url}, target={full_url}')
+    timeout = aiohttp.ClientTimeout(total=120)
     try:
-      # 使用实际目标 URL，避免 bypass 服务只访问首页拿到无法通过该路径校验的 cookie
-      full_url = self._rewrite_url(url, CF_HOST)
-      cookies_url = f'{bypass_url}/cookies?url={quote(full_url, safe="")}'
-      timeout = aiohttp.ClientTimeout(total=90)
       async with self.session.get(cookies_url, timeout=timeout) as response:
         if response.status != 200:
           self.logger.debug(f'Failed to load cookies from Cloudflare bypass service: HTTP {response.status}')
+          self._mark_bypass_failed()
           return False
         data = await response.json()
-        cookies = data.get('cookies') or {}
-        if cookies and self.cookie_jar is not None:
-          self.cookie_jar.update_cookies(cookies, response_url=URL(CF_HOST))
-          self.logger.debug(f'Loaded {len(cookies)} cookies from Cloudflare bypass service')
-        self._bypass_cookies_loaded = True
-        return True
     except Exception as e:
-      self.logger.debug(f'Failed to load cookies from Cloudflare bypass service: {e}')
+      self._mark_bypass_failed()
+      self._log_bypass_error(bypass_url, e)
       return False
+    cookies = data.get('cookies') or {}
+    user_agent = data.get('user_agent')
+    if user_agent:
+      self._set_user_agent(user_agent)
+    self._apply_clearance_cookies(cookies)
+    self._bypass_failed_at = None
+    if self.cookie_jar_path and self.cookie_jar is not None:
+      self.cookie_jar.save(file_path=self.cookie_jar_path)
+    self.logger.debug(f'Loaded Cloudflare clearance cookies from bypass service ({len(cookies)} cookies)')
+    return True
+
+  async def _mirror_fallback(self, method: str, url: str, headers_with_csrf, data=None) -> Optional[str]:
+    bypass_url = self._bypass_url
+    if not bypass_url:
+      return None
+    self.logger.debug(
+        f'Using Cloudflare bypass mirror: OI_CLOUDFLARE_BYPASS_URL={bypass_url}, '
+        f'target={self._rewrite_url(url, bypass_url)}')
+    bypass_headers = headers_with_csrf(self._build_headers(bypass=True))
+    for attempt in range(2):
+      try:
+        status, text = await self._bypass_request(method, url, bypass_url, bypass_headers, data=data)
+      except Exception as e:
+        self._mark_bypass_failed()
+        self._log_bypass_error(bypass_url, e)
+        return None
+      reason = _cloudflare_challenge_reason(text)
+      if reason is not None:
+        self._mark_bypass_failed()
+        self.cloudflare_blocked = True
+        self.logger.debug(f'Cloudflare challenge detected ({reason}, HTTP {status})')
+        return None
+      if status != 200:
+        self.logger.error(f'HTTP status {status}')
+        self._mark_bypass_failed()
+        return None
+      try:
+        self.check_rcpc(text)
+      except RCPCRedirectionError:
+        if attempt == 0:
+          continue
+        return None
+      self._bypass_failed_at = None
+      if self.cookie_jar_path and self.cookie_jar is not None:
+        self.cookie_jar.save(file_path=self.cookie_jar_path)
+      return text
+    return None
 
   async def _request(self, method: str, url, headers=None, data=None, csrf=False, **kwargs):
     if self.session is None:
@@ -170,99 +284,56 @@ class CodeforcesHttpHelper(HttpHelper):
     else:
       headers_with_csrf = lambda h: h
 
-    # 1. 默认直连
     direct_url = self._rewrite_url(url, self.host)
     direct_headers = headers_with_csrf(self._build_headers(headers))
-    direct_cf = False
-    direct_error = None
-    try:
-      status, text = await self._do_request(method, direct_url, direct_headers, data=data, **kwargs)
-      if _is_cloudflare_challenge(text):
-        direct_cf = True
-      elif status == 200:
-        self.check_rcpc(text)
-        if self.cookie_jar_path:
-          self.cookie_jar.save(file_path=self.cookie_jar_path)
-        return text
-      else:
-        direct_error = f'HTTP status {status}'
-    except RCPCRedirectionError:
-      status, text = await self._do_request(method, direct_url, direct_headers, data=data, **kwargs)
-      if _is_cloudflare_challenge(text):
-        direct_cf = True
-      elif status == 200:
-        if self.cookie_jar_path:
-          self.cookie_jar.save(file_path=self.cookie_jar_path)
-        return text
-      else:
-        direct_error = f'HTTP status {status}'
-    except Exception as e:
-      direct_error = e
+    challenge_reason: Optional[str] = None
+    direct_error: Optional[object] = None
+    refreshed = False
+    rcpc_retried = False
 
-    # 2. 直连失败后，若配置了外部 bypass 服务才使用
-    bypass_url = self._bypass_url
-    if bypass_url and not self._bypass_in_cooldown():
-      target_url = self._rewrite_url(url, bypass_url)
-      self.logger.debug(f'Using Cloudflare bypass: OI_CLOUDFLARE_BYPASS_URL={bypass_url}, target={target_url}')
-      bypass_headers = headers_with_csrf(self._build_headers(headers, bypass=True))
+    while True:
+      try:
+        status, text = await self._do_request(method, direct_url, direct_headers, data=data, **kwargs)
+      except Exception as e:
+        direct_error = e
+        break
 
-      async def bypass_once():
-        status, text = await self._bypass_request(method, url, bypass_url, bypass_headers, data=data)
-        if self._check_cloudflare(text, status):
-          self._mark_bypass_failed()
-          return None
-        if status != 200:
-          self.logger.error(f'HTTP status {status}')
-          self._mark_bypass_failed()
-          return None
-        # mirror 成功后 bypass 服务已缓存 clearance cookie，此时 /cookies 命中缓存，开销很小
-        await self._load_bypass_cookies(bypass_url, url)
-        self._bypass_failed_at = None
-        return text
+      reason = _cloudflare_challenge_reason(text)
+      if reason is not None:
+        challenge_reason = f'{reason}, HTTP {status}'
+        if not refreshed and await self._refresh_clearance(url):
+          refreshed = True
+          direct_headers = headers_with_csrf(self._build_headers(headers))
+          continue
+        break
+
+      if status != 200:
+        direct_error = f'HTTP status {status}'
+        break
 
       try:
-        text = await bypass_once()
-        if text is None:
-          self.cloudflare_blocked = self.cloudflare_blocked or direct_cf
-          return None
         self.check_rcpc(text)
-        if self.cookie_jar_path:
-          self.cookie_jar.save(file_path=self.cookie_jar_path)
-        return text
       except RCPCRedirectionError:
-        try:
-          text = await bypass_once()
-          if text is None:
-            self.cloudflare_blocked = self.cloudflare_blocked or direct_cf
-            return None
-          if self.cookie_jar_path:
-            self.cookie_jar.save(file_path=self.cookie_jar_path)
-          return text
-        except Exception as e:
-          self._mark_bypass_failed()
-          self.cloudflare_blocked = self.cloudflare_blocked or direct_cf
-          if isinstance(e, TimeoutError):
-            self.logger.warning(f'Cloudflare bypass service [{bypass_url}] timed out while solving Cloudflare challenge')
-          elif isinstance(e, OSError):
-            self.logger.warning(f'Cloudflare bypass service [{bypass_url}] is not running or unreachable')
-          else:
-            self.logger.error(e)
-          return None
-      except Exception as e:
-        self._mark_bypass_failed()
-        self.cloudflare_blocked = self.cloudflare_blocked or direct_cf
-        if isinstance(e, TimeoutError):
-          self.logger.warning(f'Cloudflare bypass service [{bypass_url}] timed out while solving Cloudflare challenge')
-        elif isinstance(e, OSError):
-          self.logger.warning(f'Cloudflare bypass service [{bypass_url}] is not running or unreachable')
-        else:
-          self.logger.error(e)
-        return None
+        if not rcpc_retried:
+          rcpc_retried = True
+          continue
+        direct_error = 'RCPC redirection loop'
+        break
 
-    # 3. 未配置 bypass 或直连失败且无法使用 bypass 时，保持原有错误处理
-    if direct_cf:
+      if self.cookie_jar_path and self.cookie_jar is not None:
+        self.cookie_jar.save(file_path=self.cookie_jar_path)
+      self.cloudflare_blocked = False
+      return text
+
+    # 直连网络异常时，若配置了外部 bypass 服务则尝试通过其转发（兼容需要容器代理访问 CF 的场景）
+    if isinstance(direct_error, Exception) and self._bypass_url and not self._bypass_in_cooldown():
+      fallback = await self._mirror_fallback(method, url, headers_with_csrf, data=data)
+      if fallback is not None:
+        return fallback
+
+    if challenge_reason is not None:
       self.cloudflare_blocked = True
-      self.logger.debug('Cloudflare challenge detected')
+      self.logger.debug(f'Cloudflare challenge detected ({challenge_reason})')
     elif direct_error is not None:
       self.logger.error(direct_error)
     return None
@@ -273,20 +344,17 @@ class CodeforcesHttpHelper(HttpHelper):
   async def async_post(self, url, data, headers=None, csrf=False, **kwargs):
     return await self._request('POST', url, headers=headers, data=data, csrf=csrf, **kwargs)
 
-  def get_cookie(self, host, key):
-    cookie = super().get_cookie(host, key)
-    if cookie is None and self._bypass_url and host == CF_HOST:
-      cookie = super().get_cookie(self._bypass_url, key)
-    return cookie
-
 
 def CodeforcesGen(account: Account, provider: Provider2) -> BaseOj:
     from oi_cli2.cli.adaptor.Codeforces.Codeforces import Codeforces
 
     config_folder: ConfigFolder = provider.get(DI_CFG)
-    cookie_jar_path = config_folder.get_config_file_path(
-        account.platform + "_" + account.account + "_cookies"
-    )
+    cookie_jar_path = str(config_folder.get_config_file_path(
+        Path(LAYOUT.secret) / account.platform / (account.account + LAYOUT.codeforces_cookie_suffix)
+    ))
+    ua_cache_path = str(config_folder.get_config_file_path(
+        Path(LAYOUT.secret) / account.platform / (account.account + LAYOUT.codeforces_ua_suffix)
+    ))
     # token_path = config_folder.get_config_file_path(account.platform + '_' + account.account + '_tokens')
     http_logger = logging.getLogger(APP_NAME + ".platforms.codeforces.httphelper")
     bypass_url = get_cloudflare_bypass_url()
@@ -296,6 +364,7 @@ def CodeforcesGen(account: Account, provider: Provider2) -> BaseOj:
         bypass_url=bypass_url,
         token_path="",
         cookie_jar_path=cookie_jar_path,
+        ua_cache_path=ua_cache_path,
         logger=http_logger,
     )
     oj: BaseOj = Codeforces(
