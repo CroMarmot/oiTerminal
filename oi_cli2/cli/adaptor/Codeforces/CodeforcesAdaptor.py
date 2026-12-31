@@ -15,7 +15,7 @@ from yarl import URL
 
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_CFG, DI_LOGGER
-from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url
+from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url, mask_url
 from oi_cli2.utils.settings import LAYOUT
 
 if TYPE_CHECKING:
@@ -155,12 +155,13 @@ class CodeforcesHttpHelper(HttpHelper):
     self._bypass_failed_at = time.monotonic()
 
   def _log_bypass_error(self, bypass_url: str, e: Exception) -> None:
+    masked_url = mask_url(bypass_url)
     if isinstance(e, (asyncio.TimeoutError, TimeoutError)):
-      self.logger.warning(f"Cloudflare bypass service [{bypass_url}] timed out while solving Cloudflare challenge")
+      self.logger.warning(f"Cloudflare bypass service [{masked_url}] timed out while solving Cloudflare challenge")
     elif isinstance(e, OSError):
-      self.logger.warning(f"Cloudflare bypass service [{bypass_url}] is not running or unreachable")
+      self.logger.warning(f"Cloudflare bypass service [{masked_url}] is not running or unreachable")
     else:
-      self.logger.error(e)
+      self.logger.error(f"Cloudflare bypass service [{masked_url}] request failed ({type(e).__name__})")
 
   async def _bypass_request(self, method: str, url: str, bypass_url: str, headers: dict[str, str], data: Any = None) -> tuple[int, str]:
     """通过 bypass 服务转发请求，并手动跟随重定向，避免 aiohttp 直接跳到 Codeforces 被 Cloudflare 拦截."""
@@ -189,7 +190,7 @@ class CodeforcesHttpHelper(HttpHelper):
       if status in (301, 302, 303, 307, 308) and location:
         next_url = urljoin(CF_HOST + "/", location)
         if not next_url.startswith(CF_HOST):
-          self.logger.error(f"Unexpected redirect target from bypass service: {location}")
+          self.logger.error("Unexpected redirect target from bypass service")
           return status, text
         target = next_url
         if status == 303 or (status in (301, 302) and request_method != "GET"):
@@ -213,7 +214,7 @@ class CodeforcesHttpHelper(HttpHelper):
           return None
         data = await response.json(content_type=None)
     except (aiohttp.ClientError, TimeoutError, OSError) as e:
-      self.logger.debug(f"Failed to query Cloudflare bypass cache stats: {e}")
+      self.logger.debug(f"Failed to query Cloudflare bypass cache stats ({type(e).__name__})")
       return None
     try:
       return int(data.get("cached_entries", 0))
@@ -258,9 +259,7 @@ class CodeforcesHttpHelper(HttpHelper):
     bypass_url = self._bypass_url
     if not bypass_url:
       return None
-    self.logger.debug(
-        f"Using Cloudflare bypass mirror: OI_CLOUDFLARE_BYPASS_URL={bypass_url}, "
-        f"target={self._rewrite_url(url, bypass_url)}")
+    self.logger.debug(f"Using Cloudflare bypass mirror: {mask_url(bypass_url)}")
     bypass_headers = headers_with_csrf(self._build_headers(bypass=True))
     for attempt in range(2):
       try:
@@ -383,7 +382,7 @@ def codeforces_gen(account: Account, provider: Provider2) -> BaseOj:
     http_logger = logging.getLogger(APP_NAME + ".platforms.codeforces.httphelper")
     bypass_url = get_cloudflare_bypass_url()
     if bypass_url:
-      http_logger.debug(f"Cloudflare bypass fallback configured: {bypass_url}")
+      http_logger.debug(f"Cloudflare bypass configured: {mask_url(bypass_url)}")
     http = CodeforcesHttpHelper(
         bypass_url=bypass_url,
         token_path="",

@@ -1,0 +1,42 @@
+name: Feature request
+description: 提出新功能或改进建议
+title: "[Feature] "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        请尽量说明使用场景和期望行为，避免只描述实现方案。
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: 使用场景 / 当前问题
+      description: 你在什么情况下遇到了什么不便？
+    validations:
+      required: true
+
+  - type: textarea
+    id: solution
+    attributes:
+      label: 期望方案
+      description: 希望命令或配置如何使用？
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: 备选方案
+      description: 是否考虑过其他做法？可选
+    validations:
+      required: false
+
+  - type: textarea
+    id: extra
+    attributes:
+      label: 补充信息
+      description: 相关平台、示例命令、文档链接等
+    validations:
+      required: false
