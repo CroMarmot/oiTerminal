@@ -292,10 +292,12 @@ class CodeforcesHttpHelper(HttpHelper):
                      csrf: bool = False, **kwargs: Any) -> str:
     if self.session is None:
       raise Exception("Please open_session() before async_get()")
-    if csrf and "csrf" in self.tokens:
-      headers_with_csrf = lambda h: add_header({"X-Csrf-Token": self.tokens["csrf"]}, headers=h)
-    else:
-      headers_with_csrf = lambda h: h
+    csrf_token = self.tokens.get("csrf") if csrf else None
+
+    def headers_with_csrf(h: dict[str, str]) -> dict[str, str]:
+      if csrf_token is None:
+        return h
+      return add_header({"X-Csrf-Token": csrf_token}, headers=h)
 
     # 按 README 使用 mirror 模式同时绕过 JS 挑战和 TLS 指纹校验；
     # /cookies 与 mirror 直接跑浏览器时 cf_clearance 尚未写入，先通过 /html 预热缓存

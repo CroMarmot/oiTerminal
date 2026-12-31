@@ -12,13 +12,14 @@ time_fmt = "%b/%d/%Y %H:%M"
 def min2str(minutes: int) -> str:
 
   # prefix0
-  _ = lambda v: f"0{v}"[-2:]
+  def pad2(v: int) -> str:
+    return f"0{v}"[-2:]
 
   if minutes <= 60:
-    return _(minutes)
+    return pad2(minutes)
   if minutes <= 24 * 60:
-    return f"{_(minutes//60)}:{_(minutes%60)}"
-  return f"{minutes//60//24} day {_((minutes//60)%24)}:{_(minutes%60)}"
+    return f"{pad2(minutes//60)}:{pad2(minutes%60)}"
+  return f"{minutes//60//24} day {pad2((minutes//60)%24)}:{pad2(minutes%60)}"
 
 
 def full_url(url: str) -> str:

@@ -199,10 +199,10 @@ class Codeforces(BaseOj):
     return False
 
   def _is_login(self) -> bool:
-    return self.async_2_sync_session_wrap(lambda: self.async_is_login())
+    return self.async_2_sync_session_wrap(self.async_is_login)
 
   async def async_is_login(self) -> bool:
-    ok, html_data = await async_fetch_logged_in(self.http, login_url="/")
+    ok, _ = await async_fetch_logged_in(self.http, login_url="/")
     return ok
 
   def reg_contest(self, contest_id: str) -> bool:
@@ -212,7 +212,7 @@ class Codeforces(BaseOj):
     if not await self.async_login_website():
       raise Exception("Login Failed")
     result = await async_register(http=self.http, contest_id=contest_id)
-    return result.msg == RegisterResultMsg.AlreadyRegistered or result.msg == RegisterResultMsg.HaveBeenRegistered
+    return result.msg in {RegisterResultMsg.AlreadyRegistered, RegisterResultMsg.HaveBeenRegistered}
 
   def submit_code(self, problem_url: str, language_id: str, code_path: str) -> bool:
     # https://codeforces.com/contest/1740/problem/G
@@ -253,7 +253,7 @@ class Codeforces(BaseOj):
       self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:  # noqa: C901
-    contest_id, problem_key = problem_url_parse(problem_url)
+    contest_id, _ = problem_url_parse(problem_url)
 
     page_status_map = {
         SubmissionStatus.PENDING: SubmissionResult.Status.PENDING,
@@ -370,7 +370,7 @@ class Codeforces(BaseOj):
       await asyncio.sleep(time_gap)
 
   def get_language(self) -> LangKV:
-    return self.async_2_sync_session_wrap(lambda: self.async_get_language())
+    return self.async_2_sync_session_wrap(self.async_get_language)
 
   async def async_get_language(self) -> LangKV:
     if not await self.async_login_website():
@@ -387,7 +387,7 @@ class Codeforces(BaseOj):
     return True
 
   def print_contest_list(self) -> bool:
-    return self.async_2_sync_session_wrap(lambda: self.async_print_contest_list())
+    return self.async_2_sync_session_wrap(self.async_print_contest_list)
 
   async def async_print_contest_list(self) -> bool:
     try:

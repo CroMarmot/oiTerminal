@@ -1,6 +1,3 @@
-#!/usr/bin/env python3
-
-
 # file_util can be any thing , everything is file
 
 # def createDir(oj: BaseOj, problem_id: str, problem: ProblemMeta, file_util: Type[FileUtil], logger,

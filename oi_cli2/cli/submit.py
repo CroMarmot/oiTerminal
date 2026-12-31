@@ -137,7 +137,7 @@ def submit_command() -> None:
 @click.command(name="result")
 def result_command() -> None:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
-  platform, sid, up_lang, account, code_path, problem_url = submit_parser()
+  platform, sid, up_lang, account, _code_path, problem_url = submit_parser()
   table = Table().grid()
   table.add_column(min_width=12)
   table.add_column()

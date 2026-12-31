@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 import click
 from rich.console import Console
 
