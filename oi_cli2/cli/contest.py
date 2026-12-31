@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 from __future__ import annotations
 
 import asyncio
@@ -184,9 +183,7 @@ async def create_dir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -
   async def sync_oj() -> Path:  # use thread
     logger.info("sync oj")
     # ID, Fetched, success
-    result = []
-    for v in problems:
-      result.append([v.id, VisitStatus.BEFORE, False])
+    result = [[v.id, VisitStatus.BEFORE, False] for v in problems]
 
     def between_callback(*args) -> None:
       loop = asyncio.new_event_loop()
@@ -209,14 +206,14 @@ async def create_dir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -
   async def async_oj() -> Path:  # use async/await
     logger.info("async oj")
     # ID, Fetched, success
-    result = []
-    for v in problems:
-      result.append([v.id, VisitStatus.BEFORE, False])
+    result = [[v.id, VisitStatus.BEFORE, False] for v in problems]
 
     with Live(generate_table(result), auto_refresh=False) as live:
-      tasks = []
-      for i in range(len(problems)):
-        tasks.append(create_problem(result[i], problems[i], contest_id, template, oj,lambda:live.update(generate_table(result),refresh=True)))
+      tasks = [
+          create_problem(result[i], problems[i], contest_id, template, oj,
+                         lambda: live.update(generate_table(result), refresh=True))
+          for i in range(len(problems))
+      ]
       await asyncio.gather(*tasks)  # wait all task finished
 
     live.update(generate_table(result), refresh=True)

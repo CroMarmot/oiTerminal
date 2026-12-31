@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from typing import ClassVar
 
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
@@ -8,7 +9,7 @@ T_OJFn = Callable[[Account, Provider2], BaseOj]
 
 
 class OJManager:
-  _ojFn: dict[str, T_OJFn] = {}
+  _ojFn: ClassVar[dict[str, T_OJFn]] = {}
   # _ojObj: Dict[str, BaseOj] = {}
 
   @staticmethod

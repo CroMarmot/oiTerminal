@@ -58,6 +58,6 @@ def print_data(result: Standing, title: str, handle: str) -> None:  # noqa: C901
       else:
         row.append(p.score)
 
-    table.add_row(*row, style=Style(bgcolor="dark_green" if item.who == handle or item.who == f"* {handle}" else None))
+    table.add_row(*row, style=Style(bgcolor="dark_green" if item.who in (handle, f"* {handle}") else None))
 
   console.print(table)

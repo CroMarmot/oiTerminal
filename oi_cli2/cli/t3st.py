@@ -110,7 +110,7 @@ def tester(
                     time.sleep(0.1)  # 暂停一秒钟，可根据需要调整
 
                 # 等待程序执行完成
-                stdout, stderr = process.communicate()  # stdout is None (to the file)
+                _, stderr = process.communicate()  # stdout is None (to the file)
                 if stderr != "":
                     logger.warning(f"stderr: {stderr}")
                 return_code = process.returncode

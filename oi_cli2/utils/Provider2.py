@@ -1,7 +1,7 @@
 # simple IOC / DI
 import logging
 from collections.abc import Callable
-from typing import Any
+from typing import Any, ClassVar
 
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.core.DI import (
@@ -27,8 +27,8 @@ from .Singleton import singleton
 
 @singleton
 class Provider2:
-  _objs: dict[str, Any] = {}
-  _fns: dict[str, Any] = {}
+  _objs: ClassVar[dict[str, Any]] = {}
+  _fns: ClassVar[dict[str, Any]] = {}
   loop = 0  # 简单防止循环依赖
 
   def __init__(self) -> None:
