@@ -276,51 +276,51 @@
 
 <span class="c1"># TODO inject account</span>
 
-<span class="n">platformNames</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reg_list</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
+<span class="n">platform_names</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">reg_list</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span>
 
 
-<div class="viewcode-block" id="platformKey">
-<a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.completion.platformKey">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">platformKey</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+<div class="viewcode-block" id="platform_key">
+<a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.completion.platform_key">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">platform_key</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
   <span class="n">res</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-  <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">platformNames</span><span class="p">:</span>
+  <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">platform_names</span><span class="p">:</span>
     <span class="n">res</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="k">return</span> <span class="n">res</span></div>
 
 
 
-<span class="n">platformKeys</span> <span class="o">=</span> <span class="n">platformKey</span><span class="p">()</span>
+<span class="n">platform_keys</span> <span class="o">=</span> <span class="n">platform_key</span><span class="p">()</span>
 
 <span class="c1"># TODO auto generate by click</span>
-<span class="n">cliAccept</span> <span class="o">=</span> <span class="p">{</span>
+<span class="n">cli_accept</span> <span class="o">=</span> <span class="p">{</span>
     <span class="s2">"init"</span><span class="p">:</span> <span class="p">{},</span>
     <span class="s2">"config"</span><span class="p">:</span> <span class="p">{</span>
         <span class="s2">"account"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"list"</span><span class="p">:</span> <span class="p">{},</span>
-            <span class="s2">"new"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-            <span class="s2">"modify"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-            <span class="s2">"delete"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-            <span class="s2">"test"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>  <span class="c1"># TODO test login</span>
+            <span class="s2">"new"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+            <span class="s2">"modify"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+            <span class="s2">"delete"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+            <span class="s2">"test"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>  <span class="c1"># TODO test login</span>
         <span class="p">},</span>
         <span class="s2">"template"</span><span class="p">:</span> <span class="p">{</span>
             <span class="s2">"list"</span><span class="p">:</span> <span class="p">{},</span>
-            <span class="s2">"new"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-            <span class="s2">"modify"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-            <span class="s2">"delete"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
+            <span class="s2">"new"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+            <span class="s2">"modify"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+            <span class="s2">"delete"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
         <span class="p">}</span>
     <span class="p">},</span>
     <span class="c1"># "problem": {</span>
-    <span class="c1">#     "fetch": platformKey()</span>
+    <span class="c1">#     "fetch": platform_key()</span>
     <span class="c1"># },</span>
     <span class="s2">"contest"</span><span class="p">:</span> <span class="p">{</span>
-        <span class="s2">"list"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-        <span class="s2">"detail"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-        <span class="s2">"standing"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-        <span class="s2">"fetch"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-        <span class="s2">"open"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
-        <span class="s2">"reg"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
+        <span class="s2">"list"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+        <span class="s2">"detail"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+        <span class="s2">"standing"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+        <span class="s2">"fetch"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+        <span class="s2">"open"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
+        <span class="s2">"reg"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
     <span class="p">},</span>
-    <span class="s2">"lang"</span><span class="p">:</span> <span class="n">platformKey</span><span class="p">(),</span>
+    <span class="s2">"lang"</span><span class="p">:</span> <span class="n">platform_key</span><span class="p">(),</span>
     <span class="s2">"test"</span><span class="p">:</span> <span class="p">{},</span> <span class="c1"># TODO 换成基于click的自动化补全工具</span>
     <span class="s2">"submit"</span><span class="p">:</span> <span class="p">{},</span>
     <span class="s2">"result"</span><span class="p">:</span> <span class="p">{},</span>
@@ -328,12 +328,13 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_account_candidates</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlatformJsonDB</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
-  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
+  <span class="c1"># 仅在补全时按需加载，避免影响所有命令的 CLI 启动速度</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>  <span class="c1"># noqa: PLC0415</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>  <span class="c1"># noqa: PLC0415</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>  <span class="c1"># noqa: PLC0415</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlatformJsonDB</span>  <span class="c1"># noqa: PLC0415</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>  <span class="c1"># noqa: PLC0415</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>  <span class="c1"># noqa: PLC0415</span>
   <span class="k">try</span><span class="p">:</span>
     <span class="n">config_folder</span> <span class="o">=</span> <span class="n">ConfigFolder</span><span class="p">(</span><span class="n">LAYOUT</span><span class="o">.</span><span class="n">root</span><span class="p">)</span>
     <span class="n">db</span> <span class="o">=</span> <span class="n">PlatformJsonDB</span><span class="p">(</span><span class="n">config_folder</span><span class="p">,</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">secret</span><span class="p">,</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">account_file</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"oi"</span><span class="p">))</span>
@@ -350,11 +351,11 @@
   <span class="c1"># Debug</span>
   <span class="c1"># with open('/tmp/out','a+') as f:</span>
   <span class="c1">#   f.write(str(cmds))</span>
-  <span class="n">ptr</span> <span class="o">=</span> <span class="n">cliAccept</span>
+  <span class="n">ptr</span> <span class="o">=</span> <span class="n">cli_accept</span>
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cmds</span><span class="p">)):</span>
     <span class="n">key</span> <span class="o">=</span> <span class="n">cmds</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">ptr</span><span class="p">:</span>
-      <span class="n">ptr</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">ptr</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+      <span class="n">ptr</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="s2">"dict[str, Any]"</span><span class="p">,</span> <span class="n">ptr</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
       <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
       <span class="k">return</span>

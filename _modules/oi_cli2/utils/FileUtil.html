@@ -277,7 +277,7 @@
 <div class="viewcode-block" id="FileUtil.write">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.FileUtil.FileUtil.write">[docs]</a>
   <span class="nd">@staticmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">out_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">str</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">write</span><span class="p">(</span><span class="n">out_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="c1"># if no folder create folder</span>
     <span class="n">path</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">out_path</span><span class="p">)</span>
     <span class="n">path</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
@@ -288,7 +288,7 @@
 <div class="viewcode-block" id="FileUtil.copy">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.FileUtil.FileUtil.copy">[docs]</a>
   <span class="nd">@staticmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="n">source_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">copy</span><span class="p">(</span><span class="n">source_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">,</span> <span class="n">dest_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="n">source</span><span class="p">,</span> <span class="n">dest</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">source_path</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="n">dest_path</span><span class="p">)</span>
     <span class="n">dest</span><span class="o">.</span><span class="n">parent</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">copyfile</span><span class="p">(</span><span class="n">source</span><span class="p">,</span> <span class="n">dest</span><span class="p">)</span></div>

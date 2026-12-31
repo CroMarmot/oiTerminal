@@ -270,7 +270,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">re</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Any</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">urllib.parse</span><span class="w"> </span><span class="kn">import</span> <span class="n">quote</span><span class="p">,</span> <span class="n">urljoin</span>
@@ -286,6 +285,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
@@ -339,7 +340,7 @@
   <span class="n">lowered</span> <span class="o">=</span> <span class="n">text</span><span class="o">.</span><span class="n">lower</span><span class="p">()</span>
   <span class="k">if</span> <span class="nb">any</span><span class="p">(</span><span class="n">marker</span> <span class="ow">in</span> <span class="n">lowered</span> <span class="k">for</span> <span class="n">marker</span> <span class="ow">in</span> <span class="n">CODEFORCES_PAGE_MARKERS</span><span class="p">):</span>
     <span class="k">return</span> <span class="kc">None</span>
-  <span class="n">title_match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;title[^&gt;]*&gt;(.*?)&lt;/title&gt;"</span><span class="p">,</span> <span class="n">lowered</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">S</span><span class="p">)</span>
+  <span class="n">title_match</span> <span class="o">=</span> <span class="n">re</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="sa">r</span><span class="s2">"&lt;title[^&gt;]*&gt;(.*?)&lt;/title&gt;"</span><span class="p">,</span> <span class="n">lowered</span><span class="p">,</span> <span class="n">re</span><span class="o">.</span><span class="n">DOTALL</span><span class="p">)</span>
   <span class="k">if</span> <span class="n">title_match</span><span class="p">:</span>
     <span class="n">title</span> <span class="o">=</span> <span class="n">title_match</span><span class="o">.</span><span class="n">group</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
     <span class="k">for</span> <span class="n">indicator</span> <span class="ow">in</span> <span class="n">CF_CHALLENGE_TITLES</span><span class="p">:</span>
@@ -358,7 +359,7 @@
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span>
                <span class="n">bypass_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
-               <span class="o">**</span><span class="n">kwargs</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+               <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="nb">object</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">(</span><span class="o">**</span><span class="n">kwargs</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_bypass_url</span> <span class="o">=</span> <span class="n">bypass_url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span> <span class="k">if</span> <span class="n">bypass_url</span> <span class="k">else</span> <span class="kc">None</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_hostname</span> <span class="o">=</span> <span class="n">CF_HOST</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"://"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
@@ -564,14 +565,16 @@
       <span class="k">return</span> <span class="n">text</span>
     <span class="k">return</span> <span class="kc">None</span>
 
-  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_request</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">method</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">headers</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span> <span class="n">data</span><span class="p">:</span> <span class="n">Any</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>  <span class="c1"># noqa: C901</span>
                      <span class="n">csrf</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">,</span> <span class="o">**</span><span class="n">kwargs</span><span class="p">:</span> <span class="n">Any</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
     <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">session</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
       <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="s2">"Please open_session() before async_get()"</span><span class="p">)</span>
-    <span class="k">if</span> <span class="n">csrf</span> <span class="ow">and</span> <span class="s2">"csrf"</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">:</span>
-      <span class="n">headers_with_csrf</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">add_header</span><span class="p">({</span><span class="s2">"X-Csrf-Token"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="p">[</span><span class="s2">"csrf"</span><span class="p">]},</span> <span class="n">headers</span><span class="o">=</span><span class="n">h</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-      <span class="n">headers_with_csrf</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">h</span><span class="p">:</span> <span class="n">h</span>
+    <span class="n">csrf_token</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">tokens</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"csrf"</span><span class="p">)</span> <span class="k">if</span> <span class="n">csrf</span> <span class="k">else</span> <span class="kc">None</span>
+
+    <span class="k">def</span><span class="w"> </span><span class="nf">headers_with_csrf</span><span class="p">(</span><span class="n">h</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+      <span class="k">if</span> <span class="n">csrf_token</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="k">return</span> <span class="n">h</span>
+      <span class="k">return</span> <span class="n">add_header</span><span class="p">({</span><span class="s2">"X-Csrf-Token"</span><span class="p">:</span> <span class="n">csrf_token</span><span class="p">},</span> <span class="n">headers</span><span class="o">=</span><span class="n">h</span><span class="p">)</span>
 
     <span class="c1"># 按 README 使用 mirror 模式同时绕过 JS 挑战和 TLS 指纹校验；</span>
     <span class="c1"># /cookies 与 mirror 直接跑浏览器时 cf_clearance 尚未写入，先通过 /html 预热缓存</span>
@@ -649,10 +652,11 @@
 
 
 
-<div class="viewcode-block" id="CodeforcesGen">
-<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">CodeforcesGen</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.adaptor.Codeforces.Codeforces</span><span class="w"> </span><span class="kn">import</span> <span class="n">Codeforces</span>
+<div class="viewcode-block" id="codeforces_gen">
+<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.codeforces_gen">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">codeforces_gen</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
+    <span class="c1"># 延迟导入，避免与 Codeforces 模块循环导入</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.adaptor.Codeforces.Codeforces</span><span class="w"> </span><span class="kn">import</span> <span class="n">Codeforces</span>  <span class="c1"># noqa: PLC0415</span>
 
     <span class="n">config_folder</span><span class="p">:</span> <span class="n">ConfigFolder</span> <span class="o">=</span> <span class="n">provider</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_CFG</span><span class="p">)</span>
     <span class="n">cookie_jar_path</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">config_folder</span><span class="o">.</span><span class="n">get_config_file_path</span><span class="p">(</span>

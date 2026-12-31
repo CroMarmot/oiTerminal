@@ -328,9 +328,14 @@
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
+  <span class="c1"># 抽象接口参数固定，供子类实现使用</span>
 <div class="viewcode-block" id="BaseOj.async_get_result_yield">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.async_get_result_yield">[docs]</a>
-  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_result_yield</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">time_gap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionResult</span><span class="p">]:</span>
+  <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_result_yield</span><span class="p">(</span>
+      <span class="bp">self</span><span class="p">,</span>
+      <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>  <span class="c1"># noqa: ARG002</span>
+      <span class="n">time_gap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">,</span>  <span class="c1"># noqa: ARG002</span>
+  <span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionResult</span><span class="p">]:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span>
     <span class="k">yield</span> <span class="mi">0</span></div>
 
@@ -375,7 +380,7 @@
 <div class="viewcode-block" id="BaseOj.support_contest">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.support_contest">[docs]</a>
   <span class="nd">@staticmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">support_contest</span><span class="p">():</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">support_contest</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 

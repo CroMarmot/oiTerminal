@@ -265,6 +265,7 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.adaptor.ojman</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">ClassVar</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
@@ -276,27 +277,26 @@
 <div class="viewcode-block" id="OJManager">
 <a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OJManager</span><span class="p">:</span>
-  <span class="n">_ojFn</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T_OJFn</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="n">_ojFn</span><span class="p">:</span> <span class="n">ClassVar</span><span class="p">[</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T_OJFn</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="c1"># _ojObj: Dict[str, BaseOj] = {}</span>
 
-<div class="viewcode-block" id="OJManager.regOj">
-<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.regOj">[docs]</a>
+<div class="viewcode-block" id="OJManager.reg_oj">
+<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.reg_oj">[docs]</a>
   <span class="nd">@staticmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">regOj</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn</span><span class="p">:</span> <span class="n">T_OJFn</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">reg_oj</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">fn</span><span class="p">:</span> <span class="n">T_OJFn</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">platform</span> <span class="ow">in</span> <span class="n">OJManager</span><span class="o">.</span><span class="n">_ojFn</span><span class="p">:</span>
       <span class="k">return</span> <span class="kc">False</span>
     <span class="n">OJManager</span><span class="o">.</span><span class="n">_ojFn</span><span class="p">[</span><span class="n">platform</span><span class="p">]</span> <span class="o">=</span> <span class="n">fn</span>
     <span class="k">return</span> <span class="kc">True</span></div>
 
 
-<div class="viewcode-block" id="OJManager.createOj">
-<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.createOj">[docs]</a>
+<div class="viewcode-block" id="OJManager.create_oj">
+<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager.create_oj">[docs]</a>
   <span class="nd">@staticmethod</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">createOj</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">create_oj</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
     <span class="k">if</span> <span class="n">platform</span> <span class="ow">in</span> <span class="n">OJManager</span><span class="o">.</span><span class="n">_ojFn</span><span class="p">:</span>
       <span class="k">return</span> <span class="n">OJManager</span><span class="o">.</span><span class="n">_ojFn</span><span class="p">[</span><span class="n">platform</span><span class="p">](</span><span class="n">account</span><span class="p">,</span> <span class="n">provider</span><span class="p">)</span>
-    <span class="k">else</span><span class="p">:</span>
-      <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown Platform [</span><span class="si">{</span><span class="n">platform</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Unknown Platform [</span><span class="si">{</span><span class="n">platform</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span></div>
 </div>
 
 </pre></div>

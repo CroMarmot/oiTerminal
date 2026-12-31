@@ -296,9 +296,9 @@
 
 
 
-<div class="viewcode-block" id="printData">
-<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.standing.printData">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">printData</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Standing</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">handle</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="viewcode-block" id="print_data">
+<a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.standing.print_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_data</span><span class="p">(</span><span class="n">result</span><span class="p">:</span> <span class="n">Standing</span><span class="p">,</span> <span class="n">title</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">handle</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># noqa: C901</span>
   <span class="c1"># print(res.text)</span>
   <span class="n">head</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">head</span>
   <span class="n">rows</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">rows</span>
@@ -332,7 +332,7 @@
       <span class="k">else</span><span class="p">:</span>
         <span class="n">row</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">p</span><span class="o">.</span><span class="n">score</span><span class="p">)</span>
 
-    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="o">*</span><span class="n">row</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">Style</span><span class="p">(</span><span class="n">bgcolor</span><span class="o">=</span><span class="s2">"dark_green"</span> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">who</span> <span class="o">==</span> <span class="n">handle</span> <span class="ow">or</span> <span class="n">item</span><span class="o">.</span><span class="n">who</span> <span class="o">==</span> <span class="sa">f</span><span class="s2">"* </span><span class="si">{</span><span class="n">handle</span><span class="si">}</span><span class="s2">"</span> <span class="k">else</span> <span class="kc">None</span><span class="p">))</span>
+    <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span><span class="o">*</span><span class="n">row</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="n">Style</span><span class="p">(</span><span class="n">bgcolor</span><span class="o">=</span><span class="s2">"dark_green"</span> <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">who</span> <span class="ow">in</span> <span class="p">(</span><span class="n">handle</span><span class="p">,</span> <span class="sa">f</span><span class="s2">"* </span><span class="si">{</span><span class="n">handle</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span> <span class="k">else</span> <span class="kc">None</span><span class="p">))</span>
 
   <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">table</span><span class="p">)</span></div>
 

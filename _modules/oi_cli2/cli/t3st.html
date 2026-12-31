@@ -276,7 +276,6 @@
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
@@ -293,6 +292,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
@@ -335,7 +336,8 @@
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Tester folder: </span><span class="si">{</span><span class="n">work_folder</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Start compiling."</span><span class="p">)</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Run [</span><span class="si">{</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="si">}</span><span class="s2">]"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="c1"># 执行用户配置的模板编译命令，需要 shell 语义</span>
+        <span class="k">if</span> <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="n">template</span><span class="o">.</span><span class="n">compilation</span><span class="p">)</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># noqa: S605</span>
             <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s2">"Complete Failed."</span><span class="p">)</span>
             <span class="k">return</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Successful compilation."</span><span class="p">)</span>
@@ -344,7 +346,7 @@
         <span class="k">for</span> <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="ow">in</span> <span class="n">in_out_list</span><span class="p">:</span>
             <span class="n">std_in_file</span><span class="p">,</span> <span class="n">std_out_file</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span> <span class="n">Path</span><span class="p">(</span><span class="n">std_out_file</span><span class="p">)</span>
             <span class="n">user_out_file</span> <span class="o">=</span> <span class="n">work_folder</span> <span class="o">/</span> <span class="n">std_out_file</span><span class="o">.</span><span class="n">name</span>
-            <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span>
             <span class="c1"># command = f'"{template.execute}" &lt; "{std_in_file}" &gt; "{user_out_file}"'</span>
             <span class="c1"># logger.debug(command)</span>
             <span class="c1"># os.system(command)</span>
@@ -356,8 +358,8 @@
                 <span class="c1"># 使用subprocess运行二进制程序</span>
                 <span class="n">process</span> <span class="o">=</span> <span class="n">subprocess</span><span class="o">.</span><span class="n">Popen</span><span class="p">(</span>
                     <span class="n">args</span><span class="p">,</span>
-                    <span class="n">stdin</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">std_in_file</span><span class="p">),</span>
-                    <span class="n">stdout</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">user_out_file</span><span class="p">,</span> <span class="s2">"w"</span><span class="p">),</span>
+                    <span class="n">stdin</span><span class="o">=</span><span class="n">std_in_file</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span>
+                    <span class="n">stdout</span><span class="o">=</span><span class="n">user_out_file</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="s2">"w"</span><span class="p">,</span> <span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">),</span>
                     <span class="n">stderr</span><span class="o">=</span><span class="n">subprocess</span><span class="o">.</span><span class="n">PIPE</span><span class="p">,</span>
                     <span class="n">text</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
                 <span class="p">)</span>
@@ -367,7 +369,7 @@
                 <span class="c1"># 这个比 ru_maxrss 更和cf的一致</span>
                 <span class="k">while</span> <span class="n">process</span><span class="o">.</span><span class="n">poll</span><span class="p">()</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># 进程存在时</span>
                     <span class="c1"># 使用psutil获取程序的虚拟内存信息</span>
-                    <span class="n">p</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>  <span class="c1"># noqa: F821</span>
+                    <span class="n">p</span> <span class="o">=</span> <span class="n">psutil</span><span class="o">.</span><span class="n">Process</span><span class="p">(</span><span class="n">pid</span><span class="p">)</span>
                     <span class="n">virtual_memory_info</span> <span class="o">=</span> <span class="n">p</span><span class="o">.</span><span class="n">memory_info</span><span class="p">()</span>
                     <span class="c1"># 获取虚拟内存大小（以字节为单位）</span>
                     <span class="n">virtual_memory_size</span> <span class="o">=</span> <span class="n">virtual_memory_info</span><span class="o">.</span><span class="n">vms</span>
@@ -376,7 +378,7 @@
                     <span class="n">time</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mf">0.1</span><span class="p">)</span>  <span class="c1"># 暂停一秒钟，可根据需要调整</span>
 
                 <span class="c1"># 等待程序执行完成</span>
-                <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>  <span class="c1"># stdout is None (to the file)</span>
+                <span class="n">_</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>  <span class="c1"># stdout is None (to the file)</span>
                 <span class="k">if</span> <span class="n">stderr</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
                     <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stderr: </span><span class="si">{</span><span class="n">stderr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">return_code</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">returncode</span>
@@ -384,9 +386,9 @@
                     <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"return code: </span><span class="si">{</span><span class="n">return_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
             <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
                 <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Error running binary program"</span><span class="p">)</span>
-                <span class="k">return</span> <span class="kc">None</span>
+                <span class="k">return</span>
 
-            <span class="n">end_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+            <span class="n">end_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">(</span><span class="n">datetime</span><span class="o">.</span><span class="n">UTC</span><span class="p">)</span>
 
             <span class="n">table</span> <span class="o">=</span> <span class="n">Table</span><span class="p">()</span><span class="o">.</span><span class="n">grid</span><span class="p">()</span>
             <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">min_width</span><span class="o">=</span><span class="mi">20</span><span class="p">)</span>
@@ -455,7 +457,7 @@
                         <span class="p">)</span>
                     <span class="p">)</span>
                 <span class="k">else</span><span class="p">:</span>
-                    <span class="n">logger</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"[red]Input file found &lt;</span><span class="si">{</span><span class="n">filename</span><span class="si">}</span><span class="s2">&gt;, output file not found.[/red]"</span>
                     <span class="p">)</span>
                     <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span>
@@ -478,13 +480,13 @@
 
 
 <span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"test"</span><span class="p">)</span>
-<span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"--input"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
+<span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"-i"</span><span class="p">,</span> <span class="s2">"--input"</span><span class="p">,</span> <span class="s2">"input_file"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
 <span class="nd">@click</span><span class="o">.</span><span class="n">option</span><span class="p">(</span><span class="s2">"-o"</span><span class="p">,</span> <span class="s2">"--output"</span><span class="p">,</span> <span class="n">default</span><span class="o">=</span><span class="s2">""</span><span class="p">)</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">t3st_command</span><span class="p">(</span><span class="nb">input</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">t3st_command</span><span class="p">(</span><span class="n">input_file</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">output</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="k">if</span> <span class="p">(</span><span class="nb">input</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">output</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">):</span>
-            <span class="k">if</span> <span class="nb">input</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
-                <span class="n">t3st_main</span><span class="p">([(</span><span class="n">Path</span><span class="p">(</span><span class="nb">input</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(),</span> <span class="n">Path</span><span class="p">(</span><span class="n">output</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())])</span>
+        <span class="k">if</span> <span class="p">(</span><span class="n">input_file</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">)</span> <span class="o">==</span> <span class="p">(</span><span class="n">output</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">):</span>
+            <span class="k">if</span> <span class="n">input_file</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
+                <span class="n">t3st_main</span><span class="p">([(</span><span class="n">Path</span><span class="p">(</span><span class="n">input_file</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">(),</span> <span class="n">Path</span><span class="p">(</span><span class="n">output</span><span class="p">)</span><span class="o">.</span><span class="n">resolve</span><span class="p">())])</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">t3st_main</span><span class="p">([])</span>
         <span class="k">else</span><span class="p">:</span>

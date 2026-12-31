@@ -267,6 +267,7 @@
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_login</span><span class="p">,</span> <span class="n">is_logged_in</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.contest</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParserProblemResult</span><span class="p">,</span> <span class="n">fetch_list</span><span class="p">,</span> <span class="n">fetch_standing</span><span class="p">,</span> <span class="n">fetch_tasks_meta</span>
@@ -281,24 +282,24 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">Style</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.abstract.HtmlTagAbstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTagAbstract</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.adaptor.AtCoder_printList</span><span class="w"> </span><span class="kn">import</span> <span class="n">print_data</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_HTTP</span><span class="p">,</span> <span class="n">DI_LOGGER</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.LangKV</span><span class="w"> </span><span class="kn">import</span> <span class="n">LangKV</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">...abstract.HtmlTagAbstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTagAbstract</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_HTTP</span><span class="p">,</span> <span class="n">DI_LOGGER</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.ProblemMeta</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContestMeta</span><span class="p">,</span> <span class="n">ProblemMeta</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.Result</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmissionResult</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...model.TestCase</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestCase</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.BrowserSubmit</span><span class="w"> </span><span class="kn">import</span> <span class="n">browser_submit_form</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HtmlTag</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTag</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtil</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HttpUtilCookiesHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtilCookiesHelper</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageManager</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.ProblemMeta</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContestMeta</span><span class="p">,</span> <span class="n">ProblemMeta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Result</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmissionResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.TestCase</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestCase</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.BrowserSubmit</span><span class="w"> </span><span class="kn">import</span> <span class="n">browser_submit_form</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.HtmlTag</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTag</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.HttpUtilCookiesHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtilCookiesHelper</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 
 <span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
@@ -332,9 +333,9 @@
 
 
 
-<div class="viewcode-block" id="transform_Result">
-<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.transform_Result">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">transform_Result</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">CORE_SUB_RES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionResult</span><span class="p">:</span>
+<div class="viewcode-block" id="transform_result">
+<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.transform_result">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">transform_result</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">CORE_SUB_RES</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionResult</span><span class="p">:</span>
   <span class="n">mapdict</span> <span class="o">=</span> <span class="p">{</span>
       <span class="n">CORE_SUB_RES</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span>
       <span class="n">CORE_SUB_RES</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span>
@@ -487,7 +488,7 @@
     <span class="n">resp</span> <span class="o">=</span> <span class="n">fetch_submit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="p">,</span>
                         <span class="n">problem_url</span><span class="o">=</span><span class="n">problem_url</span><span class="p">,</span>
                         <span class="n">lang_id</span><span class="o">=</span><span class="n">language_id</span><span class="p">,</span>
-                        <span class="n">source_code</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">code_path</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+                        <span class="n">source_code</span><span class="o">=</span><span class="n">Path</span><span class="p">(</span><span class="n">code_path</span><span class="p">)</span><span class="o">.</span><span class="n">read_text</span><span class="p">(</span><span class="n">encoding</span><span class="o">=</span><span class="s2">"utf-8"</span><span class="p">))</span>
     <span class="k">if</span> <span class="n">_is_invalid_language_response</span><span class="p">(</span><span class="n">resp</span><span class="p">):</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"AtCoder rejected the language id; updating cached language list..."</span><span class="p">)</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">_auto_sync_language_cache</span><span class="p">()</span>
@@ -510,7 +511,7 @@
 <a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtCoder.async_get_result_yield">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_result_yield</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">time_gap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">1</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionResult</span><span class="p">]:</span>
     <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
-      <span class="n">res</span> <span class="o">=</span> <span class="n">transform_Result</span><span class="p">(</span><span class="n">fetch_result</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">))</span>
+      <span class="n">res</span> <span class="o">=</span> <span class="n">transform_result</span><span class="p">(</span><span class="n">fetch_result</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">))</span>
       <span class="k">yield</span> <span class="n">res</span>
       <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">cur_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">]:</span>
         <span class="k">break</span>
@@ -572,8 +573,7 @@
   <span class="k">def</span><span class="w"> </span><span class="nf">print_contest_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
     <span class="c1"># self.login_website()</span>
     <span class="n">result</span> <span class="o">=</span> <span class="n">fetch_list</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="p">)</span>
-    <span class="kn">from</span><span class="w"> </span><span class="nn">.AtCoder_printList</span><span class="w"> </span><span class="kn">import</span> <span class="n">printData</span>
-    <span class="n">printData</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
+    <span class="n">print_data</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
     <span class="k">return</span> <span class="kc">True</span></div>
 
 
@@ -585,9 +585,9 @@
 
 
 
-<div class="viewcode-block" id="AtcoderGen">
-<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.AtcoderGen">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">AtcoderGen</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
+<div class="viewcode-block" id="atcoder_gen">
+<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoderAdaptor.atcoder_gen">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">atcoder_gen</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">provider</span><span class="p">:</span> <span class="n">Provider2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">BaseOj</span><span class="p">:</span>
   <span class="n">http_util</span> <span class="o">=</span> <span class="n">provider</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_HTTP</span><span class="p">)</span>
   <span class="n">logger</span> <span class="o">=</span> <span class="n">provider</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_LOGGER</span><span class="p">)</span>
   <span class="n">oj</span><span class="p">:</span> <span class="n">BaseOj</span> <span class="o">=</span> <span class="n">AtCoder</span><span class="p">(</span><span class="n">http_util</span><span class="o">=</span><span class="n">http_util</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logger</span><span class="p">,</span> <span class="n">account</span><span class="o">=</span><span class="n">account</span><span class="p">,</span> <span class="n">html_tag</span><span class="o">=</span><span class="n">HtmlTag</span><span class="p">(</span><span class="n">http_util</span><span class="p">))</span>

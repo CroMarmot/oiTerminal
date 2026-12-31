@@ -264,7 +264,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.adaptor.AtCoder_printList</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">UTC</span><span class="p">,</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.contest</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContestListPage</span>
 
@@ -272,21 +272,22 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 
-<span class="n">timeFmt</span> <span class="o">=</span> <span class="s2">"%b/</span><span class="si">%d</span><span class="s2">/%Y %H:%M"</span>
+<span class="n">time_fmt</span> <span class="o">=</span> <span class="s2">"%b/</span><span class="si">%d</span><span class="s2">/%Y %H:%M"</span>
 
 
 <div class="viewcode-block" id="min2str">
 <a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.min2str">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">min2str</span><span class="p">(</span><span class="nb">min</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">min2str</span><span class="p">(</span><span class="n">minutes</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 
   <span class="c1"># prefix0</span>
-  <span class="n">_</span> <span class="o">=</span> <span class="k">lambda</span> <span class="n">v</span><span class="p">:</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">pad2</span><span class="p">(</span><span class="n">v</span><span class="p">:</span> <span class="nb">int</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"0</span><span class="si">{</span><span class="n">v</span><span class="si">}</span><span class="s2">"</span><span class="p">[</span><span class="o">-</span><span class="mi">2</span><span class="p">:]</span>
 
-  <span class="k">if</span> <span class="nb">min</span> <span class="o">&lt;=</span> <span class="mi">60</span><span class="p">:</span>
-    <span class="k">return</span> <span class="n">_</span><span class="p">(</span><span class="nb">min</span><span class="p">)</span>
-  <span class="k">if</span> <span class="nb">min</span> <span class="o">&lt;=</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span><span class="p">:</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_</span><span class="p">(</span><span class="nb">min</span><span class="o">//</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">_</span><span class="p">(</span><span class="nb">min</span><span class="o">%</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-  <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">min</span><span class="o">//</span><span class="mi">60</span><span class="o">//</span><span class="mi">24</span><span class="si">}</span><span class="s2"> day </span><span class="si">{</span><span class="n">_</span><span class="p">((</span><span class="nb">min</span><span class="o">//</span><span class="mi">60</span><span class="p">)</span><span class="o">%</span><span class="mi">24</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">_</span><span class="p">(</span><span class="nb">min</span><span class="o">%</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
+  <span class="k">if</span> <span class="n">minutes</span> <span class="o">&lt;=</span> <span class="mi">60</span><span class="p">:</span>
+    <span class="k">return</span> <span class="n">pad2</span><span class="p">(</span><span class="n">minutes</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">minutes</span> <span class="o">&lt;=</span> <span class="mi">24</span> <span class="o">*</span> <span class="mi">60</span><span class="p">:</span>
+    <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">pad2</span><span class="p">(</span><span class="n">minutes</span><span class="o">//</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">pad2</span><span class="p">(</span><span class="n">minutes</span><span class="o">%</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+  <span class="k">return</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">minutes</span><span class="o">//</span><span class="mi">60</span><span class="o">//</span><span class="mi">24</span><span class="si">}</span><span class="s2"> day </span><span class="si">{</span><span class="n">pad2</span><span class="p">((</span><span class="n">minutes</span><span class="o">//</span><span class="mi">60</span><span class="p">)</span><span class="o">%</span><span class="mi">24</span><span class="p">)</span><span class="si">}</span><span class="s2">:</span><span class="si">{</span><span class="n">pad2</span><span class="p">(</span><span class="n">minutes</span><span class="o">%</span><span class="mi">60</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span></div>
 
 
 
@@ -297,9 +298,9 @@
 
 
 
-<div class="viewcode-block" id="printData">
-<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.printData">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">printData</span><span class="p">(</span><span class="n">cl</span><span class="p">:</span> <span class="n">ContestListPage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<div class="viewcode-block" id="print_data">
+<a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.AtCoder_printList.print_data">[docs]</a>
+<span class="k">def</span><span class="w"> </span><span class="nf">print_data</span><span class="p">(</span><span class="n">cl</span><span class="p">:</span> <span class="n">ContestListPage</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
   <span class="c1"># print(html)</span>
   <span class="n">cur</span> <span class="o">=</span> <span class="n">cl</span><span class="o">.</span><span class="n">up_comming</span>
   <span class="n">his</span> <span class="o">=</span> <span class="n">cl</span><span class="o">.</span><span class="n">recent</span>
@@ -314,14 +315,14 @@
   <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="s2">"url"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="s2">"magenta"</span><span class="p">)</span>
 
   <span class="k">for</span> <span class="n">item</span> <span class="ow">in</span> <span class="n">cur</span><span class="p">:</span>
-    <span class="n">startTime</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">start_timestamp</span><span class="p">)</span>
-    <span class="n">timediff</span> <span class="o">=</span> <span class="n">startTime</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
+    <span class="n">start_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">start_timestamp</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
+    <span class="n">timediff</span> <span class="o">=</span> <span class="n">start_time</span> <span class="o">-</span> <span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span>
     <span class="n">table</span><span class="o">.</span><span class="n">add_row</span><span class="p">(</span>
         <span class="n">item</span><span class="o">.</span><span class="n">name</span><span class="p">,</span>
         <span class="c1"># item["writers"],  # tds[1].get_text().strip(),</span>
         <span class="c1"># https://strftime.org/</span>
         <span class="c1"># Jan/27/2022 17:35 tds[2].get_text().strip(),</span>
-        <span class="n">startTime</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">timeFmt</span><span class="p">),</span>
+        <span class="n">start_time</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">time_fmt</span><span class="p">),</span>
         <span class="nb">str</span><span class="p">(</span><span class="n">timedelta</span><span class="p">(</span><span class="n">days</span><span class="o">=</span><span class="n">timediff</span><span class="o">.</span><span class="n">days</span><span class="p">,</span> <span class="n">seconds</span><span class="o">=</span><span class="n">timediff</span><span class="o">.</span><span class="n">seconds</span><span class="p">))</span> <span class="k">if</span> <span class="n">timediff</span><span class="o">.</span><span class="n">days</span> <span class="o">&gt;=</span> <span class="mi">0</span> <span class="k">else</span> <span class="s2">"Started"</span><span class="p">,</span>
         <span class="n">min2str</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">duration</span><span class="p">),</span>  <span class="c1"># tds[3].get_text().strip(),</span>
         <span class="n">full_url</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="p">),</span>  <span class="c1"># tds[5].get_text().strip(),</span>
@@ -344,7 +345,7 @@
         <span class="c1"># item["writers"],  # tds[1].get_text().strip(),</span>
         <span class="c1"># https://strftime.org/</span>
         <span class="c1"># Jan/27/2022 17:35 tds[2].get_text().strip(),</span>
-        <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">start_timestamp</span><span class="p">)</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">timeFmt</span><span class="p">),</span>
+        <span class="n">datetime</span><span class="o">.</span><span class="n">fromtimestamp</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">start_timestamp</span><span class="p">,</span> <span class="n">tz</span><span class="o">=</span><span class="n">UTC</span><span class="p">)</span><span class="o">.</span><span class="n">astimezone</span><span class="p">()</span><span class="o">.</span><span class="n">strftime</span><span class="p">(</span><span class="n">time_fmt</span><span class="p">),</span>
         <span class="n">min2str</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">duration</span><span class="p">),</span>  <span class="c1"># tds[3].get_text().strip(),</span>
         <span class="n">full_url</span><span class="p">(</span><span class="n">item</span><span class="o">.</span><span class="n">url</span><span class="p">),</span>  <span class="c1"># tds[5].get_text().strip(),</span>
     <span class="p">)</span>

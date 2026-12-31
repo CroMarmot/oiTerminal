@@ -272,7 +272,8 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.start_terminal.start_terminal">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">start_terminal</span><span class="p">(</span><span class="n">folder</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
   <span class="n">os</span><span class="o">.</span><span class="n">chdir</span><span class="p">(</span><span class="n">Path</span><span class="p">(</span><span class="n">folder</span><span class="p">))</span>
-  <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"$SHELL"</span><span class="p">)</span></div>
+  <span class="c1"># 启动用户默认 shell 是该命令的预期行为</span>
+  <span class="n">os</span><span class="o">.</span><span class="n">system</span><span class="p">(</span><span class="s2">"$SHELL"</span><span class="p">)</span>  <span class="c1"># noqa: S605</span></div>
 
 </pre></div>
         </article>
