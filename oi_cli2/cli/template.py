@@ -52,10 +52,10 @@ def list_command(ctx: click.Context, detail: bool) -> None:
 @click.pass_context
 @click.argument("platform")
 @click.argument("name")
-@click.argument("path")
-@click.argument("compile_cmd", metavar="COMPILE")
-@click.argument("execute")
-@click.argument("langid")
+@click.option("-p", "--path", required=True, help="Template file path")
+@click.option("-c", "--compile", "compile_cmd", required=True, help="Compile command")
+@click.option("-e", "--execute", required=True, help="Execute command")
+@click.option("-l", "--langid", required=True, help="Upload language id (`oi lang <platform>`)")
 def new(ctx: click.Context, platform: str, name: str, path: str, compile_cmd: str, execute: str,  # noqa: PLR0913, PLR0917
         langid: str) -> None:
   """Create new template.
@@ -63,14 +63,6 @@ def new(ctx: click.Context, platform: str, name: str, path: str, compile_cmd: st
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
   NAME        Custom template name
-
-  PATH        Your template file path
-
-  COMPILE     Compile command
-
-  EXECUTE     Execute command
-
-  LANGID      Upload language id(`oi lang <platform>`)
   """
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
   logger: logging.Logger = ctx.obj[DI_LOGGER]
