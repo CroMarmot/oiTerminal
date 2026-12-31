@@ -10,6 +10,7 @@ authors = [{ name = "YeXiaoRain", email = "yexiaorain@gmail.com" }]
 dependencies = [
   "requests >= 2",
   "beautifulsoup4 >= 4",
+  "soupsieve >= 4.0.0",
   "lxml >= 4",
   "pycryptodome >= 3.13.0",
   "click >= 8.1.3",
@@ -23,7 +24,7 @@ dependencies = [
   "yxr-codeforces-core == 0.0.3.3",
 ]
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"
 classifiers = [
   "Programming Language :: Python :: 3",
   "Programming Language :: Python :: 3.11",
@@ -53,10 +54,11 @@ dev = [
   "yapf",
 ]
 docs = [
-  "sphinx",
-  "sphinx-autobuild",
-  "furo",
-  "myst-parser",
+  "sphinx >= 9.2.0; python_version >= '3.13'",
+  "sphinx-autobuild; python_version >= '3.13'",
+  "furo; python_version >= '3.13'",
+  "myst-parser; python_version >= '3.13'",
+  "docutils >= 0.23.1; python_version >= '3.13'",
 ]
 
 [tool.hatch.build]
