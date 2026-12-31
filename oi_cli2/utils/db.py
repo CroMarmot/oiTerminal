@@ -28,9 +28,9 @@ class JsonFileDB:
       except json.JSONDecodeError:
         data = {}
 
-    with self.file_path.open("w") as json_file:
-      data[col_name] = obj
-      json.dump(data, json_file, indent=2)
+    data[col_name] = obj
+    serialized = json.dumps(data, indent=2)
+    self.file_path.write_text(serialized, encoding="utf-8")
     return True
 
   def load(self, col_name: str) -> Any | None:

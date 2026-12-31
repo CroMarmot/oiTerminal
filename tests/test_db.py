@@ -1,7 +1,17 @@
 from pathlib import Path
 
+import pytest
+
 from oi_cli2.utils.db import JsonFileDB
 from tests.mock.Logger import FakeLogger
+
+
+def test_save_preserves_data_on_serialization_error(tmp_path: Path) -> None:
+  db = JsonFileDB(tmp_path / "db.json", logger=FakeLogger())
+  db.save("existing", "kept")
+  with pytest.raises(TypeError, match="not JSON serializable"):
+    db.save("invalid", object())
+  assert db.load("existing") == "kept"
 
 
 def test_db() -> None:
