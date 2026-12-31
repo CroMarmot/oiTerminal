@@ -113,7 +113,7 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "S105", "T201"]
+"tests/**/*.py" = ["PLR2004", "S101", "S105", "T201"]
 "tests/mock/*.py" = ["ARG002"]
 
 [[tool.uv.index]]
