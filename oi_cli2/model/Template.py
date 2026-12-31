@@ -23,7 +23,7 @@ class Template:
     self.default = False
 
   # TODO 改成非 class 的 struct
-  def initial(self, platform: str, alias: str, path: str, compilation: str, execute: str, uplang: str,  # noqa: PLR0913, PLR0917
+  def initial(self, platform: str, alias: str, path: str, compilation: str, execute: str, uplang: str,  # noqa: PLR0913
               default: bool = False) -> Self:
     self.platform = platform
     self.alias = alias

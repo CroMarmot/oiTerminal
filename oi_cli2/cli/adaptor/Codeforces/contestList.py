@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from codeforces_core.contest_list import ContestList
 
@@ -9,7 +9,7 @@ from rich.table import Table
 
 from oi_cli2.utils.fetchStatus import FetchStatus
 
-timeFmt = "%b/%d/%Y %H:%M"
+time_fmt = "%b/%d/%Y %H:%M"
 
 
 def _format_fetch_status(status: FetchStatus | None) -> str:
@@ -41,8 +41,8 @@ def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = 
   table.add_column("Fetched")
 
   for item in cur:
-    startTime = datetime.fromtimestamp(item.start)
-    timediff = startTime - datetime.now()
+    startTime = datetime.fromtimestamp(item.start, tz=UTC).astimezone()
+    timediff = startTime - datetime.now().astimezone()
     if not item.participants:  # 未开放注册
       bgcolor = None
       registered = ""
@@ -57,7 +57,7 @@ def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = 
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        startTime.strftime(timeFmt),
+        startTime.strftime(time_fmt),
         item.length,  # tds[3].get_text().strip(),
         str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else "Started",
         item.participants,  # tds[5].get_text().strip(),
@@ -85,7 +85,7 @@ def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = 
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        datetime.fromtimestamp(item.start).strftime(timeFmt),
+        datetime.fromtimestamp(item.start, tz=UTC).astimezone().strftime(time_fmt),
         item.length,  # tds[3].get_text().strip(),
         item.participants,  # tds[5].get_text().strip(),
         str(item.id),  # tds[5].get_text().strip(),

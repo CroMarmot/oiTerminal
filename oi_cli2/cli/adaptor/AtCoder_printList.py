@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from ac_core.contest import ContestListPage
 
@@ -6,7 +6,7 @@ from ac_core.contest import ContestListPage
 from rich.console import Console
 from rich.table import Table
 
-timeFmt = "%b/%d/%Y %H:%M"
+time_fmt = "%b/%d/%Y %H:%M"
 
 
 def min2str(min: int) -> str:
@@ -40,14 +40,14 @@ def print_data(cl: ContestListPage) -> None:
   table.add_column("url", style="magenta")
 
   for item in cur:
-    startTime = datetime.fromtimestamp(item.start_timestamp)
-    timediff = startTime - datetime.now()
+    startTime = datetime.fromtimestamp(item.start_timestamp, tz=UTC).astimezone()
+    timediff = startTime - datetime.now().astimezone()
     table.add_row(
         item.name,
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        startTime.strftime(timeFmt),
+        startTime.strftime(time_fmt),
         str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else "Started",
         min2str(item.duration),  # tds[3].get_text().strip(),
         full_url(item.url),  # tds[5].get_text().strip(),
@@ -70,7 +70,7 @@ def print_data(cl: ContestListPage) -> None:
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        datetime.fromtimestamp(item.start_timestamp).strftime(timeFmt),
+        datetime.fromtimestamp(item.start_timestamp, tz=UTC).astimezone().strftime(time_fmt),
         min2str(item.duration),  # tds[3].get_text().strip(),
         full_url(item.url),  # tds[5].get_text().strip(),
     )

@@ -33,7 +33,7 @@ def save_fetch_status(config_folder: ConfigFolder, platform: str, contest_id: st
       total=len(problems),
       succeeded=sum(1 for v in problems.values() if v == "ok"),
       problems=problems,
-      updated_at=datetime.now().isoformat(timespec="seconds"),
+      updated_at=datetime.now().astimezone().isoformat(timespec="seconds"),
   )
   path = fetch_status_path(config_folder, platform, contest_id)
   path.parent.mkdir(parents=True, exist_ok=True)

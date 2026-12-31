@@ -77,7 +77,7 @@ def tester(
         for std_in_file, std_out_file in in_out_list:
             std_in_file, std_out_file = Path(std_in_file), Path(std_out_file)
             user_out_file = work_folder / std_out_file.name
-            start_time = datetime.datetime.now()
+            start_time = datetime.datetime.now(datetime.UTC)
             # command = f'"{template.execute}" < "{std_in_file}" > "{user_out_file}"'
             # logger.debug(command)
             # os.system(command)
@@ -89,8 +89,8 @@ def tester(
                 # 使用subprocess运行二进制程序
                 process = subprocess.Popen(
                     args,
-                    stdin=open(std_in_file),
-                    stdout=open(user_out_file, "w"),
+                    stdin=std_in_file.open(encoding="utf-8"),
+                    stdout=user_out_file.open("w", encoding="utf-8"),
                     stderr=subprocess.PIPE,
                     text=True,
                 )
@@ -119,7 +119,7 @@ def tester(
                 logger.exception("Error running binary program")
                 return
 
-            end_time = datetime.datetime.now()
+            end_time = datetime.datetime.now(datetime.UTC)
 
             table = Table().grid()
             table.add_column(min_width=20)

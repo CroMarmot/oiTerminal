@@ -10,12 +10,12 @@ console = Console(color_system=None, highlight=False, markup=False)
 
 # TODO inject account
 
-platformNames = list(reg_list.keys())
+platform_names = list(reg_list.keys())
 
 
 def platform_key() -> dict[str, Any]:
   res: dict[str, Any] = {}
-  for k in platformNames:
+  for k in platform_names:
     res[k] = {}
   return res
 
@@ -23,7 +23,7 @@ def platform_key() -> dict[str, Any]:
 platform_keys = platform_key()
 
 # TODO auto generate by click
-cliAccept = {
+cli_accept = {
     "init": {},
     "config": {
         "account": {
@@ -82,7 +82,7 @@ def completion_command(cmds: tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   # Debug
   # with open('/tmp/out','a+') as f:
   #   f.write(str(cmds))
-  ptr = cliAccept
+  ptr = cli_accept
   for i in range(1, len(cmds)):
     key = cmds[i]
     if key in ptr:
