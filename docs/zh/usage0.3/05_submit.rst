@@ -29,7 +29,6 @@
     OJ          AtCoder                                          
     Account     cromarmot                                        
     Problem ID  abc300G                                          
-    up_lang     4003                                             
     Problem Url https://atcoder.jp/contests/abc300/tasks/abc300_g
     Result ID   43222464                                                                     
     Status      AC                                                                           

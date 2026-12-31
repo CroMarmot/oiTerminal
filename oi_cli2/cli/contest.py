@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import asyncio
-import json
 import logging
 import os
 import subprocess
@@ -131,13 +130,12 @@ async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, temp
       folder_state = FolderState(oj=type(oj).__name__,
                                  cid=contest_id,
                                  pid=pm.id,
-                                 sid=problem_id,
+                                 id=problem_id,
                                  problem_url=pm.url,
                                  template_alias=template.alias,
-                                 up_lang=template.uplang)  # TODO get data from analyzer
+                                 source_file=template_dest.name)
       logger.debug(f"create folder_state {folder_state}")
-      with (fetched_dir / LAYOUT.state_file).open("w", encoding="utf-8") as statejson:
-        json.dump(folder_state.__dict__, statejson)
+      folder_state.save(fetched_dir / LAYOUT.state_file)
       data[2] = True
       updater()
     except (ReadTimeout, ConnectTimeout) as e:

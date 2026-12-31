@@ -1,9 +1,8 @@
 from __future__ import annotations
 
 import asyncio
-import json
 from pathlib import Path
-from typing import TYPE_CHECKING, NoReturn, cast
+from typing import TYPE_CHECKING, NoReturn
 
 import click
 from rich.console import Console
@@ -25,6 +24,7 @@ if TYPE_CHECKING:
 
   from oi_cli2.model.Account import Account
   from oi_cli2.model.BaseOj import BaseOj
+  from oi_cli2.model.Template import Template
   from oi_cli2.utils.account import AccountManager
   from oi_cli2.utils.configFolder import ConfigFolder
   from oi_cli2.utils.template import TemplateManager
@@ -71,63 +71,58 @@ async def async_watch_result(oj: BaseOj, problem_url: str) -> SubmissionResult:
   return result
 
 
-def submit_parser() -> tuple[str, str, str, Account, str, str]:
-  logger: logging.Logger = Provider2().get(DI_LOGGER)
-  am: AccountManager = Provider2().get(DI_ACCMAN)
-  tm: TemplateManager = Provider2().get(DI_TEMPMAN)
-  # get lang config
+def load_state() -> FolderState:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   _, fetched_dir, _ = config_folder.resolve_problem_dirs()
   state_file = fetched_dir / LAYOUT.state_file
   if not state_file.is_file():
     raise Exception(f"STATE_FILE [{state_file}] NOT EXIST!")
-  state_oj = FolderState()
-  with state_file.open() as f:
-    state_oj.__dict__ = json.load(f)
+  return FolderState.load(state_file)
 
-  oj = state_oj.oj
-  up_lang = cast("str", state_oj.up_lang)
 
+def resolve_submit_config(state_oj: FolderState) -> tuple[Template, str, str]:
+  tm: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = tm.get_template_by_name(state_oj.oj, state_oj.template_alias)
-
   if template is None:
     raise Exception(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
-  source_file_name = Path(template.path).name
+  source_file_name = state_oj.source_file or Path(template.path).name
   code_file = Path(source_file_name)
   if not code_file.is_file():
     raise Exception(f"code_file [{code_file}] NOT EXIST!")
-
-  account = am.get_default_account(oj)
-  return oj, state_oj.id, up_lang, account, str(code_file), state_oj.problem_url
+  return template, template.uplang, str(code_file)
 
 
 @click.command(name="submit")
 def submit_command() -> None:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
   try:
-    platform, sid, up_lang, account, code_path, problem_url = submit_parser()
+    state_oj = load_state()
+    am: AccountManager = Provider2().get(DI_ACCMAN)
+    account = am.get_default_account(state_oj.oj)
+    template, up_lang, code_path = resolve_submit_config(state_oj)
     config_folder: ConfigFolder = Provider2().get(DI_CFG)
-    LanguageManager(config_folder, logger).validate(platform=platform, lang_id=up_lang, source=LAYOUT.state_file)
+    LanguageManager(config_folder, logger).validate(
+        platform=state_oj.oj, lang_id=up_lang, source=f"template '{template.alias}'")
 
     table = Table().grid()
     table.add_column(min_width=12)
     table.add_column()
-    table.add_row("OJ", f"{platform}")
+    table.add_row("OJ", f"{state_oj.oj}")
     table.add_row("Account", f"{account.account}")
-    table.add_row("Problem ID", f"{sid}")
+    table.add_row("Problem ID", f"{state_oj.id}")
     table.add_row("up_lang", f"{up_lang}")
     console.print(table)
 
     try:
-      oj: BaseOj = OJManager.create_oj(platform=platform, account=account, provider=Provider2())
+      oj: BaseOj = OJManager.create_oj(platform=state_oj.oj, account=account, provider=Provider2())
     except Exception:
       logger.exception("Failed to create OJ instance")
       raise
 
-    if not oj.submit_code(problem_url=problem_url, language_id=up_lang, code_path=code_path):
+    if not oj.submit_code(problem_url=state_oj.problem_url, language_id=up_lang, code_path=code_path):
       _raise_submit_failed(account)
     console.print("[green]Submitted")
-    watch_result(oj, problem_url)
+    watch_result(oj, state_oj.problem_url)
   except KeyboardInterrupt:
     logger.info("Interrupt by user")
   except Exception:
@@ -137,23 +132,24 @@ def submit_command() -> None:
 @click.command(name="result")
 def result_command() -> None:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
-  platform, sid, up_lang, account, _code_path, problem_url = submit_parser()
+  state_oj = load_state()
+  am: AccountManager = Provider2().get(DI_ACCMAN)
+  account = am.get_default_account(state_oj.oj)
   table = Table().grid()
   table.add_column(min_width=12)
   table.add_column()
-  table.add_row("OJ", f"{platform}")
+  table.add_row("OJ", f"{state_oj.oj}")
   table.add_row("Account", f"{account.account}")
-  table.add_row("Problem ID", f"{sid}")
-  table.add_row("up_lang", f"{up_lang}")
-  table.add_row("Problem Url", f"{problem_url}")
+  table.add_row("Problem ID", f"{state_oj.id}")
+  table.add_row("Problem Url", f"{state_oj.problem_url}")
   console.print(table)
 
   try:
-    oj: BaseOj = OJManager.create_oj(platform=platform, account=account, provider=Provider2())
+    oj: BaseOj = OJManager.create_oj(platform=state_oj.oj, account=account, provider=Provider2())
   except Exception:
     logger.exception("Failed to create OJ instance")
     raise
 
-  logger.debug(problem_url)
+  logger.debug(state_oj.problem_url)
 
-  watch_result(oj, problem_url)
+  watch_result(oj, state_oj.problem_url)

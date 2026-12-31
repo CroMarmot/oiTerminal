@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import datetime
-import json
 import logging
 import os
 import shlex
@@ -154,9 +153,7 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
     state_file = fetched_dir / LAYOUT.state_file
     if not state_file.is_file():
         raise Exception(f"STATE_FILE [{state_file}] NOT EXIST!")
-    state_oj = FolderState()
-    with state_file.open() as f:
-        state_oj.__dict__ = json.load(f)
+    state_oj = FolderState.load(state_file)
     logger.debug(f"Loaded state:{state_oj}")
 
     template = tm.get_template_by_name(
@@ -167,7 +164,7 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
         logger.error(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
         return False
 
-    source_file_name = Path(template.path).name
+    source_file_name = state_oj.source_file or Path(template.path).name
 
     if len(in_out_list) == 0:
         testcase_folder = fetched_dir

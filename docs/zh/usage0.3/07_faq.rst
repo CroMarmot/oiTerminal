@@ -39,9 +39,6 @@
     oi config template modify AtCoder <your template name> --langid <new language id>
     # 示例
     oi config template modify AtCoder C++17-test --langid 5001
-    # 检查 ``state.json``（例如 `.oiTerminal/fetched/AtCoder/abc309/Ex/state.json`）里的 `up_lang`
-    # [待办：从 ``state.json`` 中移除 `up_lang` 字段]
-    sed -i 's/4003/5001/g' .oiTerminal/fetched/AtCoder/abc309/Ex/state.json
 
 .. _cloudflare-bypass-zh:
 

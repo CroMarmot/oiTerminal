@@ -39,9 +39,6 @@ the platform's ``language id`` might change
     oi config template modify AtCoder <your template name> --langid <new language id>
     # example
     oi config template modify AtCoder C++17-test --langid 5001
-    # check `up_lang` in your `state.json` like `.oiTerminal/fetched/AtCoder/abc309/Ex/state.json`
-    # [TODO remove `up_lang` field from `state.json`]
-    sed -i 's/4003/5001/g' .oiTerminal/fetched/AtCoder/abc309/Ex/state.json
 
 .. _cloudflare-bypass:
 
