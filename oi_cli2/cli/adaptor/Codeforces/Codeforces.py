@@ -245,7 +245,8 @@ class Codeforces(BaseOj):
       self.logger.warning(
           f"Language list for {type(self).__name__} updated ({len(cache.languages)} languages). "
           "Please update template/state.json language id and retry submit.")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+      # 语言缓存同步为 best-effort，失败不得中断提交流程
       self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:
@@ -388,7 +389,8 @@ class Codeforces(BaseOj):
   async def async_print_contest_list(self) -> bool:
     try:
       await self.async_login_website()
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+      # 比赛列表允许未登录浏览，登录失败不得中断
       self.logger.debug(e)
     result = await async_contest_list(http=self.http)
     from oi_cli2.utils.fetchStatus import load_platform_fetch_statuses
@@ -397,7 +399,7 @@ class Codeforces(BaseOj):
     try:
       config_folder = Provider2().get(DI_CFG)
       fetch_statuses = load_platform_fetch_statuses(config_folder, type(self).__name__)
-    except Exception as e:
+    except (OSError, ValueError) as e:
       self.logger.debug(e)
       fetch_statuses = {}
     printData(result, fetch_statuses)

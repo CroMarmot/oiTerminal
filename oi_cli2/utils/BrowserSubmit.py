@@ -19,9 +19,11 @@ async def _get_turnstile_token(page: "Page") -> str:
 
 async def _solve_turnstile_if_present(page: "Page", timeout: float = 30) -> None:
   """点击页面内的 Cloudflare Turnstile 复选框（widget 位于 closed shadow DOM，按坐标点击）."""
+  from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+
   try:
     await page.wait_for_selector(f"{_TURNSTILE_TOKEN_SELECTOR}, .cf-challenge", timeout=5000)
-  except Exception:
+  except PlaywrightTimeoutError:
     return  # 页面没有 Turnstile，无需处理
   if await _get_turnstile_token(page):
     return
@@ -62,10 +64,12 @@ async def _browser_submit_form_async(url: str,
     for selector, value in fields.items():
       await page.fill(selector, value)
     await page.click(submit_selector)
+    from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+
     try:
       await page.wait_for_load_state("domcontentloaded", timeout=30000)
-    except Exception:
-      pass
+    except PlaywrightTimeoutError:
+      pass  # 提交后页面可能未在超时内完成跳转，继续提取 cookie
     await asyncio.sleep(1)
     cookies = await ctx.cookies()
     return {

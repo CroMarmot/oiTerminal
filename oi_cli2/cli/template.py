@@ -1,12 +1,17 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import click
 from rich.console import Console
 
 from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
-from oi_cli2.model.Template import Template
 from oi_cli2.utils.Provider2 import Provider2
-from oi_cli2.utils.template import TemplateManager
+
+if TYPE_CHECKING:
+  from oi_cli2.model.Template import Template
+  from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
 

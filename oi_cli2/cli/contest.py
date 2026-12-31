@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import asyncio
 import json
 import logging
@@ -10,7 +12,7 @@ import time
 from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urljoin, urlparse
 
 import click
@@ -23,14 +25,9 @@ from rich.table import Table
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_TEMPMAN
-from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.ProblemMeta import E_STATUS, ProblemMeta
-from oi_cli2.model.Template import Template
-from oi_cli2.model.TestCase import TestCase
-from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
-from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.fetchStatus import save_fetch_status
 from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.language import LanguageManager
@@ -38,7 +35,14 @@ from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 
 # file_util can be any thing , everything is file
-from oi_cli2.utils.template import TemplateManager
+
+if TYPE_CHECKING:
+  from oi_cli2.model.BaseOj import BaseOj
+  from oi_cli2.model.Template import Template
+  from oi_cli2.model.TestCase import TestCase
+  from oi_cli2.utils.account import AccountManager
+  from oi_cli2.utils.configFolder import ConfigFolder
+  from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
 logger = logging.getLogger(APP_NAME+".contest")

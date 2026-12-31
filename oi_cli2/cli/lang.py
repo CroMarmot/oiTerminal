@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import logging
+from typing import TYPE_CHECKING
 
 import click
 from requests import ConnectTimeout, ReadTimeout
@@ -7,12 +10,14 @@ from rich.table import Table
 
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_LOGGER
-from oi_cli2.model.BaseOj import BaseOj
-from oi_cli2.model.LangKV import LangKV
-from oi_cli2.utils.account import AccountManager
-from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.Provider2 import Provider2
+
+if TYPE_CHECKING:
+  from oi_cli2.model.BaseOj import BaseOj
+  from oi_cli2.model.LangKV import LangKV
+  from oi_cli2.utils.account import AccountManager
+  from oi_cli2.utils.configFolder import ConfigFolder
 
 console = Console(color_system="256", style=None)
 

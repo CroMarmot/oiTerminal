@@ -48,7 +48,7 @@ def load_fetch_status(config_folder: ConfigFolder, platform: str,
     return None
   try:
     return FetchStatus.model_validate_json(path.read_text(encoding="utf-8"))
-  except Exception:
+  except (OSError, ValueError):
     return None
 
 

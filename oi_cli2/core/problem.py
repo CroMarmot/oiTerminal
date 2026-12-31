@@ -1,7 +1,10 @@
-from typing import Any
+from __future__ import annotations
 
-from oi_cli2.model.TestCase import TestCase
-from oi_cli2.utils.FileUtil import FileUtil
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+  from oi_cli2.model.TestCase import TestCase
+  from oi_cli2.utils.FileUtil import FileUtil
 
 
 class problem:

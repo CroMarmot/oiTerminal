@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+from __future__ import annotations
+
 import datetime
 import json
 import logging
@@ -10,6 +12,7 @@ import time
 import traceback
 from collections.abc import Callable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 import click
 import psutil
@@ -19,12 +22,14 @@ from rich.table import Table
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_CFG, DI_TEMPMAN
 from oi_cli2.model.FolderState import FolderState
-from oi_cli2.model.Template import Template
-from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.diffTool import diff_result_fn
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
-from oi_cli2.utils.template import TemplateManager
+
+if TYPE_CHECKING:
+  from oi_cli2.model.Template import Template
+  from oi_cli2.utils.configFolder import ConfigFolder
+  from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
 

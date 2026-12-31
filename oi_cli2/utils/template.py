@@ -143,7 +143,7 @@ class TemplateManager:
                    uplang: str) -> None:
     temps: list[Template] = self._get_platform_list(platform)
     if self.find_alias(temps, platform, alias) != -1:
-      raise Exception("Duplicate alias")
+      raise ValueError("Duplicate alias")
 
     is_default = True
     for item in temps:
@@ -182,7 +182,7 @@ class TemplateManager:
       msg = f"Template index out of range: {index}"
       raise IndexError(msg)
     if self.alias_exist(temps, temps[index].platform, value):
-      raise Exception("Duplicate alias")
+      raise ValueError("Duplicate alias")
     self._update_field_by_index(index, "alias", value)
 
   def modify_path(self, index: int, value: str) -> None:

@@ -1,16 +1,21 @@
+from __future__ import annotations
+
 import getpass
 import logging
+from typing import TYPE_CHECKING
 
 import click
 from rich.console import Console
 
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.core.DI import DI_ACCMAN, DI_DB_COOKIES, DI_LOGGER, DI_PROVIDER
-from oi_cli2.model.BaseOj import BaseOj
-from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.consts.ids import DB_COOKIES_ID
-from oi_cli2.utils.db import PlatformJsonDB
+
+if TYPE_CHECKING:
+  from oi_cli2.model.BaseOj import BaseOj
+  from oi_cli2.utils.account import AccountManager
+  from oi_cli2.utils.db import PlatformJsonDB
 
 console = Console(color_system="256", style=None)
 
@@ -169,7 +174,7 @@ def valid_account(ctx: click.Context, platform: str, account: str | None) -> boo
   if account is None:
     try:
       acc = am.get_default_account(platform=platform)
-    except Exception as e:
+    except ValueError as e:
       console.print(f"[red bold]{e}")
       return False
     console.print(f"No account specified, using default account [{acc.account}]")

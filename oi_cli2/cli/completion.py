@@ -70,7 +70,8 @@ def _account_candidates(platform: str) -> list[str]:
     db = PlatformJsonDB(config_folder, LAYOUT.secret, LAYOUT.account_file, logger=logging.getLogger("oi"))
     am = AccountManager(db=db, cipher=AESCipher(CIPHER_KEY))
     return [acc.account for acc in am.get_list() if acc.platform == platform]
-  except Exception:
+  except Exception:  # noqa: BLE001
+    # Tab 补全必须静默降级，不能抛错影响 shell
     return []
 
 

@@ -1,9 +1,14 @@
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
 
 from rich.console import Console
 
-from oi_cli2.model.Analyze import Analyze
 from oi_cli2.utils.analyze import AnalyzeManager
-from oi_cli2.utils.db import JsonFileDB
+
+if TYPE_CHECKING:
+  from oi_cli2.model.Analyze import Analyze
+  from oi_cli2.utils.db import JsonFileDB
 
 console = Console(color_system="256", style=None)
 
@@ -30,7 +35,7 @@ def analyze_new(tm: AnalyzeManager) -> None:
     console.print(f"{i + 1}) {platforms[i]}")
   try:
     index = int(input("> "))
-  except Exception:
+  except (ValueError, EOFError):
     console.print("input error")
     return
 
@@ -63,8 +68,9 @@ def analyze_modify(tm: AnalyzeManager) -> None:
 
   try:
     acc_index = int(input("> "))
-  except Exception:
+  except (ValueError, EOFError):
     console.print("input error")
+    return
 
   if acc_index < 0 or acc_index >= len(analyze_list):
     console.print("input error")
@@ -78,8 +84,9 @@ def analyze_modify(tm: AnalyzeManager) -> None:
 
   try:
     index = int(input("> "))
-  except (Exception):
+  except (ValueError, EOFError):
     console.print("input error")
+    return
 
   if index == 1:
     tm.modify_template_alias(acc_index, input("Enter template_alias:"))
@@ -99,8 +106,9 @@ def analyze(db: JsonFileDB) -> None:
   console.print("3) Modify Analyze")
   try:
     index = int(input("> "))
-  except (Exception):
+  except (ValueError, EOFError):
     console.print("input error")
+    return
 
   tm = AnalyzeManager(db)
 

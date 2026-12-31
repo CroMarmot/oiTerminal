@@ -33,7 +33,7 @@ class LanguageManager:
     try:
       data = json.loads(path.read_text(encoding="utf-8"))
       cache = LangCache.model_validate(data)
-    except Exception as e:
+    except (OSError, ValueError) as e:
       self.logger.warning(f"Failed to load language cache [{path}]: {e}")
       return None
     if not cache.languages:
@@ -75,7 +75,7 @@ class LanguageManager:
   def format_updated_at(cache: LangCache) -> str:
     try:
       return datetime.fromisoformat(cache.updated_at).astimezone().strftime("%Y-%m-%d %H:%M:%S")
-    except Exception:
+    except ValueError:
       return cache.updated_at
 
   def validate(self, platform: str, lang_id: str, source: str) -> bool:

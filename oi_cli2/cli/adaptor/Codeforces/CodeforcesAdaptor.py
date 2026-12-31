@@ -1,10 +1,12 @@
+from __future__ import annotations
+
 import asyncio
 import logging
 import re
 import time
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urljoin
 
 import aiohttp
@@ -14,12 +16,14 @@ from yarl import URL
 
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_CFG, DI_LOGGER
-from oi_cli2.model.Account import Account
-from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url
-from oi_cli2.utils.configFolder import ConfigFolder
-from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
+
+if TYPE_CHECKING:
+  from oi_cli2.model.Account import Account
+  from oi_cli2.model.BaseOj import BaseOj
+  from oi_cli2.utils.configFolder import ConfigFolder
+  from oi_cli2.utils.Provider2 import Provider2
 
 # 仅匹配真正的 Cloudflare 挑战页特征，避免正常页面内嵌的 Cloudflare 脚本/文本造成误判
 CF_CHALLENGE_TITLES = (
@@ -204,7 +208,7 @@ class CodeforcesHttpHelper(HttpHelper):
         if response.status != 200:
           return None
         data = await response.json(content_type=None)
-    except Exception as e:
+    except (aiohttp.ClientError, TimeoutError, OSError) as e:
       self.logger.debug(f"Failed to query Cloudflare bypass cache stats: {e}")
       return None
     try:
@@ -229,7 +233,7 @@ class CodeforcesHttpHelper(HttpHelper):
       ) as response:
         status = response.status
         text = await response.text()
-    except Exception as e:
+    except (aiohttp.ClientError, TimeoutError, OSError) as e:
       self._log_bypass_error(bypass_url, e)
       return False
     if status != 200:
@@ -257,7 +261,7 @@ class CodeforcesHttpHelper(HttpHelper):
     for attempt in range(2):
       try:
         status, text = await self._bypass_request(method, url, bypass_url, bypass_headers, data=data)
-      except Exception as e:
+      except (aiohttp.ClientError, TimeoutError, OSError) as e:
         self._mark_bypass_failed()
         self._log_bypass_error(bypass_url, e)
         return None
@@ -317,7 +321,7 @@ class CodeforcesHttpHelper(HttpHelper):
     while True:
       try:
         status, text = await self._do_request(method, direct_url, direct_headers, data=data, **kwargs)
-      except Exception as e:
+      except (aiohttp.ClientError, TimeoutError, OSError) as e:
         direct_error = e
         break
 

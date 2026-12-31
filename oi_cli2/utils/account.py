@@ -58,7 +58,7 @@ class AccountManager:
     for i in range(len(accs)):
       if accs[i].platform == platform and accs[i].default:
         return accs[i]
-    raise Exception(f"Account Not Found in Platform [{platform}]")
+    raise ValueError(f"Account Not Found in Platform [{platform}]")
 
   def get_account(self, platform: str, account: str) -> Account | None:
     accs: list[Account] = self._get_account_list(platform)

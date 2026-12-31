@@ -1,3 +1,5 @@
+import pytest
+
 from oi_cli2.utils.template import TemplateManager
 from tests.mock.DB import FakePlatformDB
 
@@ -25,12 +27,9 @@ def test_template() -> None:
   assert am.get_list()[0].execute == execute
   assert am.get_list()[0].uplang == uplang
 
-  try:
-    # cannot add same alias in same platform
+  # cannot add same alias in same platform
+  with pytest.raises(ValueError, match="Duplicate alias"):
     am.add_template(platform, alias, "", "", "", "")
-    assert False
-  except Exception as e:
-    pass
 
   platform1 = "Codeforces1"
   alias1 = "alias1"

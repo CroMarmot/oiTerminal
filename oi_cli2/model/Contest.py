@@ -1,5 +1,9 @@
+from __future__ import annotations
 
-from oi_cli2.model.Problem import Problem
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+  from oi_cli2.model.Problem import Problem
 
 
 class Contest:

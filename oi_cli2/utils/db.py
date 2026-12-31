@@ -25,7 +25,7 @@ class JsonFileDB:
     with self.file_path.open("r") as json_file:
       try:
         data = json.load(json_file)
-      except Exception:
+      except json.JSONDecodeError:
         data = {}
 
     with self.file_path.open("w") as json_file:

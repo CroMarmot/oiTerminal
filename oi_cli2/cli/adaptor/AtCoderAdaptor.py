@@ -127,7 +127,8 @@ class AtCoder(BaseOj):
           submit_selector="#submit",
           cookie_domain="atcoder.jp",
       )
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+      # 浏览器登录为 best-effort，失败后回退到 HTTP 登录
       self.logger.debug(f"AtCoder login via browser failed: {e}")
       return False
     if not cookies:
@@ -209,7 +210,8 @@ class AtCoder(BaseOj):
       self.logger.warning(
           f"Language list for {type(self).__name__} updated ({len(cache.languages)} languages). "
           "Please update template/state.json language id and retry submit.")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
+      # 语言缓存同步为 best-effort，失败不得中断提交流程
       self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:

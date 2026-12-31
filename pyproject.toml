@@ -96,6 +96,7 @@ ignore = [
   "D213",    # conflicts with D212
   "COM812",  # conflicts with ruff format
   "ERA001",  # keep commented-out reference/debug code
+  "FBT001",  # boolean positional arguments are accepted in CLI callbacks
   "FIX002",  # TODO comments are tracked separately
   "G004",    # f-string logging is accepted
   "ISC001",  # conflicts with ruff format

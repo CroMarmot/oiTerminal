@@ -17,7 +17,8 @@ def config(ctx: click.Context) -> None:
   provider = Provider2()
   try:
     logger = provider.get(DI_LOGGER)
-  except Exception as e:
+  except Exception as e:  # noqa: BLE001
+    # CLI 初始化边界兜底，统一输出错误并退出
     console.print(str(e))
     exit(1)
   ctx.obj[DI_LOGGER] = logger
