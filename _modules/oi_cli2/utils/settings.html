@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>oi_cli2.utils.settings - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -274,27 +274,27 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LayoutSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
 <span class="w">  </span><span class="sd">"""固定的 `.oiTerminal` 目录布局，设计上不允许通过环境变量修改"""</span>
-  <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s1">'forbid'</span><span class="p">)</span>
+  <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">)</span>
 
-  <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'.oiTerminal'</span>
-  <span class="n">dist</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'dist'</span>
-  <span class="n">config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'config'</span>
-  <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'secret'</span>
-  <span class="n">fetched</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'fetched'</span>
-  <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cache'</span>
-  <span class="n">logs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'logs'</span>
-  <span class="n">template_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'template.json'</span>
-  <span class="n">account_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'account.json'</span>
-  <span class="n">cookies_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'cookies.json'</span>
-  <span class="n">lang_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'lang.json'</span>
-  <span class="n">state_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'state.json'</span>
-  <span class="n">fetch_status_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'fetch_status.json'</span>
-  <span class="n">log_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'oiTerminal.log'</span>
-  <span class="n">template_source_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'template'</span>
-  <span class="n">codeforces_cookie_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'_cookies'</span>
-  <span class="n">codeforces_ua_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'_ua'</span>
-  <span class="n">in_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'in.'</span>
-  <span class="n">out_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s1">'out.'</span></div>
+  <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".oiTerminal"</span>
+  <span class="n">dist</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"dist"</span>
+  <span class="n">config</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"config"</span>
+  <span class="n">secret</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"secret"</span>
+  <span class="n">fetched</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"fetched"</span>
+  <span class="n">cache</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cache"</span>
+  <span class="n">logs</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"logs"</span>
+  <span class="n">template_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"template.json"</span>
+  <span class="n">account_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"account.json"</span>
+  <span class="n">cookies_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"cookies.json"</span>
+  <span class="n">lang_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"lang.json"</span>
+  <span class="n">state_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"state.json"</span>
+  <span class="n">fetch_status_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"fetch_status.json"</span>
+  <span class="n">log_file</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"oiTerminal.log"</span>
+  <span class="n">template_source_dir</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"template"</span>
+  <span class="n">codeforces_cookie_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"_cookies"</span>
+  <span class="n">codeforces_ua_suffix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"_ua"</span>
+  <span class="n">in_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"in."</span>
+  <span class="n">out_prefix</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">"out."</span></div>
 
 
 
@@ -305,11 +305,11 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnvSettings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
 <span class="w">  </span><span class="sd">"""允许通过环境变量配置的运行参数"""</span>
-  <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span><span class="n">env_prefix</span><span class="o">=</span><span class="s1">'OI_'</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s1">'ignore'</span><span class="p">,</span> <span class="n">case_sensitive</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
+  <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span><span class="n">env_prefix</span><span class="o">=</span><span class="s2">"OI_"</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">case_sensitive</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
   <span class="n">cloudflare_bypass_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
-  <span class="n">oiterminal_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s1">'production'</span><span class="p">,</span>
-                               <span class="n">validation_alias</span><span class="o">=</span><span class="n">AliasChoices</span><span class="p">(</span><span class="s1">'OITERMINAL_ENV'</span><span class="p">,</span> <span class="s1">'ointerminal_env'</span><span class="p">))</span></div>
+  <span class="n">oiterminal_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"production"</span><span class="p">,</span>
+                               <span class="n">validation_alias</span><span class="o">=</span><span class="n">AliasChoices</span><span class="p">(</span><span class="s2">"OITERMINAL_ENV"</span><span class="p">,</span> <span class="s2">"ointerminal_env"</span><span class="p">))</span></div>
 
 </pre></div>
         </article>
@@ -344,8 +344,8 @@
     </aside>
   </div>
 </div><script src="../../../_static/documentation_options.js?v=426446dc"></script>
-    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

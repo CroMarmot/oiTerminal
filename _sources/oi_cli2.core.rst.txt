@@ -9,21 +9,21 @@ oi\_cli2.core.DI module
 
 .. automodule:: oi_cli2.core.DI
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.core.problem module
 ----------------------------
 
 .. automodule:: oi_cli2.core.problem
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: oi_cli2.core
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:

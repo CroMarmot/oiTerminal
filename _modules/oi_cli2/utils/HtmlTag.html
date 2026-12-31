@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>oi_cli2.utils.HtmlTag - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -282,7 +282,7 @@
 <div class="viewcode-block" id="HtmlTag.update_tag">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.HtmlTag.HtmlTag.update_tag">[docs]</a>
   <span class="nd">@typing</span><span class="o">.</span><span class="n">no_type_check</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">update_tag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">,</span> <span class="n">oj_prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">update_style</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">update_tag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">oj_prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">update_style</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">:</span>
 <span class="w">    </span><span class="sd">"""</span>
 <span class="sd">        :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点</span>
 <span class="sd">        :param oj_prefix: 原oj的静态文件前缀</span>
@@ -294,18 +294,18 @@
         <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="o">!=</span> <span class="n">element</span><span class="o">.</span><span class="n">Tag</span><span class="p">:</span>
           <span class="k">continue</span>
         <span class="k">if</span> <span class="n">update_style</span><span class="p">:</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'style'</span><span class="p">]</span> <span class="o">=</span> <span class="n">update_style</span>
-        <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'a'</span> <span class="ow">and</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'href'</span><span class="p">):</span>
-          <span class="k">if</span> <span class="ow">not</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">):</span>
-            <span class="n">child</span><span class="p">[</span><span class="s1">'class'</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'class'</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">HtmlTag</span><span class="o">.</span><span class="n">TagDesc</span><span class="o">.</span><span class="n">ANCHOR</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">)</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'target'</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s1">'_blank'</span><span class="p">,</span> <span class="s1">'_parent'</span><span class="p">)</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'href'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="o">.</span><span class="n">abs_url</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'href'</span><span class="p">),</span> <span class="n">oj_prefix</span><span class="o">=</span><span class="n">oj_prefix</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
-        <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s1">'img'</span> <span class="ow">and</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'src'</span><span class="p">):</span>
-          <span class="k">if</span> <span class="ow">not</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'class'</span><span class="p">):</span>
-            <span class="n">child</span><span class="p">[</span><span class="s1">'class'</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'class'</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">HtmlTag</span><span class="o">.</span><span class="n">TagDesc</span><span class="o">.</span><span class="n">IMAGE</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">)</span>
-          <span class="n">child</span><span class="p">[</span><span class="s1">'src'</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="o">.</span><span class="n">abs_url</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'src'</span><span class="p">),</span> <span class="n">oj_prefix</span><span class="o">=</span><span class="n">oj_prefix</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"style"</span><span class="p">]</span> <span class="o">=</span> <span class="n">update_style</span>
+        <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"a"</span> <span class="ow">and</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"href"</span><span class="p">):</span>
+          <span class="k">if</span> <span class="ow">not</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">):</span>
+            <span class="n">child</span><span class="p">[</span><span class="s2">"class"</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"class"</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">HtmlTag</span><span class="o">.</span><span class="n">TagDesc</span><span class="o">.</span><span class="n">ANCHOR</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">)</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"target"</span><span class="p">]</span> <span class="o">=</span> <span class="p">(</span><span class="s2">"_blank"</span><span class="p">,</span> <span class="s2">"_parent"</span><span class="p">)</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"href"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="o">.</span><span class="n">abs_url</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"href"</span><span class="p">),</span> <span class="n">oj_prefix</span><span class="o">=</span><span class="n">oj_prefix</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">child</span><span class="o">.</span><span class="n">name</span> <span class="o">==</span> <span class="s2">"img"</span> <span class="ow">and</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"src"</span><span class="p">):</span>
+          <span class="k">if</span> <span class="ow">not</span> <span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"class"</span><span class="p">):</span>
+            <span class="n">child</span><span class="p">[</span><span class="s2">"class"</span><span class="p">]</span> <span class="o">=</span> <span class="p">()</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"class"</span><span class="p">]</span> <span class="o">+=</span> <span class="p">(</span><span class="n">HtmlTag</span><span class="o">.</span><span class="n">TagDesc</span><span class="o">.</span><span class="n">IMAGE</span><span class="o">.</span><span class="n">value</span><span class="p">,</span> <span class="p">)</span>
+          <span class="n">child</span><span class="p">[</span><span class="s2">"src"</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="o">.</span><span class="n">abs_url</span><span class="p">(</span><span class="n">child</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"src"</span><span class="p">),</span> <span class="n">oj_prefix</span><span class="o">=</span><span class="n">oj_prefix</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
     <span class="k">return</span> <span class="n">tag</span></div>
 </div>
 
@@ -342,8 +342,8 @@
     </aside>
   </div>
 </div><script src="../../../_static/documentation_options.js?v=426446dc"></script>
-    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

@@ -4,7 +4,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../genindex.html"><link rel="search" title="Search" href="../../../search.html">
 
-    <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
+    <!-- Generated with Sphinx 9.2.0 and Furo 2025.12.19 -->
         <title>oi_cli2.utils.HttpUtilCookiesHelper - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../_static/styles/furo.css?v=7bdb33bb" />
@@ -273,7 +273,7 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">requests.utils</span><span class="w"> </span><span class="kn">import</span> <span class="n">dict_from_cookiejar</span>
 
 <span class="n">COOKIE_DOMAINS</span> <span class="o">=</span> <span class="p">{</span>
-    <span class="s1">'AtCoder'</span><span class="p">:</span> <span class="s1">'atcoder.jp'</span><span class="p">,</span>
+    <span class="s2">"AtCoder"</span><span class="p">:</span> <span class="s2">"atcoder.jp"</span><span class="p">,</span>
 <span class="p">}</span>
 
 
@@ -307,9 +307,9 @@
     <span class="n">data</span> <span class="o">=</span> <span class="n">platform_db</span><span class="o">.</span><span class="n">load</span><span class="p">(</span><span class="n">DB_COOKIES_ID</span><span class="o">.</span><span class="n">cookies</span><span class="p">)</span> <span class="ow">or</span> <span class="p">{}</span>
     <span class="k">if</span> <span class="n">account</span> <span class="ow">in</span> <span class="n">data</span><span class="p">:</span>
       <span class="c1"># 必须带上 domain/path，否则会与服务器下发的新 cookie 形成同名重复，导致 CSRF 校验失败</span>
-      <span class="n">domain</span> <span class="o">=</span> <span class="n">COOKIE_DOMAINS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="s1">''</span><span class="p">)</span>
+      <span class="n">domain</span> <span class="o">=</span> <span class="n">COOKIE_DOMAINS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">platform</span><span class="p">,</span> <span class="s2">""</span><span class="p">)</span>
       <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">data</span><span class="p">[</span><span class="n">account</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
-        <span class="n">http_util</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span><span class="n">create_cookie</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s1">'/'</span><span class="p">))</span>
+        <span class="n">http_util</span><span class="o">.</span><span class="n">cookies</span><span class="o">.</span><span class="n">set_cookie</span><span class="p">(</span><span class="n">create_cookie</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="n">name</span><span class="p">,</span> <span class="n">value</span><span class="o">=</span><span class="n">value</span><span class="p">,</span> <span class="n">domain</span><span class="o">=</span><span class="n">domain</span><span class="p">,</span> <span class="n">path</span><span class="o">=</span><span class="s2">"/"</span><span class="p">))</span>
       <span class="k">return</span> <span class="kc">True</span>
     <span class="k">return</span> <span class="kc">False</span></div>
 </div>
@@ -347,8 +347,8 @@
     </aside>
   </div>
 </div><script src="../../../_static/documentation_options.js?v=426446dc"></script>
-    <script src="../../../_static/doctools.js?v=9bcbadda"></script>
-    <script src="../../../_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="../../../_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="../../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../../_static/scripts/furo.js?v=46bd48cc"></script>
     </body>
 </html>

@@ -9,13 +9,13 @@ oi\_cli2.abstract.HtmlTagAbstract module
 
 .. automodule:: oi_cli2.abstract.HtmlTagAbstract
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: oi_cli2.abstract
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:

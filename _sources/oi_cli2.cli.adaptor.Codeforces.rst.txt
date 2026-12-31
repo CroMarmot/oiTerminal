@@ -9,37 +9,37 @@ oi\_cli2.cli.adaptor.Codeforces.Codeforces module
 
 .. automodule:: oi_cli2.cli.adaptor.Codeforces.Codeforces
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor module
 --------------------------------------------------------
 
 .. automodule:: oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.cli.adaptor.Codeforces.contestList module
 --------------------------------------------------
 
 .. automodule:: oi_cli2.cli.adaptor.Codeforces.contestList
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.cli.adaptor.Codeforces.standing module
 -----------------------------------------------
 
 .. automodule:: oi_cli2.cli.adaptor.Codeforces.standing
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: oi_cli2.cli.adaptor.Codeforces
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:

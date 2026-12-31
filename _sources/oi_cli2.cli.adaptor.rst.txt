@@ -17,29 +17,29 @@ oi\_cli2.cli.adaptor.AtCoderAdaptor module
 
 .. automodule:: oi_cli2.cli.adaptor.AtCoderAdaptor
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.cli.adaptor.AtCoder\_printList module
 ----------------------------------------------
 
 .. automodule:: oi_cli2.cli.adaptor.AtCoder_printList
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 oi\_cli2.cli.adaptor.ojman module
 ---------------------------------
 
 .. automodule:: oi_cli2.cli.adaptor.ojman
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
 
 Module contents
 ---------------
 
 .. automodule:: oi_cli2.cli.adaptor
    :members:
-   :undoc-members:
    :show-inheritance:
+   :undoc-members:
