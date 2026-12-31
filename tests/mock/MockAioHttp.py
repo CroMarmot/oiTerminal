@@ -2,7 +2,7 @@ from collections.abc import AsyncIterator, Callable
 from typing import Any
 
 import aiohttp
-from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+from codeforces_core.interfaces.aiohttp_helper import AioHttpHelperInterface
 
 from tests.mock.MockHttpUtil import MockHttpUtil
 
@@ -16,12 +16,20 @@ class MockAioHttp(AioHttpHelperInterface):
   def create_form(self, form_data: dict[str, Any]) -> aiohttp.FormData:
     return aiohttp.FormData()
 
-  async def async_get(self, url: str, **kwargs: object) -> str:
+  async def async_get(self,
+                      url: str,
+                      headers: dict[str, str] | None = None,
+                      csrf: bool = False) -> str:
     if not url.startswith("http"):
       url = self.host + url
-    return self.inner.get(url=url, **kwargs).text
+    return self.inner.get(url=url).text
 
-  async def async_post(self, url: str, data: Any, **kwargs: object) -> str:
+  async def async_post(self,
+                       url: str,
+                       data: aiohttp.FormData | dict[str, str],
+                       headers: dict[str, str] | None = None,
+                       csrf: bool = False,
+                       **kwargs: object) -> str:
     if not url.startswith("http"):
       url = self.host + url
     return self.inner.post(url=url, data=data, **kwargs).text

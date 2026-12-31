@@ -10,7 +10,7 @@ from codeforces_core.contest_meta import ProblemMeta as InnerProblemMeta
 from codeforces_core.contest_meta import async_contest_meta
 from codeforces_core.contest_register import RegisterResultMsg, async_register
 from codeforces_core.contest_standing import async_friends_standing
-from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+from codeforces_core.interfaces.aiohttp_helper import AioHttpHelperInterface
 from codeforces_core.language import async_language
 from codeforces_core.problem import async_problem
 from codeforces_core.submit import (
@@ -320,7 +320,7 @@ class Codeforces(BaseOj):
       )
 
     # TODO visit page without ws first
-    results = await async_fetch_submission_page(http=self.http, problem_url=problem_url, logger=self.api_sub_logger)
+    results = await async_fetch_submission_page(http=self.http, problem_url=problem_url)
     fix_submit_id = ""
     if len(results) > 0:
       result = page_result_transform(results[0])

@@ -3735,7 +3735,7 @@ wheels = [
 
 [[package]]
 name = "yxr-codeforces-core"
-version = "0.0.3.3"
+version = "0.0.4.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -3747,14 +3747,14 @@ dependencies = [
     { name = "requests" },
     { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/60/5f/89ff3d9e347763a195a9de55cec4143c0ad02d2d823776c8aa839ea4e113/yxr_codeforces_core-0.0.3.3.tar.gz", hash = "sha256:ecaa7e84a992a973f550e65fbb39735ce567d4c6fa189fb8b66334b5e28c326c", size = 20142 }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/d9/1d7ba53c3da5f5f8eca2139ca62d910868cde45886e95c18a19c325afbbb/yxr_codeforces_core-0.0.4.0.tar.gz", hash = "sha256:79610e79d388b24d295fbcc0699fe0cc40492e599832b209dac7ca5b9aaf0c2a", size = 22702 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/81/1b/be259fbce8c773f4b914eb46a3c4e579c6f3a48a763294e79faafb3a4db7/yxr_codeforces_core-0.0.3.3-py3-none-any.whl", hash = "sha256:9b09eace06603751a8132344a11dd4b5fc291b576c59d489f6dea8219cbf17cd", size = 30053 },
+    { url = "https://files.pythonhosted.org/packages/bc/0b/bf344904fb556a3a7de2de20889c2d3ccd8f57de0a483199627c7e8e7d81/yxr_codeforces_core-0.0.4.0-py3-none-any.whl", hash = "sha256:b698d77880a1e7a81ab0ae63b5ce285a770084fd80e673a4159027ee08208e05", size = 32844 },
 ]
 
 [[package]]
 name = "yxr-oi-cli"
-version = "0.3.0.1"
+version = "0.3.0.2"
 source = { editable = "." }
 dependencies = [
     { name = "beautifulsoup4" },
@@ -3806,7 +3806,7 @@ requires-dist = [
     { name = "rich", specifier = ">=11.0.0" },
     { name = "soupsieve", specifier = ">=4.0.0" },
     { name = "yxr-atcoder-core", specifier = "==0.0.4.1", index = "https://pypi.org/simple" },
-    { name = "yxr-codeforces-core", specifier = "==0.0.3.3", index = "https://pypi.org/simple" },
+    { name = "yxr-codeforces-core", specifier = "==0.0.4.0", index = "https://pypi.org/simple" },
 ]
 
 [package.metadata.requires-dev]

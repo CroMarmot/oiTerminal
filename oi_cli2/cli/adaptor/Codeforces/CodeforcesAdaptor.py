@@ -85,8 +85,11 @@ class CodeforcesHttpHelper(HttpHelper):
 
   def __init__(self,
                bypass_url: str | None = None,
-               **kwargs: object) -> None:
-    super().__init__(**kwargs)
+               *,
+               cookie_jar_path: str,
+               token_path: str,
+               logger: logging.Logger) -> None:
+    super().__init__(cookie_jar_path=cookie_jar_path, token_path=token_path, logger=logger)
     self._bypass_url = bypass_url.rstrip("/") if bypass_url else None
     self._hostname = CF_HOST.split("://", 1)[-1]
     self.cloudflare_blocked = False
