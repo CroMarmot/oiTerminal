@@ -16,12 +16,10 @@ A simple personal use command line tool for Codeforces and AtCoder
 
    usage0.3/index
    dev/index
-   modules
 
 
 Indices and tables
 ==================
 
 * :ref:`genindex`
-* :ref:`modindex`
 * :ref:`search`

@@ -41,7 +41,7 @@ release = __version__
 # Add any Sphinx extension module names here, as strings. They can be
 # extensions coming with Sphinx (named 'sphinx.ext.*') or your custom
 # ones.
-extensions = ["sphinx.ext.autodoc","sphinx.ext.todo","sphinx.ext.viewcode","sphinx.ext.coverage","sphinx.ext.doctest","sphinx.ext.autosectionlabel","sphinx.ext.autosummary"]
+extensions = ["sphinx.ext.todo", "sphinx.ext.autosectionlabel"]
 autosectionlabel_prefix_document = True
 
 # Add any paths that contain templates here, relative to this directory.
@@ -59,6 +59,10 @@ exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "tests", "testlogin", "s
 # a list of builtin themes.
 #
 html_theme = "furo" # 'alabaster'
+
+# 不输出 _sources 目录及页面源码链接
+html_copy_source = False
+html_show_sourcelink = False
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
