@@ -12,20 +12,20 @@ timeFmt = "%b/%d/%Y %H:%M"
 def min2str(min: int) -> str:
 
   # prefix0
-  _ = lambda v: f'0{v}'[-2:]
+  _ = lambda v: f"0{v}"[-2:]
 
   if min <= 60:
     return _(min)
   if min <= 24 * 60:
-    return f'{_(min//60)}:{_(min%60)}'
-  return f'{min//60//24} day {_((min//60)%24)}:{_(min%60)}'
+    return f"{_(min//60)}:{_(min%60)}"
+  return f"{min//60//24} day {_((min//60)%24)}:{_(min%60)}"
 
 
 def full_url(url: str) -> str:
-  return ('https://atcoder.jp' + url) if url.startswith('/') else url
+  return ("https://atcoder.jp" + url) if url.startswith("/") else url
 
 
-def printData(cl: ContestListPage):
+def printData(cl: ContestListPage) -> None:
   # print(html)
   cur = cl.up_comming
   his = cl.recent
@@ -48,7 +48,7 @@ def printData(cl: ContestListPage):
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
         startTime.strftime(timeFmt),
-        str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else 'Started',
+        str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else "Started",
         min2str(item.duration),  # tds[3].get_text().strip(),
         full_url(item.url),  # tds[5].get_text().strip(),
     )

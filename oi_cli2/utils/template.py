@@ -9,10 +9,10 @@ from oi_cli2.utils.consts.ids import Ids
 
 class TemplateManager:
 
-  def __init__(self, db: PlatformJsonDB, platform: str = ''):
+  def __init__(self, db: PlatformJsonDB, platform: str = ""):
     self.db = db
     self.platform = platform
-    self.keys = ['platform', 'alias', 'path', 'compilation', 'execute', 'clean', 'default']
+    self.keys = ["platform", "alias", "path", "compilation", "execute", "clean", "default"]
 
   def _normalize_path(self, path: str) -> str:
     """将 oi 目录内的绝对路径转换为相对根目录的路径，避免配置绑定本机路径"""
@@ -47,7 +47,7 @@ class TemplateManager:
     temp_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.alias))
     return temp_list
 
-  def alias_exist(self, temps: List[Template], platform: str, alias: str):
+  def alias_exist(self, temps: List[Template], platform: str, alias: str) -> bool:
     return self.find_alias(temps=temps, platform=platform, alias=alias) != -1
 
   def find_alias(self, temps: List[Template], platform: str, alias: str) -> int:
@@ -65,7 +65,7 @@ class TemplateManager:
 
   def get_default(self) -> Optional[Template]:
     if not self.platform:
-      logging.error('Please set platform first or using get_platform_default()')
+      logging.error("Please set platform first or using get_platform_default()")
       return None
     temps: List[Template] = self._get_platform_list(self.platform)
     for i in range(len(temps)):
@@ -85,7 +85,7 @@ class TemplateManager:
     assert False
     pass
     if not self.platform:
-      logging.error('Please set platform first or using get_platform_default()')
+      logging.error("Please set platform first or using get_platform_default()")
       return None
     temps: List[Template] = self._get_platform_list(self.platform)
     for i in range(len(temps)):
@@ -93,7 +93,7 @@ class TemplateManager:
         return temps[i]
     return None
 
-  def set_temps_default(self, temps: List[Template], index: int):
+  def set_temps_default(self, temps: List[Template], index: int) -> None:
     assert 0 <= index < len(temps)
     for i in range(len(temps)):
       if i == index:
@@ -101,7 +101,7 @@ class TemplateManager:
       elif temps[i].platform == temps[index].platform:
         temps[i].default = False
 
-  def set_default(self, index: int):
+  def set_default(self, index: int) -> None:
     temps: List[Template] = self._get_template_list()
     assert 0 <= index < len(temps)
     target = temps[index]
@@ -134,10 +134,11 @@ class TemplateManager:
     return True
 
   # set default if no platform there
-  def add_template(self, platform, alias, path, compilation, execute, uplang) -> None:
+  def add_template(self, platform: str, alias: str, path: str, compilation: str, execute: str,
+                   uplang: str) -> None:
     temps: List[Template] = self._get_platform_list(platform)
     if self.find_alias(temps, platform, alias) != -1:
-      raise Exception('Duplicate alias')
+      raise Exception("Duplicate alias")
 
     is_default = True
     for item in temps:
@@ -161,37 +162,37 @@ class TemplateManager:
     platform_temps = self._get_platform_list(target.platform)
     platform_index = self.find_alias(platform_temps, target.platform, target.alias)
     assert platform_index != -1
-    if field == 'path':
+    if field == "path":
       value = self._normalize_path(value)
     setattr(platform_temps[platform_index], field, value)
     self._set_platform_list(target.platform, platform_temps)
 
-  def modify_alias(self, index: int, value: str):
+  def modify_alias(self, index: int, value: str) -> None:
     temps: List[Template] = self._get_template_list()
     assert 0 <= index < len(temps)
     if self.alias_exist(temps, temps[index].platform, value):
-      raise Exception('Duplicate alias')
-    self._update_field_by_index(index, 'alias', value)
+      raise Exception("Duplicate alias")
+    self._update_field_by_index(index, "alias", value)
 
-  def modify_path(self, index: int, value: str):
-    self._update_field_by_index(index, 'path', value)
+  def modify_path(self, index: int, value: str) -> None:
+    self._update_field_by_index(index, "path", value)
 
-  def modify_compilation(self, index: int, value: str):
-    self._update_field_by_index(index, 'compilation', value)
+  def modify_compilation(self, index: int, value: str) -> None:
+    self._update_field_by_index(index, "compilation", value)
 
-  def modify_execute(self, index: int, value: str):
-    self._update_field_by_index(index, 'execute', value)
+  def modify_execute(self, index: int, value: str) -> None:
+    self._update_field_by_index(index, "execute", value)
 
-  def modify_clean(self, index: int, value: str):
-    self._update_field_by_index(index, 'clean', value)
+  def modify_clean(self, index: int, value: str) -> None:
+    self._update_field_by_index(index, "clean", value)
 
   # update
-  def update_template(self, platform, alias: str, newalias: str, path: str, compilation: str, execute: str, uplang: str,
-                      default: bool):
+  def update_template(self, platform: str, alias: str, newalias: str, path: str, compilation: str, execute: str,
+                      uplang: str, default: bool) -> None:
     temps: List[Template] = self._get_platform_list(platform)
     idx = self.find_alias(temps, platform, alias)
     if idx == -1:
-      raise Exception('Template Not Exist')
+      raise Exception("Template Not Exist")
 
     if default:
       self.set_temps_default(temps, idx)

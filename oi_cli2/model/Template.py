@@ -1,3 +1,6 @@
+from typing import Any, Dict, Self
+
+
 class Template:
   platform: str
   alias: str
@@ -10,17 +13,18 @@ class Template:
   uplang: str
 
   def __init__(self):
-    self.platform = ''
-    self.alias = ''
-    self.path = ''
-    self.compilation = ''
-    self.execute = ''
-    self.clean = ''  # deperated
-    self.uplang = ''
+    self.platform = ""
+    self.alias = ""
+    self.path = ""
+    self.compilation = ""
+    self.execute = ""
+    self.clean = ""  # deperated
+    self.uplang = ""
     self.default = False
 
   # TODO 改成非 class 的 struct
-  def initial(self, platform, alias, path, compilation, execute, uplang, default=False):
+  def initial(self, platform: str, alias: str, path: str, compilation: str, execute: str, uplang: str,
+              default: bool = False) -> Self:
     self.platform = platform
     self.alias = alias
     self.path = path
@@ -31,12 +35,12 @@ class Template:
     self.default = default
     return self
 
-  def dict_init(self, d):
-    for key in ['platform', 'alias', 'path', 'compilation', 'execute', 'uplang']:
+  def dict_init(self, d: Dict[str, Any]) -> Self:
+    for key in ["platform", "alias", "path", "compilation", "execute", "uplang"]:
       if key not in d:
-        d[key] = ''
+        d[key] = ""
     self.__dict__ = d
-    if not hasattr(self, 'default'):
+    if not hasattr(self, "default"):
       self.default = False
     return self
 

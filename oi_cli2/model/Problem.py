@@ -7,9 +7,9 @@ from oi_cli2.model.TestCase import TestCase
 class Problem:
 
   class Status(Enum):
-    AC = 'AC'
-    FAILED = 'FAILED'
-    NOTVIS = 'NOTVIS'
+    AC = "AC"
+    FAILED = "FAILED"
+    NOTVIS = "NOTVIS"
 
   title: str
   status: Status
@@ -18,12 +18,12 @@ class Problem:
   def __init__(self,
                pid: str,
                oj: str,
-               description: str = '',
+               description: str = "",
                test_cases: List[TestCase] = None,
-               time_limit: str = '',
-               mem_limit: str = '',
-               url: str = '',
-               html: str = ''):
+               time_limit: str = "",
+               mem_limit: str = "",
+               url: str = "",
+               html: str = ""):
     self.id: str = pid
     self.oj: str = oj
     self.description: str = description

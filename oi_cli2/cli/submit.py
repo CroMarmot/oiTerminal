@@ -24,7 +24,7 @@ from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
-console = Console(color_system='256', style=None)
+console = Console(color_system="256", style=None)
 
 
 def generate_submission_table(res: SubmissionResult) -> Table:
@@ -71,7 +71,7 @@ def submit_parser() -> Tuple[str, str, str, Account, str, str]:
   _, fetched_dir, _ = config_folder.resolve_problem_dirs()
   state_file = fetched_dir / LAYOUT.state_file
   if not state_file.is_file():
-    raise Exception(f'STATE_FILE [{state_file}] NOT EXIST!')
+    raise Exception(f"STATE_FILE [{state_file}] NOT EXIST!")
   state_oj = FolderState()
   with state_file.open() as f:
     state_oj.__dict__ = json.load(f)
@@ -82,9 +82,9 @@ def submit_parser() -> Tuple[str, str, str, Account, str, str]:
   template = tm.get_template_by_name(state_oj.oj, state_oj.template_alias)
 
   if template is None:
-    raise Exception(f'Template not found by [{state_oj.oj},{state_oj.template_alias}]')
+    raise Exception(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
   source_file_name = Path(template.path).name
-  code_file = Path('.') / source_file_name
+  code_file = Path(".") / source_file_name
   if not code_file.is_file():
     raise Exception(f"code_file [{code_file}] NOT EXIST!")
 
@@ -116,7 +116,7 @@ def submit_command() -> None:
       raise e
 
     if not oj.submit_code(problem_url=problem_url, language_id=up_lang, code_path=code_path):
-      raise Exception(f'submit failed, account={account.account}')
+      raise Exception(f"submit failed, account={account.account}")
     console.print("[green]Submitted")
     watch_result(oj, problem_url)
   except KeyboardInterrupt:

@@ -1,4 +1,4 @@
-def test_valid_account():
+def test_valid_account() -> None:
   return
 
   # ctx = namedtuple("obj", {})

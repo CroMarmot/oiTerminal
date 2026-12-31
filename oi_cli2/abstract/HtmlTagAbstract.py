@@ -20,11 +20,11 @@ class HtmlTagAbstract(object):
         ANCHOR = 'vj-anchor'
 
         """
-    TITLE = 'vj-title'
-    CONTENT = 'vj-content'
-    IMAGE = 'vj-image'
-    FILE = 'vj-file'
-    ANCHOR = 'vj-anchor'
+    TITLE = "vj-title"
+    CONTENT = "vj-content"
+    IMAGE = "vj-image"
+    FILE = "vj-file"
+    ANCHOR = "vj-anchor"
 
   class TagStyle(Enum):
     """

@@ -12,20 +12,20 @@ from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.consts.ids import DB_COOKIES_ID
 from oi_cli2.utils.db import PlatformJsonDB
 
-console = Console(color_system='256', style=None)
+console = Console(color_system="256", style=None)
 
 
 @click.group()
 @click.pass_context
-def account(ctx):
+def account(ctx: click.Context) -> None:
   """Manage accounts"""
   from oi_cli2.utils.Provider2 import Provider2
   ctx.obj[DI_PROVIDER] = Provider2()
 
 
-@account.command(name='list')
+@account.command(name="list")
 @click.pass_context
-def list_command(ctx) -> None:
+def list_command(ctx: click.Context) -> None:
   """List all account"""
   provider = ctx.obj[DI_PROVIDER]
   am: AccountManager = provider.get(DI_ACCMAN)
@@ -33,10 +33,10 @@ def list_command(ctx) -> None:
   for i in range(len(acc_list)):
     if i == 0 or acc_list[i].platform != acc_list[i - 1].platform:
       print(acc_list[i].platform)
-    mark = ' '
+    mark = " "
     if acc_list[i].default:
-      mark = '*'
-    print(f'  {mark} {acc_list[i].account}')
+      mark = "*"
+    print(f"  {mark} {acc_list[i].account}")
   if len(acc_list) == 0:
     print("Account List is empty.")
 
@@ -44,9 +44,9 @@ def list_command(ctx) -> None:
 @account.command()
 @click.argument("platform")
 @click.argument("account")
-@click.option("-d", "--default", "default_", is_flag=True, help='Set account as default account in the oj platform.')
+@click.option("-d", "--default", "default_", is_flag=True, help="Set account as default account in the oj platform.")
 @click.pass_context
-def new(ctx, platform, account, default_) -> None:
+def new(ctx: click.Context, platform: str, account: str, default_: bool) -> None:
   """Create new account
 
 
@@ -59,9 +59,9 @@ def new(ctx, platform, account, default_) -> None:
   am: AccountManager = provider.get(DI_ACCMAN)
   password = getpass.getpass("Password:")
   if not am.new(platform=platform, account=account, password=password, default=default_):
-    logger.error('New Account Failed.')
+    logger.error("New Account Failed.")
   else:
-    logger.info('Success')
+    logger.info("Success")
 
   # TODO support password in arg???
 
@@ -69,9 +69,9 @@ def new(ctx, platform, account, default_) -> None:
 @account.command()
 @click.argument("platform")
 @click.argument("account")
-@click.option("-d", "--default", "default_", is_flag=True, help='Set account as default account in the oj platform.')
+@click.option("-d", "--default", "default_", is_flag=True, help="Set account as default account in the oj platform.")
 @click.pass_context
-def modify(ctx, platform, account, default_):
+def modify(ctx: click.Context, platform: str, account: str, default_: bool) -> None:
   """Modify a specific account password or default status
 
 
@@ -85,16 +85,16 @@ def modify(ctx, platform, account, default_):
   password = getpass.getpass("Password:")
 
   if not am.modify(platform=platform, account=account, password=password, default=default_):
-    logger.error('Modify Account Failed.')
+    logger.error("Modify Account Failed.")
   else:
-    logger.info('Success Modify')
+    logger.info("Success Modify")
 
 
 @account.command()
 @click.argument("platform")
 @click.argument("account")
 @click.pass_context
-def delete(ctx, platform, account) -> bool:
+def delete(ctx: click.Context, platform: str, account: str) -> bool:
   """Delete a specific account
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -116,7 +116,7 @@ def delete(ctx, platform, account) -> bool:
 @click.argument("platform")
 @click.argument("account")
 @click.pass_context
-def cookie(ctx, platform: str, account: str) -> None:
+def cookie(ctx: click.Context, platform: str, account: str) -> None:
   """Update login cookie for an account
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -129,21 +129,21 @@ def cookie(ctx, platform: str, account: str) -> None:
   am: AccountManager = provider.get(DI_ACCMAN)
   acc = am.get_account(platform=platform, account=account)
   if acc is None:
-    console.print(f'[red bold]Account [{account}] not found')
+    console.print(f"[red bold]Account [{account}] not found")
     return
   raw = getpass.getpass("Cookie:")
   cookies = {}
-  for part in raw.split(';'):
+  for part in raw.split(";"):
     part = part.strip()
     if not part:
       continue
-    if '=' not in part:
-      console.print('[red bold]Invalid cookie format, expected name=value')
+    if "=" not in part:
+      console.print("[red bold]Invalid cookie format, expected name=value")
       return
-    name, value = part.split('=', 1)
+    name, value = part.split("=", 1)
     cookies[name.strip()] = value.strip()
   if not cookies:
-    console.print('[red bold]No cookie provided')
+    console.print("[red bold]No cookie provided")
     return
   db: PlatformJsonDB = provider.get(DI_DB_COOKIES)
   platform_db = db.for_platform(platform)
@@ -157,7 +157,7 @@ def cookie(ctx, platform: str, account: str) -> None:
 @click.argument("platform")
 @click.argument("account", required=False)
 @click.pass_context
-def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
+def valid_account(ctx: click.Context, platform: str, account: Optional[str]) -> bool:
   """Test account login
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -166,19 +166,19 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
   """
   provider = ctx.obj[DI_PROVIDER]
   logger: logging.Logger = provider.get(DI_LOGGER)
-  logger.debug(f'platform:{platform}')
+  logger.debug(f"platform:{platform}")
   am: AccountManager = provider.get(DI_ACCMAN)
   if account is None:
     try:
       acc = am.get_default_account(platform=platform)
     except Exception as e:
-      console.print(f'[red bold]{e}')
+      console.print(f"[red bold]{e}")
       return False
-    console.print(f'No account specified, using default account [{acc.account}]')
+    console.print(f"No account specified, using default account [{acc.account}]")
   else:
     acc = am.get_account(platform=platform, account=account)
     if acc is None:
-      console.print(f'[red bold]Account [{account}] not found')
+      console.print(f"[red bold]Account [{account}] not found")
       return False
 
   try:
@@ -191,14 +191,14 @@ def valid_account(ctx, platform: str, account: Optional[str]) -> bool:
   if ok:
     console.print(f"[green bold]Successful login.")
   else:
-    reason = getattr(oj, 'login_fail_reason', None)
-    if reason == 'cloudflare':
+    reason = getattr(oj, "login_fail_reason", None)
+    if reason == "cloudflare":
       console.print("[red bold]Login failed: blocked by Cloudflare.")
       console.print("[yellow]See the docs for Cloudflare bypass:")
       console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
-    elif reason == 'invalid_credentials':
+    elif reason == "invalid_credentials":
       console.print("[red bold]Login failed: Codeforces rejected the account or password.")
-    elif platform == 'AtCoder':
+    elif platform == "AtCoder":
       console.print(f"[red bold]Login failed.")
       console.print("[yellow]AtCoder login is protected by Cloudflare Turnstile; login at atcoder.jp in browser and update cookie:")
       console.print(f"[yellow]  oi config account cookie {platform} {acc.account}")

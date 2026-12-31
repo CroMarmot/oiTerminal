@@ -11,7 +11,7 @@ import threading
 import time
 from urllib.parse import urljoin, urlparse
 from requests.exceptions import ReadTimeout, ConnectTimeout
-from typing import Callable, List, Optional, Tuple
+from typing import Any, Callable, List, Optional, Tuple
 import click
 from rich.live import Live
 from rich.table import Table
@@ -24,6 +24,7 @@ from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_TEMPMAN
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.ProblemMeta import E_STATUS, ProblemMeta
+from oi_cli2.model.Template import Template
 from oi_cli2.model.TestCase import TestCase
 
 from oi_cli2.utils.FileUtil import FileUtil
@@ -38,19 +39,19 @@ from oi_cli2.utils.settings import LAYOUT
 # file_util can be any thing , everything is file
 from oi_cli2.utils.template import TemplateManager
 
-console = Console(color_system='256', style=None)
-logger = logging.getLogger(APP_NAME+'.contest')
+console = Console(color_system="256", style=None)
+logger = logging.getLogger(APP_NAME+".contest")
 
 
 def resolve_contest_target(platform: Optional[str], contestid: Optional[str]) -> Tuple[str, str]:
   if platform is not None:
     if not contestid:
-      raise click.UsageError('CONTESTID is required when PLATFORM is provided')
+      raise click.UsageError("CONTESTID is required when PLATFORM is provided")
     return platform, contestid
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   resolved = config_folder.resolve_contest_from_cwd()
   if resolved is None:
-    raise click.UsageError('PLATFORM and CONTESTID are required outside a generated contest folder')
+    raise click.UsageError("PLATFORM and CONTESTID are required outside a generated contest folder")
   return resolved
 
 class VisitStatus(Enum):
@@ -68,14 +69,14 @@ visitedTextMap = {
 }
 
 
-def all_visit(result) -> bool:
+def all_visit(result: List[List[Any]]) -> bool:
   for v in result:
     if v[1] == VisitStatus.BEFORE:
       return False
   return True
 
 
-def generate_table(result) -> Table:
+def generate_table(result: List[List[Any]]) -> Table:
   """Generate new table."""
   table = Table()
   table.add_column("Problem", width=10)
@@ -92,7 +93,8 @@ def generate_table(result) -> Table:
 
 
 # TODO support by problem id
-async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: BaseOj, updater:Callable[[],None]):
+async def create_problem(data: List[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,
+                         updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
   timeOutRetry = 3
@@ -111,8 +113,8 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
       fetched_dir.mkdir(parents=True, exist_ok=True)
 
       for i in range(len(test_cases)):
-        file_util.write(fetched_dir / f'{LAYOUT.in_prefix}{i}', test_cases[i].in_data)
-        file_util.write(fetched_dir / f'{LAYOUT.out_prefix}{i}', test_cases[i].out_data)
+        file_util.write(fetched_dir / f"{LAYOUT.in_prefix}{i}", test_cases[i].in_data)
+        file_util.write(fetched_dir / f"{LAYOUT.out_prefix}{i}", test_cases[i].out_data)
 
       # if code file exist not cover code
       template_dest = code_dir / Path(template.path).name
@@ -128,14 +130,14 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
                                  problem_url=pm.url,
                                  template_alias=template.alias,
                                  up_lang=template.uplang)  # TODO get data from analyzer
-      logger.debug(f'create folder_state {folder_state}')
+      logger.debug(f"create folder_state {folder_state}")
       with open(fetched_dir / LAYOUT.state_file, "w") as statejson:
         json.dump(folder_state.__dict__, statejson)
       data[2] = True
       updater()
       return True
     except (ReadTimeout, ConnectTimeout) as e:
-      logger.info(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+      logger.info(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
       if timeOutRetry == 0:
         data[1] = VisitStatus.TIMEOUT
         updater()
@@ -151,27 +153,27 @@ async def create_problem(data, pm: ProblemMeta, contest_id: str, template, oj: B
   return False
 
 
-async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
+async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]) -> Optional[Path]:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
   if template is None:
-    logger.error(type(oj).__name__ + ' has no default template, run `oi config template` first')
+    logger.error(type(oj).__name__ + " has no default template, run `oi config template` first")
     return None
 
-  def save_status(result) -> None:
+  def save_status(result: List[List[Any]]) -> None:
     problems_status = {}
     for pid, visit, parsed in result:
       if visit == VisitStatus.SUCCESS and parsed:
-        problems_status[pid] = 'ok'
+        problems_status[pid] = "ok"
       elif visit == VisitStatus.TIMEOUT:
-        problems_status[pid] = 'timeout'
+        problems_status[pid] = "timeout"
       else:
-        problems_status[pid] = 'failed'
+        problems_status[pid] = "failed"
     try:
       save_fetch_status(config_folder, type(oj).__name__, contest_id, problems_status)
     except Exception as e:
-      logger.error(f'Failed to save fetch status: {e}')
+      logger.error(f"Failed to save fetch status: {e}")
 
   async def sync_oj():  # use thread
     logger.info("sync oj")
@@ -215,27 +217,27 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]):
     save_status(result)
     return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
-  if oj.__class__.__name__ == 'AtCoder':
+  if oj.__class__.__name__ == "AtCoder":
     return await sync_oj()
-  elif oj.__class__.__name__ == 'Codeforces':
+  elif oj.__class__.__name__ == "Codeforces":
     return await async_oj()
   else:
-    raise Exception(f'Un specific oj[{oj.__class__.__name__}] sync/async type')
+    raise Exception(f"Un specific oj[{oj.__class__.__name__}] sync/async type")
 
 
 @click.group()
-def contest():
+def contest() -> None:
   """Contest relative(fetch,list,standing,detail)"""
 
 
 @contest.command()
-@click.argument('platform')
-@click.argument('contestid')
-def fetch(platform, contestid) -> None:
+@click.argument("platform")
+@click.argument("contestid")
+def fetch(platform: str, contestid: str) -> None:
   asyncio.run(async_fetch(platform, contestid))
 
 
-async def async_fetch(platform, contestid) -> None:
+async def async_fetch(platform: str, contestid: str) -> None:
   """Fetch a contest(problems and testcases)
 
   PLATFORM    e.g. AtCoder, Codeforces
@@ -256,11 +258,11 @@ async def async_fetch(platform, contestid) -> None:
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
   if template is None:
-    logger.error(type(oj).__name__ + ' has no default template, run `oi config template` first')
+    logger.error(type(oj).__name__ + " has no default template, run `oi config template` first")
     return
   template_path = config_folder.resolve_template_path(template.path)
   if not template_path.is_file():
-    logger.error(f'Template file not found: {template_path}')
+    logger.error(f"Template file not found: {template_path}")
     return
   LanguageManager(config_folder, logger).validate(
       platform=type(oj).__name__, lang_id=template.uplang, source=f"template '{template.alias}'")
@@ -269,7 +271,7 @@ async def async_fetch(platform, contestid) -> None:
   try:
     problems = (await oj.async_get_contest_meta(contestid)).problems
   except (ReadTimeout, ConnectTimeout) as e:
-    logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+    logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
     return
   except Exception as e:
     logger.exception(e)
@@ -284,9 +286,9 @@ async def async_fetch(platform, contestid) -> None:
   await oj.deinit()
 
 
-@contest.command(name='list')
-@click.argument('platform')
-def list_command(platform: str):
+@contest.command(name="list")
+@click.argument("platform")
+def list_command(platform: str) -> None:
   """list passed and recent contest
 
   PLATFORM    e.g. AtCoder, Codeforces
@@ -305,8 +307,8 @@ def list_command(platform: str):
 
 
 @contest.command()
-@click.argument('platform', required=False)
-@click.argument('contestid', required=False)
+@click.argument("platform", required=False)
+@click.argument("contestid", required=False)
 def detail(platform: Optional[str], contestid: Optional[str]) -> None:
   """Display problem set and your submit status of a specific contest"
 
@@ -327,7 +329,7 @@ def detail(platform: Optional[str], contestid: Optional[str]) -> None:
 
   cm = oj.get_contest_meta(contestid)
   parsed = urlparse(oj.cid2url(contestid))
-  origin = f'{parsed.scheme}://{parsed.netloc}/'
+  origin = f"{parsed.scheme}://{parsed.netloc}/"
 
   def full_url(url: str) -> str:
     return urljoin(origin, url) if url else url
@@ -348,8 +350,8 @@ def detail(platform: Optional[str], contestid: Optional[str]) -> None:
     url = full_url(o.url)
     table.add_row(o.id,
                   f"{o.name}\n{url}",
-                  f'{o.time_limit_msec / 1000:g}s',
-                  f'{o.memory_limit_kb / 1000:g}mb',
+                  f"{o.time_limit_msec / 1000:g}s",
+                  f"{o.memory_limit_kb / 1000:g}mb",
                   o.passed,
                   style=style)
 
@@ -358,8 +360,8 @@ def detail(platform: Optional[str], contestid: Optional[str]) -> None:
 
 
 @contest.command()
-@click.argument('platform', required=False)
-@click.argument('contestid', required=False)
+@click.argument("platform", required=False)
+@click.argument("contestid", required=False)
 def standing(platform: Optional[str], contestid: Optional[str]) -> None:
   """Display your friends standing of a specific contest"
 
@@ -381,7 +383,7 @@ def standing(platform: Optional[str], contestid: Optional[str]) -> None:
   try:
     oj.print_friends_standing(cid=contestid)
   except Exception as e:
-    if getattr(getattr(oj, 'http', None), 'cloudflare_blocked', False):
+    if getattr(getattr(oj, "http", None), "cloudflare_blocked", False):
       logger.debug(e)
       console.print("[red bold]Failed: blocked by Cloudflare.")
       console.print("[yellow]See the docs for Cloudflare bypass:")
@@ -391,20 +393,20 @@ def standing(platform: Optional[str], contestid: Optional[str]) -> None:
       console.print(f"[red bold]Failed: {e}")
 
 
-@contest.command(name='open')
-@click.argument('platform', required=False)
-@click.argument('contestid', required=False)
+@contest.command(name="open")
+@click.argument("platform", required=False)
+@click.argument("contestid", required=False)
 def open_browser(platform: Optional[str], contestid: Optional[str]) -> None:
   platform, contestid = resolve_contest_target(platform, contestid)
 
   def open_url_with_default_browser(url: str) -> None:
-    if sys.platform == 'win32':
+    if sys.platform == "win32":
       os.startfile(url)
-    elif sys.platform == 'darwin':
-      subprocess.Popen(['open', url])
+    elif sys.platform == "darwin":
+      subprocess.Popen(["open", url])
     else:
       try:
-        subprocess.Popen(['xdg-open', url])
+        subprocess.Popen(["xdg-open", url])
       except OSError:
         print("Please open a browser on: " + url)
 
@@ -422,9 +424,9 @@ def open_browser(platform: Optional[str], contestid: Optional[str]) -> None:
 
 
 @contest.command()
-@click.argument('platform')
-@click.argument('contestid')
-def reg(platform, contestid) -> None:
+@click.argument("platform")
+@click.argument("contestid")
+def reg(platform: str, contestid: str) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:

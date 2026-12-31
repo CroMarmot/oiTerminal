@@ -83,9 +83,11 @@ extend-exclude = ["old", "venv", "*migrations*", "docs/_build"]
 select = ["ALL"]
 ignore = [
   "CPY001",  # no copyright headers in source files
+  "D102",    # project does not require public method docstrings
   "D203",    # conflicts with D211
   "D213",    # conflicts with D212
   "COM812",  # conflicts with ruff format
+  "ERA001",  # keep commented-out reference/debug code
   "ISC001",  # conflicts with ruff format
 ]
 

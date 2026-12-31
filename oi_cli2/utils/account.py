@@ -1,5 +1,5 @@
 import logging
-from typing import List, Optional
+from typing import Any, List, Optional
 
 from oi_cli2.model.Account import Account
 # 依赖注入
@@ -11,7 +11,7 @@ from oi_cli2.utils.consts.ids import Ids
 
 class AccountManager:
 
-  def __init__(self, db: PlatformJsonDB, cipher: AESCipher, logger=logging):
+  def __init__(self, db: PlatformJsonDB, cipher: AESCipher, logger: Any = logging):
     self.db = db
     self.cipher = cipher
     self.logger = logger
@@ -38,7 +38,7 @@ class AccountManager:
     self._sort_accounts(acc_list)
     return acc_list
 
-  def set_default(self, index: int):
+  def set_default(self, index: int) -> None:
     accs: List[Account] = self.get_list()
     assert 0 <= index < len(accs)
     target = accs[index]
@@ -55,7 +55,7 @@ class AccountManager:
     for i in range(len(accs)):
       if accs[i].platform == platform and accs[i].default:
         return accs[i]
-    raise Exception(f'Account Not Found in Platform [{platform}]')
+    raise Exception(f"Account Not Found in Platform [{platform}]")
 
   def get_account(self, platform: str, account: str) -> Optional[Account]:
     accs: List[Account] = self._get_account_list(platform)
@@ -65,7 +65,8 @@ class AccountManager:
 
     return None
 
-  def modify(self, platform: str, account: str, password=None, default=None) -> bool:
+  def modify(self, platform: str, account: str, password: Optional[str] = None,
+             default: Optional[bool] = None) -> bool:
     modified = False
     accs: List[Account] = self._get_account_list(platform)
     for item in accs:
@@ -102,7 +103,7 @@ class AccountManager:
 
     return False
 
-  def new(self, platform, account, password, default=False) -> bool:
+  def new(self, platform: str, account: str, password: str, default: bool = False) -> bool:
     accs: List[Account] = self._get_account_list(platform)
     self.logger.debug("platform = %s, account = %s, default = %s", platform, account, default)
     has_default = False

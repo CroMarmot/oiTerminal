@@ -14,7 +14,7 @@ class FetchStatus(BaseModel):
   total: int = 0
   succeeded: int = 0
   problems: Dict[str, str] = Field(default_factory=dict)
-  updated_at: str = ''
+  updated_at: str = ""
 
   @property
   def complete(self) -> bool:
@@ -32,13 +32,13 @@ def save_fetch_status(config_folder: ConfigFolder, platform: str, contest_id: st
       platform=platform,
       contest_id=str(contest_id),
       total=len(problems),
-      succeeded=sum(1 for v in problems.values() if v == 'ok'),
+      succeeded=sum(1 for v in problems.values() if v == "ok"),
       problems=problems,
-      updated_at=datetime.now().isoformat(timespec='seconds'),
+      updated_at=datetime.now().isoformat(timespec="seconds"),
   )
   path = fetch_status_path(config_folder, platform, contest_id)
   path.parent.mkdir(parents=True, exist_ok=True)
-  path.write_text(status.model_dump_json(indent=2), encoding='utf-8')
+  path.write_text(status.model_dump_json(indent=2), encoding="utf-8")
   return status
 
 
@@ -48,7 +48,7 @@ def load_fetch_status(config_folder: ConfigFolder, platform: str,
   if not path.is_file():
     return None
   try:
-    return FetchStatus.model_validate_json(path.read_text(encoding='utf-8'))
+    return FetchStatus.model_validate_json(path.read_text(encoding="utf-8"))
   except Exception:
     return None
 

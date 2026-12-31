@@ -5,7 +5,7 @@ from typing import Union
 PathLike = Union[str, Path]
 
 
-def force_symlink(src: PathLike, dst: PathLike):
+def force_symlink(src: PathLike, dst: PathLike) -> None:
   src_path, dst_path = Path(src), Path(dst)
   try:
     dst_path.symlink_to(src_path)

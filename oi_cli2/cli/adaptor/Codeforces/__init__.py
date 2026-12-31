@@ -1,1 +1,1 @@
-PLATFORMNAME = 'Codeforces'
+PLATFORMNAME = "Codeforces"

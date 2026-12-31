@@ -2,26 +2,27 @@ from typing import List
 
 from oi_cli2.model.Analyze import Analyze
 from oi_cli2.utils.analyze import AnalyzeManager
+from oi_cli2.utils.db import JsonFileDB
 
 # TODO 动态注册不同平台
 
 
-def analyze_list(tm: AnalyzeManager):
+def analyze_list(tm: AnalyzeManager) -> None:
   analyze_list: List[Analyze] = tm.get_list()
   for i in range(len(analyze_list)):
     if i == 0 or analyze_list[i].platform != analyze_list[i - 1].platform:
       print(analyze_list[i].platform)
-    mark = ' '
+    mark = " "
     if analyze_list[i].default:
-      mark = '*'
-    print(f'\t {mark} {analyze_list[i].template_alias} {analyze_list[i].submit_lang}')
+      mark = "*"
+    print(f"\t {mark} {analyze_list[i].template_alias} {analyze_list[i].submit_lang}")
 
   if len(analyze_list) == 0:
     print("Analyze list is empty.")
 
 
-def analyze_new(tm: AnalyzeManager):
-  platforms = ['Codeforces', 'AtCoder']
+def analyze_new(tm: AnalyzeManager) -> None:
+  platforms = ["Codeforces", "AtCoder"]
   for i in range(len(platforms)):
     print(f"{i + 1}) {platforms[i]}")
   try:
@@ -36,26 +37,26 @@ def analyze_new(tm: AnalyzeManager):
     print("input error")
     return
 
-  submit_lang = input('submit_lang:')
-  template_alias = input('template_alias:')
-  class_path = input('class_path:')
+  submit_lang = input("submit_lang:")
+  template_alias = input("template_alias:")
+  class_path = input("class_path:")
 
   tm.add_analyze(platform, submit_lang, template_alias, class_path)
 
 
-def analyze_modify(tm: AnalyzeManager):
+def analyze_modify(tm: AnalyzeManager) -> None:
   analyze_list = tm.get_list()
 
   for i in range(len(analyze_list)):
     if i == 0 or analyze_list[i].platform != analyze_list[i - 1].platform:
       print(analyze_list[i].platform)
-    mark = ' '
+    mark = " "
     item = analyze_list[i]
     if item.default:
-      mark = '*'
-    print(f'\t {mark} {i}) {item.template_alias}')
-    print(f'\t\t submit_lang: {item.submit_lang}')
-    print(f'\t\t class_path:  {item.class_path}')
+      mark = "*"
+    print(f"\t {mark} {i}) {item.template_alias}")
+    print(f"\t\t submit_lang: {item.submit_lang}")
+    print(f"\t\t class_path:  {item.class_path}")
 
   try:
     acc_index = int(input("> "))
@@ -89,7 +90,7 @@ def analyze_modify(tm: AnalyzeManager):
     tm.delete_analyze(acc_index)
 
 
-def analyze(db):
+def analyze(db: JsonFileDB) -> None:
   print("1) Analyze List")
   print("2) New Analyze")
   print("3) Modify Analyze")

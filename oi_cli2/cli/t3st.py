@@ -35,7 +35,7 @@ def tester(
     test_files: List[Path],
     template: Template,
     diff_fn: Callable[[Path, Path, Path], None],
-):
+) -> None:
     """
     all path is abspath
 

@@ -2,15 +2,15 @@ from oi_cli2.utils.template import TemplateManager
 from tests.mock.DB import FakePlatformDB
 
 
-def test_template():
+def test_template() -> None:
   db = FakePlatformDB()
   am = TemplateManager(db)
 
-  platform = 'Codeforces'
-  alias = 'Cf-C++'
-  path = './custom/Main.cpp'
-  compilation = 'g++ -o Main Main.cpp'
-  execute = './Main'
+  platform = "Codeforces"
+  alias = "Cf-C++"
+  path = "./custom/Main.cpp"
+  compilation = "g++ -o Main Main.cpp"
+  execute = "./Main"
   uplang = 54
 
   # default is empty
@@ -27,16 +27,16 @@ def test_template():
 
   try:
     # cannot add same alias in same platform
-    am.add_template(platform, alias, '', '', '', '')
+    am.add_template(platform, alias, "", "", "", "")
     assert False
   except Exception as e:
     pass
 
-  platform1 = 'Codeforces1'
-  alias1 = 'alias1'
+  platform1 = "Codeforces1"
+  alias1 = "alias1"
 
-  am.add_template(platform1, alias, '', '', '', '')
-  am.add_template(platform, alias1, '', '', '', '')
-  am.add_template(platform1, alias1, '', '', '', '')
+  am.add_template(platform1, alias, "", "", "", "")
+  am.add_template(platform, alias1, "", "", "", "")
+  am.add_template(platform1, alias1, "", "", "", "")
 
   assert len(am.get_list()) == 4

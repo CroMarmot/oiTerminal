@@ -1,16 +1,16 @@
 class FakeLogger:
 
-  def warning(self, *args, **kwargs):
+  def warning(self, *args, **kwargs) -> None:
     pass
 
-  def debug(self, *args, **kwargs):
+  def debug(self, *args, **kwargs) -> None:
     pass
 
-  def info(self, *args, **kwargs):
+  def info(self, *args, **kwargs) -> None:
     pass
 
-  def error(self, *args, **kwargs):
+  def error(self, *args, **kwargs) -> None:
     pass
 
-  def exception(self, *args, **kwargs):
+  def exception(self, *args, **kwargs) -> None:
     pass

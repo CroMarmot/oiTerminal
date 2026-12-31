@@ -16,11 +16,11 @@ def diff_result_fn(std_in_file: PathLike, std_out_file: PathLike, user_out_file:
   if diff != 0:
     print(RED)
     print(f"{'':=^100}")
-    with open(std_in_file,'r') as f:
+    with open(std_in_file,"r") as f:
       lines = f.readlines()
       for line in lines[:100]:
         if len(line) > 1000:
-            print(line.strip()[:1000]+' ...and more') #  line 里 有'\n'
+            print(line.strip()[:1000]+" ...and more") #  line 里 有'\n'
         else:
             print(line.strip()) #  line 里 有'\n'
       if len(lines) > 100:

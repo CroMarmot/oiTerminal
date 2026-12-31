@@ -12,7 +12,7 @@ class HtmlTag(HtmlTagAbstract):
     super().__init__(http_util)
 
   @typing.no_type_check
-  def update_tag(self, tag, oj_prefix: str, update_style=None):
+  def update_tag(self, tag: typing.Any, oj_prefix: str, update_style: typing.Optional[str] = None) -> typing.Any:
     """
         :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点
         :param oj_prefix: 原oj的静态文件前缀
@@ -24,16 +24,16 @@ class HtmlTag(HtmlTagAbstract):
         if type(child) != element.Tag:
           continue
         if update_style:
-          child['style'] = update_style
-        if child.name == 'a' and child.get('href'):
-          if not child.get('class'):
-            child['class'] = ()
-          child['class'] += (HtmlTag.TagDesc.ANCHOR.value, )
-          child['target'] = ('_blank', '_parent')
-          child['href'] = self.http_util.abs_url(child.get('href'), oj_prefix=oj_prefix)[-1]
-        if child.name == 'img' and child.get('src'):
-          if not child.get('class'):
-            child['class'] = ()
-          child['class'] += (HtmlTag.TagDesc.IMAGE.value, )
-          child['src'] = self.http_util.abs_url(child.get('src'), oj_prefix=oj_prefix)[-1]
+          child["style"] = update_style
+        if child.name == "a" and child.get("href"):
+          if not child.get("class"):
+            child["class"] = ()
+          child["class"] += (HtmlTag.TagDesc.ANCHOR.value, )
+          child["target"] = ("_blank", "_parent")
+          child["href"] = self.http_util.abs_url(child.get("href"), oj_prefix=oj_prefix)[-1]
+        if child.name == "img" and child.get("src"):
+          if not child.get("class"):
+            child["class"] = ()
+          child["class"] += (HtmlTag.TagDesc.IMAGE.value, )
+          child["src"] = self.http_util.abs_url(child.get("src"), oj_prefix=oj_prefix)[-1]
     return tag

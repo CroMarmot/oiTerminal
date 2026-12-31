@@ -7,7 +7,7 @@ from requests.cookies import create_cookie
 from requests.utils import dict_from_cookiejar
 
 COOKIE_DOMAINS = {
-    'AtCoder': 'atcoder.jp',
+    "AtCoder": "atcoder.jp",
 }
 
 
@@ -34,8 +34,8 @@ class HttpUtilCookiesHelper:
     data = platform_db.load(DB_COOKIES_ID.cookies) or {}
     if account in data:
       # 必须带上 domain/path，否则会与服务器下发的新 cookie 形成同名重复，导致 CSRF 校验失败
-      domain = COOKIE_DOMAINS.get(platform, '')
+      domain = COOKIE_DOMAINS.get(platform, "")
       for name, value in data[account].items():
-        http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain=domain, path='/'))
+        http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain=domain, path="/"))
       return True
     return False

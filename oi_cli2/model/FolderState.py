@@ -11,13 +11,13 @@ class FolderState:
   template_alias: str
 
   def __init__(self,
-               oj: str = '',
-               sid: str = '',
-               cid: str = '',
-               pid: str = '',
-               problem_url='',
-               up_lang: str = '',
-               template_alias: str = ''):
+               oj: str = "",
+               sid: str = "",
+               cid: str = "",
+               pid: str = "",
+               problem_url: str = "",
+               up_lang: str = "",
+               template_alias: str = ""):
     self.oj = oj
     self.id = sid
     self.cid = cid

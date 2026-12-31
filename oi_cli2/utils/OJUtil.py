@@ -14,7 +14,7 @@ class OJUtil(object):
     self.reg(Codeforces)
     # TODO atcoder
 
-  def reg(self, oj_class: BaseOj):
+  def reg(self, oj_class: BaseOj) -> None:
     assert False
     # for short_name in oj_class.short_name:
     #   if short_name in self.short2class:

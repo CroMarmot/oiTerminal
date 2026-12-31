@@ -11,22 +11,22 @@ from codeforces_core.contest_standing import Standing
 
 
 class StandingProblem(BaseModel):
-  id: str = ''
-  score: str = ''
-  time: str = ''
+  id: str = ""
+  score: str = ""
+  time: str = ""
 
 
 class StandingRow(BaseModel):
-  rank: str = ''
-  who: str = ''
+  rank: str = ""
+  who: str = ""
   passed: Optional[str] = None
-  score: str = ''
-  hack: str = ''
-  penalty: str = ''
+  score: str = ""
+  hack: str = ""
+  penalty: str = ""
   problems: List[StandingProblem] = Field(default_factory=list)
 
 
-def printData(result: Standing, title: str, handle: str):
+def printData(result: Standing, title: str, handle: str) -> None:
   # print(res.text)
   head = result.head
   rows = result.rows
@@ -34,7 +34,7 @@ def printData(result: Standing, title: str, handle: str):
 
   table = Table(title=title)
   for h in head:
-    if h == 'rank':
+    if h == "rank":
       table.add_column(h, style="cyan")
     else:
       table.add_column(h)
@@ -60,6 +60,6 @@ def printData(result: Standing, title: str, handle: str):
       else:
         row.append(p.score)
 
-    table.add_row(*row, style=Style(bgcolor="dark_green" if item.who == handle or item.who == f'* {handle}' else None))
+    table.add_row(*row, style=Style(bgcolor="dark_green" if item.who == handle or item.who == f"* {handle}" else None))
 
   console.print(table)

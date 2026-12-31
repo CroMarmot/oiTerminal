@@ -13,7 +13,7 @@ from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.language import LanguageManager
 
-console = Console(color_system='256', style=None)
+console = Console(color_system="256", style=None)
 
 
 def fetch_languages(platform: str) -> LangKV:
@@ -24,9 +24,9 @@ def fetch_languages(platform: str) -> LangKV:
 
 
 @click.command(name="lang")
-@click.argument('platform')
-@click.option('-u', '--update', is_flag=True, help='Force refresh the cached language list from the platform')
-def lang_command(platform, update) -> None:
+@click.argument("platform")
+@click.option("-u", "--update", is_flag=True, help="Force refresh the cached language list from the platform")
+def lang_command(platform: str, update: bool) -> None:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   manager = LanguageManager(config_folder, logger)
@@ -37,42 +37,42 @@ def lang_command(platform, update) -> None:
     try:
       languages = fetch_languages(platform)
       cache = manager.save(platform, languages)
-      click.echo(f'Updated language list for {platform} ({len(cache.languages)} languages).', err=True)
+      click.echo(f"Updated language list for {platform} ({len(cache.languages)} languages).", err=True)
     except (ReadTimeout, ConnectTimeout) as e:
-      logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+      logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
       failed = True
     except Exception as e:
-      logger.error(f'Failed to update language list for {platform}: {e}')
+      logger.error(f"Failed to update language list for {platform}: {e}")
       failed = True
     if cache is None:
       cache = manager.load(platform)
       if cache is not None:
-        click.echo(f'Using previous cached language list for {platform}.', err=True)
+        click.echo(f"Using previous cached language list for {platform}.", err=True)
   else:
     cache = manager.load(platform)
     if cache is not None:
       click.echo(
-          f'Using cached language list for {platform} '
-          f'(updated {manager.format_updated_at(cache)}).',
+          f"Using cached language list for {platform} "
+          f"(updated {manager.format_updated_at(cache)}).",
           err=True)
     else:
       try:
         languages = fetch_languages(platform)
         cache = manager.save(platform, languages)
-        click.echo(f'Updated language list for {platform} ({len(cache.languages)} languages).', err=True)
+        click.echo(f"Updated language list for {platform} ({len(cache.languages)} languages).", err=True)
       except (ReadTimeout, ConnectTimeout) as e:
-        logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+        logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
         failed = True
       except Exception as e:
-        logger.error(f'Failed to fetch language list for {platform}: {e}')
+        logger.error(f"Failed to fetch language list for {platform}: {e}")
         failed = True
 
   if cache is None:
     raise click.exceptions.Exit(1)
 
   table = Table().grid()
-  table.add_column('Lang')
-  table.add_column('value')
+  table.add_column("Lang")
+  table.add_column("value")
   for k, v in cache.languages.items():
     table.add_row(v, k)
   console.print(table)

@@ -24,4 +24,4 @@ class FileUtil:
   @staticmethod
   def read(out_path: PathLike) -> str:
     assert False
-    return f'TODO {out_path}'
+    return f"TODO {out_path}"

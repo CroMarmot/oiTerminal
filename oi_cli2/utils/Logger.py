@@ -15,21 +15,21 @@ class LogConfig:
 
   def __init__(self):
     self.env = EnvSettings().oiterminal_env
-    if self.env == 'dev':
+    if self.env == "dev":
       pass
-    elif self.env == 'production':
+    elif self.env == "production":
       pass
     else:
-      print(f'Unrecognized configuration: OITERMINAL_ENV={self.env}', file=sys.stderr)
+      print(f"Unrecognized configuration: OITERMINAL_ENV={self.env}", file=sys.stderr)
 
-  def is_production(self):
-    return self.env == 'production'
+  def is_production(self) -> bool:
+    return self.env == "production"
 
-  def is_dev(self):
-    return self.env == 'dev'
+  def is_dev(self) -> bool:
+    return self.env == "dev"
 
 
-def getLogger(logger_path: Union[str, Path]):
+def getLogger(logger_path: Union[str, Path]) -> logging.Logger:
   path = Path(logger_path)
   try:
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -49,14 +49,14 @@ def getLogger(logger_path: Union[str, Path]):
   # file
   fh = logging.FileHandler(path)
   fileformatter = logging.Formatter(
-      '[%(asctime)s %(name)s %(levelname)s %(filename)s %(funcName)s %(lineno)d]: %(message)s')
+      "[%(asctime)s %(name)s %(levelname)s %(filename)s %(funcName)s %(lineno)d]: %(message)s")
   fh.setFormatter(fileformatter)
   fh.setLevel(logging.DEBUG)
   logger.addHandler(fh)
 
   # stream warning
   sh = logging.StreamHandler()
-  streamformatter = logging.Formatter('[%(levelname)s]: %(message)s')
+  streamformatter = logging.Formatter("[%(levelname)s]: %(message)s")
   sh.setFormatter(streamformatter)
   sh.setLevel(logging.INFO if LogConfig().is_production() else logging.DEBUG)
   logger.addHandler(sh)

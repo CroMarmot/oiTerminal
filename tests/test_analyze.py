@@ -2,14 +2,14 @@ from oi_cli2.utils.analyze import AnalyzeManager
 from tests.mock.DB import FakeDB
 
 
-def test_analyze():
+def test_analyze() -> None:
   db = FakeDB()
   am = AnalyzeManager(db)
 
-  platform = 'Codeforces'
-  submit_lang = '54'
-  template_alias = 'g++'
-  class_path = './Codeforces.py'
+  platform = "Codeforces"
+  submit_lang = "54"
+  template_alias = "g++"
+  class_path = "./Codeforces.py"
 
   # default is empty
   assert am.get_list() == []
@@ -23,10 +23,10 @@ def test_analyze():
 
   am.add_analyze(platform, submit_lang, template_alias, class_path)
 
-  platform1 = 'Codeforces1'
-  submit_lang1 = '541'
-  template_alias1 = 'g++1'
-  class_path1 = './Codeforces.py1'
+  platform1 = "Codeforces1"
+  submit_lang1 = "541"
+  template_alias1 = "g++1"
+  class_path1 = "./Codeforces.py1"
 
   am.add_analyze(platform1, submit_lang1, template_alias1, class_path1)
 

@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict, List, cast
+from typing import Any, Dict, List, Tuple, cast
 import click
 from .reg_list import reg_list
 
@@ -62,7 +62,7 @@ def _account_candidates(platform: str) -> List[str]:
   from oi_cli2.utils.settings import LAYOUT
   try:
     config_folder = ConfigFolder(LAYOUT.root)
-    db = PlatformJsonDB(config_folder, LAYOUT.secret, LAYOUT.account_file, logger=logging.getLogger('oi'))
+    db = PlatformJsonDB(config_folder, LAYOUT.secret, LAYOUT.account_file, logger=logging.getLogger("oi"))
     am = AccountManager(db=db, cipher=AESCipher(CIPHER_KEY))
     return [acc.account for acc in am.get_list() if acc.platform == platform]
   except Exception:
@@ -70,8 +70,8 @@ def _account_candidates(platform: str) -> List[str]:
 
 
 @click.command(name="completion")
-@click.argument('cmds', nargs=-1)  # unlimited args
-def completion_command(cmds):  # (oi, xxx, xxx)
+@click.argument("cmds", nargs=-1)  # unlimited args
+def completion_command(cmds: Tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   # Debug
   # with open('/tmp/out','a+') as f:
   #   f.write(str(cmds))
@@ -84,10 +84,10 @@ def completion_command(cmds):  # (oi, xxx, xxx)
       print()
       return
   # oi config account test <PLATFORM> <TAB> 补全该平台下的所有 account
-  if len(cmds) == 5 and cmds[1:4] == ('config', 'account', 'test'):
+  if len(cmds) == 5 and cmds[1:4] == ("config", "account", "test"):
     keys = _account_candidates(cmds[4])
   else:
     keys = list(ptr)
   for k in keys:
-    print(k, end=' ')
+    print(k, end=" ")
   print()

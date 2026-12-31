@@ -12,7 +12,7 @@ class AnalyzeManager:
 
   def __init__(self, db: JsonFileDB):
     self.db = db
-    self.keys = ['platform', 'alias', 'path', 'compilation', 'execute', 'clean', 'default']
+    self.keys = ["platform", "alias", "path", "compilation", "execute", "clean", "default"]
 
   def _get_analyze_list(self) -> List[Analyze]:
     analyze_list: List[dict] = self.db.load(Ids.analyze) or []
@@ -25,7 +25,7 @@ class AnalyzeManager:
   def get_list(self) -> List[Analyze]:
     return self._get_analyze_list()
 
-  def set_default(self, index: int):
+  def set_default(self, index: int) -> None:
     analyze_list: List[Analyze] = self._get_analyze_list()
     assert 0 <= index < len(analyze_list)
     for i in range(len(analyze_list)):
@@ -36,7 +36,7 @@ class AnalyzeManager:
 
     self._set_analyze_list(analyze_list)
 
-  def delete_analyze(self, index):
+  def delete_analyze(self, index: int) -> None:
     analyze_list: List[Analyze] = self._get_analyze_list()
     assert 0 <= index < len(analyze_list)
     if analyze_list[index].default:
@@ -51,7 +51,7 @@ class AnalyzeManager:
     self._set_analyze_list(analyze_list)
 
   # set default if no platform there
-  def add_analyze(self, platform, submit_lang, template_alias, class_path):
+  def add_analyze(self, platform: str, submit_lang: str, template_alias: str, class_path: str) -> None:
     analyze_list: List[Analyze] = self._get_analyze_list()
 
     is_default = True
@@ -63,19 +63,19 @@ class AnalyzeManager:
     analyze_list.append(Analyze().initial(platform, submit_lang, template_alias, class_path, default=is_default))
     self._set_analyze_list(analyze_list)
 
-  def modify_submit_lang(self, index: int, value: str):
+  def modify_submit_lang(self, index: int, value: str) -> None:
     analyze_list: List[Analyze] = self._get_analyze_list()
     assert 0 <= index < len(analyze_list)
     analyze_list[index].submit_lang = value
     self._set_analyze_list(analyze_list)
 
-  def modify_template_alias(self, index: int, value: str):
+  def modify_template_alias(self, index: int, value: str) -> None:
     analyze_list: List[Analyze] = self._get_analyze_list()
     assert 0 <= index < len(analyze_list)
     analyze_list[index].template_alias = value
     self._set_analyze_list(analyze_list)
 
-  def modify_class_path(self, index: int, value: str):  # 实例class 文件
+  def modify_class_path(self, index: int, value: str) -> None:  # 实例class 文件
     analyze_list: List[Analyze] = self._get_analyze_list()
     assert 0 <= index < len(analyze_list)
     analyze_list[index].class_path = value

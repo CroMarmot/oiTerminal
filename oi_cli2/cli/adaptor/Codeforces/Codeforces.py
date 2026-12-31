@@ -1,7 +1,7 @@
 import asyncio
 import logging
 from pathlib import Path
-from typing import Any, Optional, Tuple, AsyncIterator
+from typing import Any, AsyncIterator, Callable, Coroutine, Optional, Tuple, TypeVar
 
 from requests.exceptions import ReadTimeout, ConnectTimeout
 
@@ -33,11 +33,13 @@ from codeforces_core.submit import (async_submit, transform_submission, async_fe
 from codeforces_core.url import pid2url, pid2split, problem_url_parse
 from codeforces_core.websocket import create_contest_ws_task_yield
 
+T = TypeVar("T")
+
 INVALID_CREDENTIALS_INDICATORS = (
-    'invalid handle/email or password',
-    'invalid handle or password',
-    'for__password',
-    'invalid password',
+    "invalid handle/email or password",
+    "invalid handle or password",
+    "for__password",
+    "invalid password",
 )
 
 TERMINAL_SUBMISSION_STATUSES = (
@@ -65,11 +67,11 @@ class Codeforces(BaseOj):
   def __init__(self, http_util: AioHttpHelperInterface, logger: logging.Logger, account: Account) -> None:
     super().__init__()
     assert (account is not None)
-    self._base_url = 'https://codeforces.com/'
+    self._base_url = "https://codeforces.com/"
     self.logger: logging.Logger = logger
     self.account: Account = account
     self.http = http_util
-    self.api_sub_logger: logging.Logger = logging.getLogger(f'{APP_NAME}.yxr-cf-core')
+    self.api_sub_logger: logging.Logger = logging.getLogger(f"{APP_NAME}.yxr-cf-core")
     self.login_fail_reason: Optional[str] = None
 
   async def init(self) -> None:
@@ -78,10 +80,10 @@ class Codeforces(BaseOj):
   async def deinit(self) -> None:
     await self.http.close_session()
 
-  def pid2url(self, problem_id: str):
+  def pid2url(self, problem_id: str) -> str:
     return self._base_url[:-1] + pid2url(problem_id)
 
-  def pid2file_path(self, problem_id: str):
+  def pid2file_path(self, problem_id: str) -> str:
     contest_id, problem_key = pid2split(problem_id)
     return str(Path(contest_id) / problem_key)
 
@@ -90,7 +92,7 @@ class Codeforces(BaseOj):
 
   async def async_problem_by_id(self, problem_id: str) -> ParsedProblemResult:
     contest_id, problem_key = pid2split(problem_id)
-    self.logger.debug(f'{problem_id} => {contest_id}, {problem_key}')
+    self.logger.debug(f"{problem_id} => {contest_id}, {problem_key}")
 
     result = await async_problem(http=self.http, contest_id=contest_id, level=problem_key)
 
@@ -113,7 +115,7 @@ class Codeforces(BaseOj):
   async def async_problem(self, problem: ProblemMeta) -> ParsedProblemResult:
     return await self.async_problem_by_id(problem.contest_id + problem.id)
 
-  def login_website(self, force=False) -> bool:  # return successful
+  def login_website(self, force: bool = False) -> bool:  # return successful
     return self.async_2_sync_session_wrap(lambda: self.async_login_website(force=force))
 
   # Force: true/false login whatever login before
@@ -123,8 +125,8 @@ class Codeforces(BaseOj):
   #  强制:
   #   - 未登录 => 登录
   #   - 已登录 => 取消cookies等 强制登录
-  async def async_login_website(self, force=False) -> bool:  # return successful
-    if hasattr(self.http, 'cloudflare_blocked'):
+  async def async_login_website(self, force: bool = False) -> bool:  # return successful
+    if hasattr(self.http, "cloudflare_blocked"):
       self.http.cloudflare_blocked = False
     self.login_fail_reason = None
     if not force:
@@ -135,17 +137,17 @@ class Codeforces(BaseOj):
           self.logger.info(f"{self.account.account} is Logged in {Codeforces.__name__}")
           return True
       except (ReadTimeout, ConnectTimeout) as e:
-        self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+        self.logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
       except CodeforcesRequestError as e:
-        if getattr(self.http, 'cloudflare_blocked', False):
-          self.logger.debug('Cloudflare challenge detected during login check')
+        if getattr(self.http, "cloudflare_blocked", False):
+          self.logger.debug("Cloudflare challenge detected during login check")
         else:
-          self.login_fail_reason = 'request_error'
+          self.login_fail_reason = "request_error"
           self.logger.error(str(e))
           return False
       except Exception as e:
-        if getattr(self.http, 'cloudflare_blocked', False):
-          self.logger.debug('Cloudflare challenge detected during login check')
+        if getattr(self.http, "cloudflare_blocked", False):
+          self.logger.debug("Cloudflare challenge detected during login check")
         else:
           self.logger.exception(e)
 
@@ -157,26 +159,26 @@ class Codeforces(BaseOj):
                                  password=AESCipher(CIPHER_KEY).decrypt(self.account.password))
       if result.success:
         return True
-      if getattr(self.http, 'cloudflare_blocked', False):
-        self.login_fail_reason = 'cloudflare'
+      if getattr(self.http, "cloudflare_blocked", False):
+        self.login_fail_reason = "cloudflare"
       elif _is_invalid_credentials_html(result.html):
-        self.login_fail_reason = 'invalid_credentials'
+        self.login_fail_reason = "invalid_credentials"
       else:
-        self.login_fail_reason = 'unknown'
+        self.login_fail_reason = "unknown"
       return False
     except (ReadTimeout, ConnectTimeout) as e:
-      self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+      self.logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
     except CodeforcesRequestError as e:
-      if getattr(self.http, 'cloudflare_blocked', False):
-        self.login_fail_reason = 'cloudflare'
-        self.logger.debug('Cloudflare challenge detected during login')
+      if getattr(self.http, "cloudflare_blocked", False):
+        self.login_fail_reason = "cloudflare"
+        self.logger.debug("Cloudflare challenge detected during login")
       else:
-        self.login_fail_reason = 'request_error'
+        self.login_fail_reason = "request_error"
         self.logger.error(str(e))
     except Exception as e:
-      if getattr(self.http, 'cloudflare_blocked', False):
-        self.login_fail_reason = 'cloudflare'
-        self.logger.debug('Cloudflare challenge detected during login')
+      if getattr(self.http, "cloudflare_blocked", False):
+        self.login_fail_reason = "cloudflare"
+        self.logger.debug("Cloudflare challenge detected during login")
       else:
         self.logger.exception(e)
 
@@ -186,7 +188,7 @@ class Codeforces(BaseOj):
     return self.async_2_sync_session_wrap(lambda: self.async_is_login())
 
   async def async_is_login(self) -> bool:
-    ok, html_data = await async_fetch_logged_in(self.http, login_url='/')
+    ok, html_data = await async_fetch_logged_in(self.http, login_url="/")
     return ok
 
   def reg_contest(self, contest_id: str) -> bool:
@@ -194,7 +196,7 @@ class Codeforces(BaseOj):
 
   async def async_reg_contest(self, contest_id: str) -> bool:
     if not await self.async_login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
     result = await async_register(http=self.http, contest_id=contest_id)
     return result.msg == RegisterResultMsg.AlreadyRegistered or result.msg == RegisterResultMsg.HaveBeenRegistered
 
@@ -207,9 +209,9 @@ class Codeforces(BaseOj):
   # TODO move sid out as just Syntactic sugar
   async def async_submit_code(self, sid: str, language_id: str, code_path: str) -> bool:
     if not await self.async_login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
     contest_id, problem_key = pid2split(sid)
-    self.logger.debug(f'{contest_id},{problem_key}')
+    self.logger.debug(f"{contest_id},{problem_key}")
 
     submit_id, resp = await async_submit(http=self.http,
                                          contest_id=contest_id,
@@ -217,10 +219,10 @@ class Codeforces(BaseOj):
                                          file_path=code_path,
                                          lang_id=language_id,
                                          logger=self.api_sub_logger)
-    self.logger.debug(f'submit_id = {submit_id}')
-    if not submit_id and isinstance(resp, str) and 'Choose valid language' in resp:
+    self.logger.debug(f"submit_id = {submit_id}")
+    if not submit_id and isinstance(resp, str) and "Choose valid language" in resp:
       # TODO: move invalid-language error detection to codeforces_core as an enum error type
-      self.logger.warning('Codeforces rejected the language id; updating cached language list...')
+      self.logger.warning("Codeforces rejected the language id; updating cached language list...")
       await self._auto_sync_language_cache()
     return bool(submit_id)
 
@@ -230,10 +232,10 @@ class Codeforces(BaseOj):
       manager = LanguageManager(Provider2().get(DI_CFG), self.logger)
       cache = manager.save(type(self).__name__, languages)
       self.logger.warning(
-          f'Language list for {type(self).__name__} updated ({len(cache.languages)} languages). '
-          'Please update template/state.json language id and retry submit.')
+          f"Language list for {type(self).__name__} updated ({len(cache.languages)} languages). "
+          "Please update template/state.json language id and retry submit.")
     except Exception as e:
-      self.logger.warning(f'Failed to update language list for {type(self).__name__}: {e}')
+      self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:
     contest_id, problem_key = problem_url_parse(problem_url)
@@ -253,19 +255,19 @@ class Codeforces(BaseOj):
 
     # TODO move more parse inside codeforces-core ? cf是出错中断形式,状态+数量
     def page_result_transform(res: SubmissionPageResult) -> SubmissionResult:
-      self.logger.debug('page res:' + str(res))
+      self.logger.debug("page res:" + str(res))
       cur_status = page_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
       if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
                                                                               SubmissionStatus.SKIPPED):
-        self.logger.error('NOT HANDLE PAGE:' + str(res.verdict))
+        self.logger.error("NOT HANDLE PAGE:" + str(res.verdict))
 
-      if res.url.startswith('/'):
+      if res.url.startswith("/"):
         res.url = self._base_url[:-1] + res.url
 
       return SubmissionResult(id=res.id,
                               cur_status=cur_status,
-                              time_note=res.time_ms + ' ms',
-                              mem_note=str(int(res.mem_bytes) / 1000) + ' kb',
+                              time_note=res.time_ms + " ms",
+                              mem_note=str(int(res.mem_bytes) / 1000) + " kb",
                               url=res.url,
                               msg_txt=res.verdict)
 
@@ -287,24 +289,24 @@ class Codeforces(BaseOj):
       cur_status = ws_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
       if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
                                                                               SubmissionStatus.SKIPPED):
-        self.logger.error('NOT HANDLE WS:' + str(res.msg))
+        self.logger.error("NOT HANDLE WS:" + str(res.msg))
 
       msg_txt = str(res.testcases)
       if cur_status in [SubmissionResult.Status.AC, SubmissionResult.Status.WA]:
-        msg_txt = f'{res.passed}/{res.testcases}'
+        msg_txt = f"{res.passed}/{res.testcases}"
 
       return SubmissionResult(
           id=str(res.submit_id),
           cur_status=cur_status,
-          time_note=str(res.ms) + ' ms',
-          mem_note=str(int(res.mem) / 1000) + ' kb',
-          url=f'{self._base_url}contest/{res.contest_id}/submission/{res.submit_id}',
+          time_note=str(res.ms) + " ms",
+          mem_note=str(int(res.mem) / 1000) + " kb",
+          url=f"{self._base_url}contest/{res.contest_id}/submission/{res.submit_id}",
           msg_txt=msg_txt,
       )
 
     # TODO visit page without ws first
     results = await async_fetch_submission_page(http=self.http, problem_url=problem_url, logger=self.api_sub_logger)
-    fix_submit_id = ''
+    fix_submit_id = ""
     if len(results) > 0:
       result = page_result_transform(results[0])
       fix_submit_id = result.id
@@ -313,7 +315,7 @@ class Codeforces(BaseOj):
       if result.cur_status not in [SubmissionResult.Status.PENDING, SubmissionResult.Status.RUNNING]:
         return
 
-    self.logger.debug('after page result, enter ws result')
+    self.logger.debug("after page result, enter ws result")
 
     # return (end watch?, transform result)
     def custom_handler(result: Any) -> Tuple[bool, SubmissionWSResult]:
@@ -330,9 +332,9 @@ class Codeforces(BaseOj):
                                                        contest_id=contest_id,
                                                        ws_handler=custom_handler,
                                                        logger=self.api_sub_logger):
-      self.logger.debug('ws res:' + str(wsresult))
+      self.logger.debug("ws res:" + str(wsresult))
       if fix_submit_id and str(wsresult.submit_id) != fix_submit_id:
-        self.logger.debug(f'[skip]fixed id not match! continue, fixed[{fix_submit_id}], ws[{wsresult.submit_id}]]')
+        self.logger.debug(f"[skip]fixed id not match! continue, fixed[{fix_submit_id}], ws[{wsresult.submit_id}]]")
         continue
       data = ws_result_transform(wsresult)
       yield data
@@ -357,7 +359,7 @@ class Codeforces(BaseOj):
 
   async def async_get_language(self) -> LangKV:
     if not await self.async_login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
     res = await async_language(self.http)
     ret: LangKV = {}
     for item in res:
@@ -412,9 +414,9 @@ class Codeforces(BaseOj):
 
     return ContestMeta(id=contest_id, url=result.url, problems=list(map(lambda o: transform(o), result.problems)))
 
-  def async_2_sync_session_wrap(self, fn):
+  def async_2_sync_session_wrap(self, fn: Callable[[], Coroutine[Any, Any, T]]) -> T:
 
-    async def task():
+    async def task() -> T:
       await self.http.open_session()
       try:
         return await fn()
@@ -432,4 +434,4 @@ class Codeforces(BaseOj):
     printData(result, title=f"Friends standing {result.url}", handle=self.account.account)
 
   def cid2url(self, cid: str) -> str:
-    return f'{self._base_url}contests/{cid}'
+    return f"{self._base_url}contests/{cid}"

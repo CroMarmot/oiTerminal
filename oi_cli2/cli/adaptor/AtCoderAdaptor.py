@@ -33,25 +33,25 @@ from ac_core.interfaces.HttpUtil import HttpRespInterface
 from ac_core.result import fetch_result, SubmissionResult as CORE_SUB_RES
 from ac_core.language import fetch_language
 
-console = Console(color_system='256', style=None)
+console = Console(color_system="256", style=None)
 
 ATCODER_INVALID_LANGUAGE_MARKERS = (
-    'invalid language',
-    'language id is invalid',
-    'invalid language id',
-    '提出言語が不正',
-    '言語が不正',
-    '言語が存在しません',
+    "invalid language",
+    "language id is invalid",
+    "invalid language id",
+    "提出言語が不正",
+    "言語が不正",
+    "言語が存在しません",
 )
 
 
 def _is_invalid_language_response(resp: HttpRespInterface) -> bool:
   # TODO: move invalid-language error detection to ac_core as an enum error type
-  text = resp.text or ''
+  text = resp.text or ""
   lowered = text.lower()
   if any(marker in lowered for marker in ATCODER_INVALID_LANGUAGE_MARKERS):
     return True
-  return resp.status_code in (400, 422) and ('language' in lowered or '言語' in text)
+  return resp.status_code in (400, 422) and ("language" in lowered or "言語" in text)
 
 
 def s2str(sec: int) -> str:
@@ -78,7 +78,7 @@ def transform_Result(res: CORE_SUB_RES) -> SubmissionResult:
     status = mapdict[res.status]
   else:
     logger: logging.Logger = Provider2().get(DI_LOGGER)
-    logger.error(f'Unknown status {res.status}')
+    logger.error(f"Unknown status {res.status}")
     status = SubmissionResult.Status.UNKNOWN
 
   return SubmissionResult(
@@ -87,8 +87,8 @@ def transform_Result(res: CORE_SUB_RES) -> SubmissionResult:
       quick_key=res.url,  # for refetch result
       url=res.url,  # TODO change to webpage url
       state_note=str(res.score),
-      time_note=str(res.time_cost_ms / 1000) + ' s',
-      mem_note=str(res.mem_cost_kb) + ' kb',
+      time_note=str(res.time_cost_ms / 1000) + " s",
+      mem_note=str(res.mem_cost_kb) + " kb",
       msg_txt=res.msg_txt,
   )
 
@@ -98,7 +98,7 @@ class AtCoder(BaseOj):
   def __init__(self, http_util: HttpUtil, logger: logging.Logger, account: Account, html_tag: HtmlTagAbstract) -> None:
     super().__init__()
     assert (account is not None)
-    self._base_url = 'https://atcoder.jp/'
+    self._base_url = "https://atcoder.jp/"
     self.logger: logging.Logger = logger
     self.html_tag = html_tag
     self.account: Account = account
@@ -108,29 +108,29 @@ class AtCoder(BaseOj):
   def _clear_atcoder_cookies(self) -> None:
     jar = self.http_util.cookies
     for cookie in list(jar):
-      if not cookie.domain or cookie.domain.endswith('atcoder.jp'):
+      if not cookie.domain or cookie.domain.endswith("atcoder.jp"):
         jar.clear(cookie.domain, cookie.path, cookie.name)
 
   def _login_via_browser(self) -> bool:
     """通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单"""
-    self.logger.debug('Logging in AtCoder via local browser')
+    self.logger.debug("Logging in AtCoder via local browser")
     try:
       cookies = browser_submit_form(
-          url='https://atcoder.jp/login',
+          url="https://atcoder.jp/login",
           fields={
-              '#username': self.account.account,
-              '#password': AESCipher(CIPHER_KEY).decrypt(self.account.password),
+              "#username": self.account.account,
+              "#password": AESCipher(CIPHER_KEY).decrypt(self.account.password),
           },
-          submit_selector='#submit',
-          cookie_domain='atcoder.jp',
+          submit_selector="#submit",
+          cookie_domain="atcoder.jp",
       )
     except Exception as e:
-      self.logger.debug(f'AtCoder login via browser failed: {e}')
+      self.logger.debug(f"AtCoder login via browser failed: {e}")
       return False
     if not cookies:
       return False
     for name, value in cookies.items():
-      self.http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain='atcoder.jp', path='/'))
+      self.http_util.cookies.set_cookie(create_cookie(name=name, value=value, domain="atcoder.jp", path="/"))
     return True
 
   def login_website(self, force: bool = False) -> bool:
@@ -187,14 +187,14 @@ class AtCoder(BaseOj):
 
   def submit_code(self, problem_url: str, language_id: str, code_path: str) -> HttpRespInterface:
     if not self.login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
 
     resp = fetch_submit(self.http_util,
                         problem_url=problem_url,
                         lang_id=language_id,
-                        source_code=open(code_path, 'r').read())
+                        source_code=open(code_path, "r").read())
     if _is_invalid_language_response(resp):
-      self.logger.warning('AtCoder rejected the language id; updating cached language list...')
+      self.logger.warning("AtCoder rejected the language id; updating cached language list...")
       self._auto_sync_language_cache()
     return resp
 
@@ -204,10 +204,10 @@ class AtCoder(BaseOj):
       manager = LanguageManager(Provider2().get(DI_CFG), self.logger)
       cache = manager.save(type(self).__name__, languages)
       self.logger.warning(
-          f'Language list for {type(self).__name__} updated ({len(cache.languages)} languages). '
-          'Please update template/state.json language id and retry submit.')
+          f"Language list for {type(self).__name__} updated ({len(cache.languages)} languages). "
+          "Please update template/state.json language id and retry submit.")
     except Exception as e:
-      self.logger.warning(f'Failed to update language list for {type(self).__name__}: {e}')
+      self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:
     while True:
@@ -220,7 +220,7 @@ class AtCoder(BaseOj):
   # TODO fav control ?
   def print_friends_standing(self, cid: str) -> None:
     if not self.login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
 
     standing = fetch_standing(self.http_util, contest_id=cid)
 
@@ -253,7 +253,7 @@ class AtCoder(BaseOj):
 
   def get_language(self) -> LangKV:
     if not self.login_website():
-      raise Exception('Login Failed')
+      raise Exception("Login Failed")
     results = fetch_language(self.http_util)
     ret: LangKV = {}
     for item in results:
@@ -269,7 +269,7 @@ class AtCoder(BaseOj):
     return True
 
   def cid2url(self, cid: str) -> str:
-    return f'{self._base_url}contests/{cid}'
+    return f"{self._base_url}contests/{cid}"
 
 
 def AtcoderGen(account: Account, provider: Provider2) -> BaseOj:

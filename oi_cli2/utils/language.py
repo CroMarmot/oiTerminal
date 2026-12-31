@@ -32,14 +32,14 @@ class LanguageManager:
     if not path.is_file():
       return None
     try:
-      data = json.loads(path.read_text(encoding='utf-8'))
+      data = json.loads(path.read_text(encoding="utf-8"))
       cache = LangCache.model_validate(data)
       if not cache.languages:
-        self.logger.warning(f'Language cache [{path}] is empty, ignoring')
+        self.logger.warning(f"Language cache [{path}] is empty, ignoring")
         return None
       return cache
     except Exception as e:
-      self.logger.warning(f'Failed to load language cache [{path}]: {e}')
+      self.logger.warning(f"Failed to load language cache [{path}]: {e}")
       return None
 
   def save(self, platform: str, languages: Dict[str, str], updated_at: Optional[str] = None) -> LangCache:
@@ -53,16 +53,16 @@ class LanguageManager:
         continue
       cleaned[key_str] = value_str
     if not cleaned:
-      raise ValueError(f'Empty language list for {platform}, cache not updated')
+      raise ValueError(f"Empty language list for {platform}, cache not updated")
     if updated_at is None:
-      updated_at = datetime.now().astimezone().isoformat(timespec='seconds')
+      updated_at = datetime.now().astimezone().isoformat(timespec="seconds")
     cache = LangCache(platform=platform, updated_at=updated_at, languages=cleaned)
 
     path = self.get_cache_path(platform)
     path.parent.mkdir(parents=True, exist_ok=True)
-    tmp_path = path.with_name(f'.{path.name}.{os.getpid()}.tmp')
+    tmp_path = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     try:
-      tmp_path.write_text(json.dumps(cache.model_dump(), ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
+      tmp_path.write_text(json.dumps(cache.model_dump(), ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
       os.replace(tmp_path, path)
     except Exception:
       try:
@@ -75,7 +75,7 @@ class LanguageManager:
   @staticmethod
   def format_updated_at(cache: LangCache) -> str:
     try:
-      return datetime.fromisoformat(cache.updated_at).astimezone().strftime('%Y-%m-%d %H:%M:%S')
+      return datetime.fromisoformat(cache.updated_at).astimezone().strftime("%Y-%m-%d %H:%M:%S")
     except Exception:
       return cache.updated_at
 
@@ -84,12 +84,12 @@ class LanguageManager:
     cache = self.load(platform)
     if cache is None:
       self.logger.warning(
-          f'No cached language list for {platform}. Run `oi lang {platform} --update` to fetch it.')
+          f"No cached language list for {platform}. Run `oi lang {platform} --update` to fetch it.")
       return False
     if str(lang_id) not in cache.languages:
       self.logger.warning(
-          f'Language id [{lang_id}] from {source} not found in cached {platform} language list '
-          f'(updated {self.format_updated_at(cache)}). '
-          f'Run `oi lang {platform} --update` to refresh.')
+          f"Language id [{lang_id}] from {source} not found in cached {platform} language list "
+          f"(updated {self.format_updated_at(cache)}). "
+          f"Run `oi lang {platform} --update` to refresh.")
       return False
     return True

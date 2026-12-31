@@ -14,7 +14,7 @@ from oi_cli2.cli.completion import completion_command
 
 @click.group()
 @click.pass_context
-def main(ctx={}):
+def main(ctx: click.Context) -> None:
   ctx.obj = {}
   #     description='oi-cli for AtCoder & Codeforces')
   # TODO problem contest test submit

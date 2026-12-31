@@ -22,4 +22,4 @@ class OJManager:
     if platform in OJManager._ojFn:
       return OJManager._ojFn[platform](account, provider)
     else:
-      raise Exception(f'Unknown Platform [{platform}]')
+      raise Exception(f"Unknown Platform [{platform}]")
