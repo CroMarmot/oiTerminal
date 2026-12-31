@@ -1,4 +1,5 @@
 from enum import Enum
+
 from bs4 import element
 
 from oi_cli2.utils.HttpUtil import HttpUtil

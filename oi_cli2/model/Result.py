@@ -1,6 +1,8 @@
 from enum import Enum
+
 from pydantic import BaseModel
-from oi_cli2.cli.constant import GREEN, RED, YELLOW, DEFAULT
+
+from oi_cli2.cli.constant import DEFAULT, GREEN, RED, YELLOW
 
 
 class SubmissionResult(BaseModel):

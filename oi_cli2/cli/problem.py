@@ -1,22 +1,21 @@
 #!/usr/bin/env python3
+import json
 import logging
 import os
 import sys
-import json
-from oi_cli2.cli.constant import CIPHER_KEY
 
+from oi_cli2.cli.constant import CIPHER_KEY
 from oi_cli2.model.BaseOj import BaseOj
+from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult
 from oi_cli2.model.ProblemMeta import ProblemMeta
 from oi_cli2.model.TestCase import TestCase
-from oi_cli2.model.FolderState import FolderState
-
-from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.FileUtil import FileUtil
+from oi_cli2.utils.force_symlink import force_symlink
 
 # file_util can be any thing , everything is file
 from oi_cli2.utils.template import TemplateManager
-from oi_cli2.utils.force_symlink import force_symlink
 
 # def createDir(oj: BaseOj, problem_id: str, problem: ProblemMeta, file_util: Type[FileUtil], logger,
 #               template_manager: TemplateManager, config_folder: ConfigFolder):

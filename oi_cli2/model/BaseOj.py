@@ -1,5 +1,5 @@
-from typing import Any
 from collections.abc import AsyncIterator
+from typing import Any
 
 from oi_cli2.model.LangKV import LangKV
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult

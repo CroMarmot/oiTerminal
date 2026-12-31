@@ -1,12 +1,9 @@
 import logging
-import sys
-import traceback
 from pathlib import Path
-
-from oi_cli2.utils.Singleton import Singleton
 
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.utils.settings import EnvSettings
+from oi_cli2.utils.Singleton import Singleton
 
 
 @Singleton
@@ -19,7 +16,7 @@ class LogConfig:
     elif self.env == "production":
       pass
     else:
-      print(f"Unrecognized configuration: OITERMINAL_ENV={self.env}", file=sys.stderr)
+      logging.getLogger(APP_NAME).warning("Unrecognized configuration: OITERMINAL_ENV=%s", self.env)
 
   def is_production(self) -> bool:
     return self.env == "production"
@@ -34,9 +31,8 @@ def getLogger(logger_path: str | Path) -> logging.Logger:
     path.parent.mkdir(parents=True, exist_ok=True)
   except FileExistsError:
     pass
-  except Exception as e:
-    print(e)
-    traceback.print_exc()
+  except Exception:
+    logging.getLogger(APP_NAME).exception("Failed to create logger directory")
 
   # 调用库的 logging 名是 {APP_NAME}.xxx
   logger = logging.getLogger(APP_NAME)

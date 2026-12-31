@@ -1,5 +1,6 @@
 # TODO not important support lowercase and more, cf,codeforces,Codeforces -> Codeforces
 import logging
+
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.Singleton import Singleton
 

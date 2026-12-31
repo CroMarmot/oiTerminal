@@ -1,7 +1,11 @@
 
+from rich.console import Console
+
 from oi_cli2.model.Analyze import Analyze
 from oi_cli2.utils.analyze import AnalyzeManager
 from oi_cli2.utils.db import JsonFileDB
+
+console = Console(color_system="256", style=None)
 
 # TODO 动态注册不同平台
 
@@ -10,30 +14,30 @@ def analyze_list(tm: AnalyzeManager) -> None:
   analyze_list: list[Analyze] = tm.get_list()
   for i in range(len(analyze_list)):
     if i == 0 or analyze_list[i].platform != analyze_list[i - 1].platform:
-      print(analyze_list[i].platform)
+      console.print(analyze_list[i].platform)
     mark = " "
     if analyze_list[i].default:
       mark = "*"
-    print(f"\t {mark} {analyze_list[i].template_alias} {analyze_list[i].submit_lang}")
+    console.print(f"\t {mark} {analyze_list[i].template_alias} {analyze_list[i].submit_lang}")
 
   if len(analyze_list) == 0:
-    print("Analyze list is empty.")
+    console.print("Analyze list is empty.")
 
 
 def analyze_new(tm: AnalyzeManager) -> None:
   platforms = ["Codeforces", "AtCoder"]
   for i in range(len(platforms)):
-    print(f"{i + 1}) {platforms[i]}")
+    console.print(f"{i + 1}) {platforms[i]}")
   try:
     index = int(input("> "))
   except Exception:
-    print("input error")
+    console.print("input error")
     return
 
   if 0 < index <= len(platforms):
     platform = platforms[index - 1]
   else:
-    print("input error")
+    console.print("input error")
     return
 
   submit_lang = input("submit_lang:")
@@ -48,34 +52,34 @@ def analyze_modify(tm: AnalyzeManager) -> None:
 
   for i in range(len(analyze_list)):
     if i == 0 or analyze_list[i].platform != analyze_list[i - 1].platform:
-      print(analyze_list[i].platform)
+      console.print(analyze_list[i].platform)
     mark = " "
     item = analyze_list[i]
     if item.default:
       mark = "*"
-    print(f"\t {mark} {i}) {item.template_alias}")
-    print(f"\t\t submit_lang: {item.submit_lang}")
-    print(f"\t\t class_path:  {item.class_path}")
+    console.print(f"\t {mark} {i}) {item.template_alias}")
+    console.print(f"\t\t submit_lang: {item.submit_lang}")
+    console.print(f"\t\t class_path:  {item.class_path}")
 
   try:
     acc_index = int(input("> "))
   except Exception:
-    print("input error")
+    console.print("input error")
 
   if acc_index < 0 or acc_index >= len(analyze_list):
-    print("input error")
+    console.print("input error")
     return
 
-  print("1) Change Analyze template")
-  print("2) Change Analyze submit language")
-  print("3) Change Analyze class path")
-  print("4) Set as Default")
-  print("5) Delete")
+  console.print("1) Change Analyze template")
+  console.print("2) Change Analyze submit language")
+  console.print("3) Change Analyze class path")
+  console.print("4) Set as Default")
+  console.print("5) Delete")
 
   try:
     index = int(input("> "))
   except (Exception):
-    print("input error")
+    console.print("input error")
 
   if index == 1:
     tm.modify_template_alias(acc_index, input("Enter template_alias:"))
@@ -90,13 +94,13 @@ def analyze_modify(tm: AnalyzeManager) -> None:
 
 
 def analyze(db: JsonFileDB) -> None:
-  print("1) Analyze List")
-  print("2) New Analyze")
-  print("3) Modify Analyze")
+  console.print("1) Analyze List")
+  console.print("2) New Analyze")
+  console.print("3) Modify Analyze")
   try:
     index = int(input("> "))
   except (Exception):
-    print("input error")
+    console.print("input error")
 
   tm = AnalyzeManager(db)
 
@@ -107,4 +111,4 @@ def analyze(db: JsonFileDB) -> None:
   elif index == 3:
     analyze_modify(tm)
   else:
-    print("input error")
+    console.print("input error")

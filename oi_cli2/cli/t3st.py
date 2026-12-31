@@ -3,24 +3,26 @@ import datetime
 import json
 import logging
 import os
-from pathlib import Path
+import shlex
 import shutil
 import subprocess
-import traceback
-import shlex
-import psutil
 import time
+import traceback
 from collections.abc import Callable
+from pathlib import Path
+
 import click
+import psutil
 from rich.console import Console
 from rich.table import Table
+
 from oi_cli2.cli.constant import APP_NAME
-from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.core.DI import DI_CFG, DI_TEMPMAN
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.Template import Template
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.diffTool import diff_result_fn
+from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
@@ -43,7 +45,7 @@ def tester(
     - run binary with std_in and user output into work_folder
     - compare std_out with user_out
     """
-    print()
+    console.print()
     work_folder = Path(work_folder)
     work_folder.mkdir(parents=True, exist_ok=True)
     origin_cwd = Path.cwd()
@@ -103,12 +105,12 @@ def tester(
                 # 等待程序执行完成
                 stdout, stderr = process.communicate()  # stdout is None (to the file)
                 if stderr != "":
-                    print("stderr:", stderr)
+                    logger.warning(f"stderr: {stderr}")
                 return_code = process.returncode
                 if return_code != 0:
-                    print("return code:", return_code)
-            except Exception as e:
-                print(f"Error running binary program: {e}")
+                    logger.warning(f"return code: {return_code}")
+            except Exception:
+                logger.exception("Error running binary program")
                 return None
 
             end_time = datetime.datetime.now()

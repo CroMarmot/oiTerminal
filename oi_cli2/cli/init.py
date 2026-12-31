@@ -1,8 +1,13 @@
 from pathlib import Path
-import sys
+
 import click
+from rich.console import Console
+
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.settings import LAYOUT
+
+console = Console(color_system="256", style=None)
+err_console = Console(color_system="256", style=None, stderr=True)
 
 
 @click.command()
@@ -13,9 +18,9 @@ def init() -> None:
   if root is None:
     root = Path.cwd().resolve()
     folder.mkdir(parents=True, exist_ok=True)
-    print(f"{folder} Created, oi folder inited.")
+    console.print(f"{folder} Created, oi folder inited.")
   else:
-    print(f"{root}/.oiTerminal Exist", file=sys.stderr)
+    err_console.print(f"{root}/.oiTerminal Exist")
 
   ignore_entries = [
       f"{LAYOUT.root}/{LAYOUT.secret}/",

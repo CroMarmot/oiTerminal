@@ -1,14 +1,25 @@
 import logging
 import time
 from collections.abc import AsyncIterator
+
+from ac_core.auth import fetch_login, is_logged_in
+from ac_core.contest import ParserProblemResult, fetch_list, fetch_standing, fetch_tasks_meta
+from ac_core.interfaces.HttpUtil import HttpRespInterface
+from ac_core.language import fetch_language
+from ac_core.problem import parse_task
+from ac_core.result import SubmissionResult as CORE_SUB_RES
+from ac_core.result import fetch_result
+from ac_core.submit import fetch_submit
 from requests.cookies import create_cookie
 from rich.console import Console
-from rich.table import Table
 from rich.style import Style
+from rich.table import Table
 
 from oi_cli2.model.LangKV import LangKV
 
+from ...abstract.HtmlTagAbstract import HtmlTagAbstract
 from ...cli.constant import CIPHER_KEY
+from ...core.DI import DI_ACCMAN, DI_CFG, DI_HTTP, DI_LOGGER, DI_PROVIDER
 from ...model.Account import Account
 from ...model.BaseOj import BaseOj
 from ...model.ParseProblemResult import ParsedProblemResult
@@ -16,22 +27,12 @@ from ...model.ProblemMeta import ContestMeta, ProblemMeta
 from ...model.Result import SubmissionResult
 from ...model.TestCase import TestCase
 from ...utils.BrowserSubmit import browser_submit_form
+from ...utils.enc import AESCipher
 from ...utils.HtmlTag import HtmlTag
 from ...utils.HttpUtil import HttpUtil
 from ...utils.HttpUtilCookiesHelper import HttpUtilCookiesHelper
-from ...utils.Provider2 import Provider2
-from ...utils.enc import AESCipher
 from ...utils.language import LanguageManager
-from ...abstract.HtmlTagAbstract import HtmlTagAbstract
-from ...core.DI import DI_ACCMAN, DI_CFG, DI_HTTP, DI_LOGGER, DI_PROVIDER
-
-from ac_core.auth import fetch_login, is_logged_in
-from ac_core.contest import fetch_tasks_meta, ParserProblemResult, fetch_standing, fetch_list
-from ac_core.problem import parse_task
-from ac_core.submit import fetch_submit
-from ac_core.interfaces.HttpUtil import HttpRespInterface
-from ac_core.result import fetch_result, SubmissionResult as CORE_SUB_RES
-from ac_core.language import fetch_language
+from ...utils.Provider2 import Provider2
 
 console = Console(color_system="256", style=None)
 

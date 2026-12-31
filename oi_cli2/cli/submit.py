@@ -3,11 +3,12 @@ import json
 import logging
 from pathlib import Path
 from typing import NoReturn, cast
+
 import click
 from rich.console import Console
-from rich.text import Text
-from rich.table import Table
 from rich.live import Live
+from rich.table import Table
+from rich.text import Text
 
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.cli.constant import FETCH_RESULT_INTERVAL
@@ -16,10 +17,10 @@ from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.Result import SubmissionResult, status_string
-from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 

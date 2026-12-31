@@ -1,10 +1,11 @@
 from datetime import datetime, timedelta
-# from tests.mock.MockHttpUtil import MockHttpUtil
-from rich.console import Console
-from rich.table import Table
-from rich.style import Style
 
 from codeforces_core.contest_list import ContestList
+
+# from tests.mock.MockHttpUtil import MockHttpUtil
+from rich.console import Console
+from rich.style import Style
+from rich.table import Table
 
 from oi_cli2.utils.fetchStatus import FetchStatus
 

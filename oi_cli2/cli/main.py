@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
 import click
-from .reg_list import reg_list
-from oi_cli2.cli.adaptor.ojman import OJManager
 
+from oi_cli2.cli.adaptor.ojman import OJManager
+from oi_cli2.cli.completion import completion_command
 from oi_cli2.cli.config import config
 from oi_cli2.cli.contest import contest
 from oi_cli2.cli.init import init
-from oi_cli2.cli.submit import submit_command, result_command
 from oi_cli2.cli.lang import lang_command
+from oi_cli2.cli.submit import result_command, submit_command
 from oi_cli2.cli.t3st import t3st_command
-from oi_cli2.cli.completion import completion_command
+
+from .reg_list import reg_list
 
 
 @click.group()

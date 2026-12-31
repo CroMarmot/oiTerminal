@@ -1,4 +1,5 @@
 from pathlib import Path
+
 from oi_cli2.utils.db import JsonFileDB
 from tests.mock.Logger import FakeLogger
 

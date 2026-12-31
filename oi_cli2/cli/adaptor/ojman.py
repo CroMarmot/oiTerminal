@@ -1,4 +1,5 @@
 from collections.abc import Callable
+
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.Provider2 import Provider2

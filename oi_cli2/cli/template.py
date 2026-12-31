@@ -1,11 +1,14 @@
 import logging
 
 import click
-from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
+from rich.console import Console
 
+from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
 from oi_cli2.model.Template import Template
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.template import TemplateManager
+
+console = Console(color_system="256", style=None)
 
 
 @click.group()
@@ -25,18 +28,18 @@ def list_command(ctx: click.Context, detail: bool) -> None:
   temp_list: list[Template] = tm.get_list()
   for i in range(len(temp_list)):
     if i == 0 or temp_list[i].platform != temp_list[i - 1].platform:
-      print(temp_list[i].platform)
+      console.print(temp_list[i].platform)
     mark = " "
     if temp_list[i].default:
       mark = "*"
-    print(f"  {mark} {temp_list[i].alias}")
+    console.print(f"  {mark} {temp_list[i].alias}")
     if detail:
-      print(f"  \tCompile command    : {temp_list[i].compilation}")
-      print(f"  \tExecute command    : {temp_list[i].execute}")
-      print(f"  \tTemplate file Path : {temp_list[i].path}")
-      print(f"  \tUpload language id : {temp_list[i].uplang}")
+      console.print(f"  \tCompile command    : {temp_list[i].compilation}")
+      console.print(f"  \tExecute command    : {temp_list[i].execute}")
+      console.print(f"  \tTemplate file Path : {temp_list[i].path}")
+      console.print(f"  \tUpload language id : {temp_list[i].uplang}")
   if len(temp_list) == 0:
-    print("Template list is empty.")
+    console.print("Template list is empty.")
 
 
 @template.command()

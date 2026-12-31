@@ -1,17 +1,28 @@
 # simple IOC / DI
 import logging
-from typing import Any
 from collections.abc import Callable
-from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_DB_COOKIES, DI_DB_TEMPLATE, DI_HTTP, DI_LOGGER, DI_PROVIDER, DI_TEMPMAN
-from oi_cli2.cli.constant import CIPHER_KEY
-from oi_cli2.utils.HttpUtil import HttpUtil
-from oi_cli2.utils.Logger import getLogger
+from typing import Any
+
+from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
+from oi_cli2.core.DI import (
+  DI_ACCMAN,
+  DI_CFG,
+  DI_DB_COOKIES,
+  DI_DB_TEMPLATE,
+  DI_HTTP,
+  DI_LOGGER,
+  DI_PROVIDER,
+  DI_TEMPMAN,
+)
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.enc import AESCipher
+from oi_cli2.utils.HttpUtil import HttpUtil
+from oi_cli2.utils.Logger import getLogger
 from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
+
 from .Singleton import Singleton
 
 
@@ -60,8 +71,8 @@ def gen_logger(o: Provider2) -> logging.Logger:
   try:
     config_folder: ConfigFolder = o.get(DI_CFG)
     logger = getLogger(config_folder.log_path())
-  except Exception as e:
-    print(str(e))
+  except Exception:
+    logging.getLogger(APP_NAME).exception("Failed to initialize logger")
     exit(1)
   return logger
 

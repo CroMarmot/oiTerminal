@@ -1,11 +1,10 @@
-from tests.mock.Logger import FakeLogger
-from tests.mock.MockAioHttp import MockAioHttp
-
-from oi_cli2.model.ParseProblemResult import ParsedProblemResult
-from oi_cli2.model.TestCase import TestCase
-from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.cli.adaptor.Codeforces.Codeforces import Codeforces
 from oi_cli2.model.Account import Account
+from oi_cli2.model.BaseOj import BaseOj
+from oi_cli2.model.ParseProblemResult import ParsedProblemResult
+from oi_cli2.model.TestCase import TestCase
+from tests.mock.Logger import FakeLogger
+from tests.mock.MockAioHttp import MockAioHttp
 
 host = "https://codeforces.com"
 

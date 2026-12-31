@@ -1,9 +1,10 @@
-from typing import Any
 from collections.abc import AsyncIterator, Callable
-import aiohttp
-from tests.mock.MockHttpUtil import MockHttpUtil
+from typing import Any
 
+import aiohttp
 from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+
+from tests.mock.MockHttpUtil import MockHttpUtil
 
 
 class MockAioHttp(AioHttpHelperInterface):

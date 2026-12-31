@@ -1,5 +1,6 @@
 # TODO remove full file replace with new implement
 import typing
+
 from bs4 import element
 
 from oi_cli2.abstract.HtmlTagAbstract import HtmlTagAbstract

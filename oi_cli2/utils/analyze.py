@@ -1,10 +1,12 @@
 
 # Analyze 是紧密依赖 不采用依赖注入？
 from oi_cli2.model.Analyze import Analyze
-# 依赖注入
-from oi_cli2.utils.db import JsonFileDB
+
 # 静态配置
 from oi_cli2.utils.consts.ids import Ids
+
+# 依赖注入
+from oi_cli2.utils.db import JsonFileDB
 
 
 class AnalyzeManager:

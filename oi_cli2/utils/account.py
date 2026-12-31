@@ -2,11 +2,13 @@ import logging
 from typing import Any
 
 from oi_cli2.model.Account import Account
+
+# 静态配置
+from oi_cli2.utils.consts.ids import Ids
+
 # 依赖注入
 from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.enc import AESCipher
-# 静态配置
-from oi_cli2.utils.consts.ids import Ids
 
 
 class AccountManager:

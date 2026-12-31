@@ -2,22 +2,24 @@ import asyncio
 import logging
 import re
 import time
+from collections.abc import Callable
 from pathlib import Path
 from typing import Any
-from collections.abc import Callable
 from urllib.parse import quote, urljoin
+
 import aiohttp
+from codeforces_core.constants import CF_HOST
+from codeforces_core.httphelper import HttpHelper, RCPCRedirectionError, add_header, default_headers
 from yarl import URL
+
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_CFG, DI_LOGGER
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
-from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url
 from oi_cli2.utils.configFolder import ConfigFolder
+from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
-from codeforces_core.constants import CF_HOST
-from codeforces_core.httphelper import HttpHelper, default_headers, add_header, RCPCRedirectionError
 
 # 仅匹配真正的 Cloudflare 挑战页特征，避免正常页面内嵌的 Cloudflare 脚本/文本造成误判
 CF_CHALLENGE_TITLES = (

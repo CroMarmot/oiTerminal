@@ -1,38 +1,45 @@
 import asyncio
 import logging
+from collections.abc import AsyncIterator, Callable, Coroutine
 from pathlib import Path
 from typing import Any, TypeVar
-from collections.abc import AsyncIterator, Callable, Coroutine
 
-from requests.exceptions import ReadTimeout, ConnectTimeout
+from codeforces_core.account import async_fetch_logged_in, async_login
+from codeforces_core.contest_list import async_contest_list
+from codeforces_core.contest_meta import ProblemMeta as InnerProblemMeta
+from codeforces_core.contest_meta import async_contest_meta
+from codeforces_core.contest_register import RegisterResultMsg, async_register
+from codeforces_core.contest_standing import async_friends_standing
+from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
+from codeforces_core.language import async_language
+from codeforces_core.problem import async_problem
+from codeforces_core.submit import (
+  SubmissionPageResult,
+  SubmissionStatus,
+  SubmissionWSResult,
+  async_fetch_submission_page,
+  async_submit,
+  transform_submission,
+)
+from codeforces_core.url import pid2split, pid2url, problem_url_parse
+from codeforces_core.websocket import create_contest_ws_task_yield
+from requests.exceptions import ConnectTimeout, ReadTimeout
 
 from oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor import CodeforcesRequestError
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.core.DI import DI_CFG
-from oi_cli2.model.BaseOj import BaseOj
-from oi_cli2.model.ParseProblemResult import ParsedProblemResult
-from oi_cli2.model.LangKV import LangKV
 from oi_cli2.model.Account import Account
-from oi_cli2.model.ProblemMeta import ContestMeta, ProblemMeta, E_STATUS
+from oi_cli2.model.BaseOj import BaseOj
+from oi_cli2.model.LangKV import LangKV
+from oi_cli2.model.ParseProblemResult import ParsedProblemResult
+from oi_cli2.model.ProblemMeta import E_STATUS, ContestMeta, ProblemMeta
 from oi_cli2.model.Result import SubmissionResult
 from oi_cli2.model.TestCase import TestCase
+
 # from oi_cli2.utils.async2sync import iter_over_async
 from oi_cli2.utils.enc import AESCipher
 from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.Provider2 import Provider2
-
-from codeforces_core.account import async_login, async_fetch_logged_in
-from codeforces_core.contest_list import async_contest_list
-from codeforces_core.contest_register import async_register, RegisterResultMsg
-from codeforces_core.contest_standing import async_friends_standing
-from codeforces_core.contest_meta import async_contest_meta, ProblemMeta as InnerProblemMeta
-from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
-from codeforces_core.language import async_language
-from codeforces_core.problem import async_problem
-from codeforces_core.submit import (async_submit, transform_submission, async_fetch_submission_page, SubmissionWSResult,
-                                   SubmissionPageResult, SubmissionStatus)
-from codeforces_core.url import pid2url, pid2split, problem_url_parse
-from codeforces_core.websocket import create_contest_ws_task_yield
 
 T = TypeVar("T")
 
@@ -384,8 +391,9 @@ class Codeforces(BaseOj):
     except Exception as e:
       self.logger.debug(e)
     result = await async_contest_list(http=self.http)
-    from .contestList import printData
     from oi_cli2.utils.fetchStatus import load_platform_fetch_statuses
+
+    from .contestList import printData
     try:
       config_folder = Provider2().get(DI_CFG)
       fetch_statuses = load_platform_fetch_statuses(config_folder, type(self).__name__)

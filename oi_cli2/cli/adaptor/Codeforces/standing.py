@@ -1,12 +1,11 @@
 
-from pydantic import BaseModel, Field
-from rich.console import Console
-from rich.table import Table
-from rich.style import Style
-
 # TODO support different type table col
 # https://codeforces.com/contest/1633/standings
 from codeforces_core.contest_standing import Standing
+from pydantic import BaseModel, Field
+from rich.console import Console
+from rich.style import Style
+from rich.table import Table
 
 
 class StandingProblem(BaseModel):

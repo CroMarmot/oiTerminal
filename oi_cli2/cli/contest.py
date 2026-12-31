@@ -1,40 +1,40 @@
 #!/usr/bin/env python3
 import asyncio
-from enum import Enum
 import json
 import logging
 import os
-from pathlib import Path
 import subprocess
 import sys
 import threading
 import time
-from urllib.parse import urljoin, urlparse
-from requests.exceptions import ReadTimeout, ConnectTimeout
-from typing import Any
 from collections.abc import Callable
+from enum import Enum
+from pathlib import Path
+from typing import Any
+from urllib.parse import urljoin, urlparse
+
 import click
-from rich.live import Live
-from rich.table import Table
-from rich.style import Style
+from requests.exceptions import ConnectTimeout, ReadTimeout
 from rich.console import Console
+from rich.live import Live
+from rich.style import Style
+from rich.table import Table
+
 from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_TEMPMAN
-
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.FolderState import FolderState
 from oi_cli2.model.ProblemMeta import E_STATUS, ProblemMeta
 from oi_cli2.model.Template import Template
 from oi_cli2.model.TestCase import TestCase
-
-from oi_cli2.utils.FileUtil import FileUtil
-from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.fetchStatus import save_fetch_status
+from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 
 # file_util can be any thing , everything is file
@@ -409,7 +409,7 @@ def open_browser(platform: str | None, contestid: str | None) -> None:
       try:
         subprocess.Popen(["xdg-open", url])
       except OSError:
-        print("Please open a browser on: " + url)
+        console.print("Please open a browser on: " + url)
 
   am: AccountManager = Provider2().get(DI_ACCMAN)
 

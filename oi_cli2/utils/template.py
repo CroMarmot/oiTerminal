@@ -1,9 +1,9 @@
-from pathlib import Path
 import logging
+from pathlib import Path
 
 from oi_cli2.model.Template import Template
-from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.consts.ids import Ids
+from oi_cli2.utils.db import PlatformJsonDB
 
 
 class TemplateManager:

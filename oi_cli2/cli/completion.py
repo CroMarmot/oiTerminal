@@ -1,7 +1,12 @@
 import logging
 from typing import Any, cast
+
 import click
+from rich.console import Console
+
 from .reg_list import reg_list
+
+console = Console(color_system=None, highlight=False, markup=False)
 
 # TODO inject account
 
@@ -81,7 +86,7 @@ def completion_command(cmds: tuple[str, ...]) -> None:  # (oi, xxx, xxx)
     if key in ptr:
       ptr = cast(dict[str, Any], ptr[key])
     else:
-      print()
+      console.print()
       return
   # oi config account test <PLATFORM> <TAB> 补全该平台下的所有 account
   if len(cmds) == 5 and cmds[1:4] == ("config", "account", "test"):
@@ -89,5 +94,5 @@ def completion_command(cmds: tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   else:
     keys = list(ptr)
   for k in keys:
-    print(k, end=" ")
-  print()
+    console.print(k, end=" ")
+  console.print()

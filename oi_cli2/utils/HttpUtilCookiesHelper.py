@@ -1,10 +1,11 @@
-from oi_cli2.core.DI import DI_DB_COOKIES, DI_HTTP
-from oi_cli2.utils.HttpUtil import HttpUtil
-from oi_cli2.utils.Provider2 import Provider2
-from oi_cli2.utils.consts.ids import DB_COOKIES_ID
-from oi_cli2.utils.db import PlatformJsonDB
 from requests.cookies import create_cookie
 from requests.utils import dict_from_cookiejar
+
+from oi_cli2.core.DI import DI_DB_COOKIES, DI_HTTP
+from oi_cli2.utils.consts.ids import DB_COOKIES_ID
+from oi_cli2.utils.db import PlatformJsonDB
+from oi_cli2.utils.HttpUtil import HttpUtil
+from oi_cli2.utils.Provider2 import Provider2
 
 COOKIE_DOMAINS = {
     "AtCoder": "atcoder.jp",

@@ -1,6 +1,7 @@
-import click
 import getpass
 import logging
+
+import click
 from rich.console import Console
 
 from oi_cli2.cli.adaptor.ojman import OJManager
@@ -31,13 +32,13 @@ def list_command(ctx: click.Context) -> None:
   acc_list = am.get_list()
   for i in range(len(acc_list)):
     if i == 0 or acc_list[i].platform != acc_list[i - 1].platform:
-      print(acc_list[i].platform)
+      console.print(acc_list[i].platform)
     mark = " "
     if acc_list[i].default:
       mark = "*"
-    print(f"  {mark} {acc_list[i].account}")
+    console.print(f"  {mark} {acc_list[i].account}")
   if len(acc_list) == 0:
-    print("Account List is empty.")
+    console.print("Account List is empty.")
 
 
 @account.command()

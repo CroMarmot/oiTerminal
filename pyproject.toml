@@ -95,14 +95,17 @@ ignore = [
   "D213",    # conflicts with D212
   "COM812",  # conflicts with ruff format
   "ERA001",  # keep commented-out reference/debug code
+  "FIX002",  # TODO comments are tracked separately
+  "G004",    # f-string logging is accepted
   "ISC001",  # conflicts with ruff format
+  "N999",    # preserve existing legacy module names
   "TD",      # keep TODO comments as-is
   "TRY002",  # project does not require custom exception classes
   "TRY003",  # long exception messages are accepted for CLI errors
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101"]
+"tests/**/*.py" = ["S101", "T201"]
 
 [[tool.uv.index]]
 name = "pypi"
