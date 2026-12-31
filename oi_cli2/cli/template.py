@@ -53,10 +53,11 @@ def list_command(ctx: click.Context, detail: bool) -> None:
 @click.argument("platform")
 @click.argument("name")
 @click.argument("path")
-@click.argument("compile")
+@click.argument("compile_cmd", metavar="COMPILE")
 @click.argument("execute")
 @click.argument("langid")
-def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:  # noqa: PLR0913
+def new(ctx: click.Context, platform: str, name: str, path: str, compile_cmd: str, execute: str,  # noqa: PLR0913, PLR0917
+        langid: str) -> None:
   """Create new template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -73,8 +74,8 @@ def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, e
   """
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
   logger: logging.Logger = ctx.obj[DI_LOGGER]
-  logger.debug(f"{platform}, {name}, {path}, {compile}, {execute}, {langid}")
-  tm.add_template(platform=platform, alias=name, path=path, compilation=compile, execute=execute, uplang=langid)
+  logger.debug(f"{platform}, {name}, {path}, {compile_cmd}, {execute}, {langid}")
+  tm.add_template(platform=platform, alias=name, path=path, compilation=compile_cmd, execute=execute, uplang=langid)
 
 
 @template.command()
@@ -93,12 +94,12 @@ def delete(ctx: click.Context, platform: str, name: str) -> None:
 @click.argument("name")
 @click.option("-n", "--name", "newname", help="Change template name")
 @click.option("-p", "--path", help="Change template path")
-@click.option("-c", "--compile", help="Change compile command")
+@click.option("-c", "--compile", "compile_cmd", help="Change compile command")
 @click.option("-e", "--execute", help="Change execute command")
 @click.option("-l", "--langid", help="Change upload language id")
 @click.option("-d", "--default", is_flag=True, help="Set as default template")
-def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,  # noqa: PLR0913
-           compile: str | None, execute: str | None, langid: str | None, default: bool) -> None:
+def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,  # noqa: PLR0913, PLR0917
+           compile_cmd: str | None, execute: str | None, langid: str | None, default: bool) -> None:
   """Update current template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -107,12 +108,12 @@ def modify(ctx: click.Context, platform: str, name: str, newname: str | None, pa
   """
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
   logger: logging.Logger = ctx.obj[DI_LOGGER]
-  logger.debug(f"{platform}, {name}, {path}, {compile}, {execute}, {langid},{default}")
+  logger.debug(f"{platform}, {name}, {path}, {compile_cmd}, {execute}, {langid},{default}")
   tm.update_template(platform=platform,
                      alias=name,
                      newalias=newname,
                      path=path,
-                     compilation=compile,
+                     compilation=compile_cmd,
                      execute=execute,
                      uplang=langid,
                      default=default)

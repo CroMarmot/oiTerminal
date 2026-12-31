@@ -9,16 +9,16 @@ from rich.table import Table
 time_fmt = "%b/%d/%Y %H:%M"
 
 
-def min2str(min: int) -> str:
+def min2str(minutes: int) -> str:
 
   # prefix0
   _ = lambda v: f"0{v}"[-2:]
 
-  if min <= 60:
-    return _(min)
-  if min <= 24 * 60:
-    return f"{_(min//60)}:{_(min%60)}"
-  return f"{min//60//24} day {_((min//60)%24)}:{_(min%60)}"
+  if minutes <= 60:
+    return _(minutes)
+  if minutes <= 24 * 60:
+    return f"{_(minutes//60)}:{_(minutes%60)}"
+  return f"{minutes//60//24} day {_((minutes//60)%24)}:{_(minutes%60)}"
 
 
 def full_url(url: str) -> str:
@@ -40,14 +40,14 @@ def print_data(cl: ContestListPage) -> None:
   table.add_column("url", style="magenta")
 
   for item in cur:
-    startTime = datetime.fromtimestamp(item.start_timestamp, tz=UTC).astimezone()
-    timediff = startTime - datetime.now().astimezone()
+    start_time = datetime.fromtimestamp(item.start_timestamp, tz=UTC).astimezone()
+    timediff = start_time - datetime.now().astimezone()
     table.add_row(
         item.name,
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        startTime.strftime(time_fmt),
+        start_time.strftime(time_fmt),
         str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else "Started",
         min2str(item.duration),  # tds[3].get_text().strip(),
         full_url(item.url),  # tds[5].get_text().strip(),

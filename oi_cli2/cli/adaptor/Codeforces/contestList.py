@@ -41,8 +41,8 @@ def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = 
   table.add_column("Fetched")
 
   for item in cur:
-    startTime = datetime.fromtimestamp(item.start, tz=UTC).astimezone()
-    timediff = startTime - datetime.now().astimezone()
+    start_time = datetime.fromtimestamp(item.start, tz=UTC).astimezone()
+    timediff = start_time - datetime.now().astimezone()
     if not item.participants:  # 未开放注册
       bgcolor = None
       registered = ""
@@ -57,7 +57,7 @@ def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = 
         # item["writers"],  # tds[1].get_text().strip(),
         # https://strftime.org/
         # Jan/27/2022 17:35 tds[2].get_text().strip(),
-        startTime.strftime(time_fmt),
+        start_time.strftime(time_fmt),
         item.length,  # tds[3].get_text().strip(),
         str(timedelta(days=timediff.days, seconds=timediff.seconds)) if timediff.days >= 0 else "Started",
         item.participants,  # tds[5].get_text().strip(),
