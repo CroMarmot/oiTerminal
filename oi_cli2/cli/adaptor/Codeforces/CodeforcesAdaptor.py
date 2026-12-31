@@ -4,7 +4,6 @@ import asyncio
 import logging
 import re
 import time
-from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 from urllib.parse import quote, urljoin
@@ -20,6 +19,8 @@ from oi_cli2.utils.cloudflare import get_cloudflare_bypass_url
 from oi_cli2.utils.settings import LAYOUT
 
 if TYPE_CHECKING:
+  from collections.abc import Callable
+
   from oi_cli2.model.Account import Account
   from oi_cli2.model.BaseOj import BaseOj
   from oi_cli2.utils.configFolder import ConfigFolder
@@ -287,7 +288,7 @@ class CodeforcesHttpHelper(HttpHelper):
       return text
     return None
 
-  async def _request(self, method: str, url: str, headers: dict[str, str] | None = None, data: Any = None,
+  async def _request(self, method: str, url: str, headers: dict[str, str] | None = None, data: Any = None,  # noqa: C901
                      csrf: bool = False, **kwargs: Any) -> str:
     if self.session is None:
       raise Exception("Please open_session() before async_get()")

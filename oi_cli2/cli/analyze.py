@@ -52,7 +52,7 @@ def analyze_new(tm: AnalyzeManager) -> None:
   tm.add_analyze(platform, submit_lang, template_alias, class_path)
 
 
-def analyze_modify(tm: AnalyzeManager) -> None:
+def analyze_modify(tm: AnalyzeManager) -> None:  # noqa: C901
   analyze_list = tm.get_list()
 
   for i in range(len(analyze_list)):

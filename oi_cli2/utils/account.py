@@ -24,7 +24,7 @@ class AccountManager:
   def _get_account_list(self, platform: str | None = None) -> list[Account]:
     if platform is not None:
       raw_list: list[dict] = self.db.for_platform(platform).load(Ids.account) or []
-      return list(map(lambda d: Account().dict_init(d), raw_list))
+      return [Account().dict_init(d) for d in raw_list]
     acc_list: list[Account] = []
     for platform_name in self.db.platforms():
       acc_list.extend(self._get_account_list(platform_name))
@@ -32,7 +32,7 @@ class AccountManager:
 
   def _set_account_list(self, platform: str, acc_list: list[Account]) -> None:
     self._sort_accounts(acc_list)
-    self.db.for_platform(platform).save(Ids.account, list(map(lambda d: d.__dict__, acc_list)))
+    self.db.for_platform(platform).save(Ids.account, [d.__dict__ for d in acc_list])
 
   def get_list(self) -> list[Account]:
     acc_list = self._get_account_list()

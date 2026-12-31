@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
 import click
@@ -10,6 +9,8 @@ from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
 from oi_cli2.utils.Provider2 import Provider2
 
 if TYPE_CHECKING:
+  import logging
+
   from oi_cli2.model.Template import Template
   from oi_cli2.utils.template import TemplateManager
 
@@ -55,7 +56,7 @@ def list_command(ctx: click.Context, detail: bool) -> None:
 @click.argument("compile")
 @click.argument("execute")
 @click.argument("langid")
-def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:  # noqa: PLR0913
+def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:  # noqa: PLR0913, PLR0917
   """Create new template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -96,7 +97,7 @@ def delete(ctx: click.Context, platform: str, name: str) -> None:
 @click.option("-e", "--execute", help="Change execute command")
 @click.option("-l", "--langid", help="Change upload language id")
 @click.option("-d", "--default", is_flag=True, help="Set as default template")
-def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,  # noqa: PLR0913
+def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,  # noqa: PLR0913, PLR0917
            compile: str | None, execute: str | None, langid: str | None, default: bool) -> None:
   """Update current template.
 

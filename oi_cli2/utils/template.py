@@ -29,7 +29,7 @@ class TemplateManager:
 
   def _get_platform_list(self, platform: str) -> list[Template]:
     temp_list: list[dict] = self.db.for_platform(platform).load(Ids.template) or []
-    return list(map(lambda d: Template().dict_init(d), temp_list))
+    return [Template().dict_init(d) for d in temp_list]
 
   def _get_template_list(self) -> list[Template]:
     temp_list: list[Template] = []
@@ -39,7 +39,7 @@ class TemplateManager:
 
   def _set_platform_list(self, platform: str, temp_list: list[Template]) -> None:
     temp_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.alias))
-    self.db.for_platform(platform).save(Ids.template, list(map(lambda d: d.__dict__, temp_list)))
+    self.db.for_platform(platform).save(Ids.template, [d.__dict__ for d in temp_list])
 
   def get_list(self) -> list[Template]:
     temp_list = self._get_template_list()
@@ -138,7 +138,7 @@ class TemplateManager:
     return True
 
   # set default if no platform there
-  def add_template(self, platform: str, alias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913
+  def add_template(self, platform: str, alias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913, PLR0917
                    uplang: str) -> None:
     temps: list[Template] = self._get_platform_list(platform)
     if self.find_alias(temps, platform, alias) != -1:
@@ -197,7 +197,7 @@ class TemplateManager:
     self._update_field_by_index(index, "clean", value)
 
   # update
-  def update_template(self, platform: str, alias: str, newalias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913
+  def update_template(self, platform: str, alias: str, newalias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913, PLR0917
                       uplang: str, default: bool) -> None:
     temps: list[Template] = self._get_platform_list(platform)
     idx = self.find_alias(temps, platform, alias)

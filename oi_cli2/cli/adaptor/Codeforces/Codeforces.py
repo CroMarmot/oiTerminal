@@ -112,7 +112,7 @@ class Codeforces(BaseOj):
     return ParsedProblemResult(
         status=ParsedProblemResult.Status.NOTVIS,  # TODO for show progress
         title=result.title,
-        test_cases=list(map(lambda x: TestCase(in_data=x.in_data, out_data=x.out_data), result.test_cases)),
+        test_cases=[TestCase(in_data=x.in_data, out_data=x.out_data) for x in result.test_cases],
         id=problem_id,
         oj=Codeforces.__name__,
         description=result.description,
@@ -138,7 +138,7 @@ class Codeforces(BaseOj):
   #  强制:
   #   - 未登录 => 登录
   #   - 已登录 => 取消cookies等 强制登录
-  async def async_login_website(self, force: bool = False) -> bool:  # return successful
+  async def async_login_website(self, force: bool = False) -> bool:  # return successful  # noqa: C901
     if hasattr(self.http, "cloudflare_blocked"):
       self.http.cloudflare_blocked = False
     self.login_fail_reason = None
@@ -252,7 +252,7 @@ class Codeforces(BaseOj):
       # 语言缓存同步为 best-effort，失败不得中断提交流程
       self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")
 
-  async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:
+  async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:  # noqa: C901
     contest_id, problem_key = problem_url_parse(problem_url)
 
     page_status_map = {
@@ -270,11 +270,11 @@ class Codeforces(BaseOj):
 
     # TODO move more parse inside codeforces-core ? cf是出错中断形式,状态+数量
     def page_result_transform(res: SubmissionPageResult) -> SubmissionResult:
-      self.logger.debug("page res:" + str(res))
+      self.logger.debug("page res:%s", res)
       cur_status = page_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
       if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
                                                                               SubmissionStatus.SKIPPED):
-        self.logger.error("NOT HANDLE PAGE:" + str(res.verdict))
+        self.logger.error("NOT HANDLE PAGE:%s", res.verdict)
 
       if res.url.startswith("/"):
         res.url = self._base_url[:-1] + res.url
@@ -304,7 +304,7 @@ class Codeforces(BaseOj):
       cur_status = ws_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
       if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
                                                                               SubmissionStatus.SKIPPED):
-        self.logger.error("NOT HANDLE WS:" + str(res.msg))
+        self.logger.error("NOT HANDLE WS:%s", res.msg)
 
       msg_txt = str(res.testcases)
       if cur_status in [SubmissionResult.Status.AC, SubmissionResult.Status.WA]:
@@ -347,7 +347,7 @@ class Codeforces(BaseOj):
                                                        contest_id=contest_id,
                                                        ws_handler=custom_handler,
                                                        logger=self.api_sub_logger):
-      self.logger.debug("ws res:" + str(wsresult))
+      self.logger.debug("ws res:%s", wsresult)
       if fix_submit_id and str(wsresult.submit_id) != fix_submit_id:
         self.logger.debug(f"[skip]fixed id not match! continue, fixed[{fix_submit_id}], ws[{wsresult.submit_id}]]")
         continue
@@ -426,7 +426,7 @@ class Codeforces(BaseOj):
           contest_id=problem.contest_id,
       )
 
-    return ContestMeta(id=contest_id, url=result.url, problems=list(map(lambda o: transform(o), result.problems)))
+    return ContestMeta(id=contest_id, url=result.url, problems=[transform(o) for o in result.problems])
 
   def async_2_sync_session_wrap(self, fn: Callable[[], Coroutine[Any, Any, T]]) -> T:
 

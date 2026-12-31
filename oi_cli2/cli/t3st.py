@@ -10,7 +10,6 @@ import shutil
 import subprocess
 import time
 import traceback
-from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -27,6 +26,8 @@ from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 
 if TYPE_CHECKING:
+  from collections.abc import Callable
+
   from oi_cli2.model.Template import Template
   from oi_cli2.utils.configFolder import ConfigFolder
   from oi_cli2.utils.template import TemplateManager

@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import logging
 from typing import TYPE_CHECKING
 
 import click
@@ -14,6 +13,8 @@ from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.Provider2 import Provider2
 
 if TYPE_CHECKING:
+  import logging
+
   from oi_cli2.model.BaseOj import BaseOj
   from oi_cli2.model.LangKV import LangKV
   from oi_cli2.utils.account import AccountManager
@@ -32,7 +33,7 @@ def fetch_languages(platform: str) -> LangKV:
 @click.command(name="lang")
 @click.argument("platform")
 @click.option("-u", "--update", is_flag=True, help="Force refresh the cached language list from the platform")
-def lang_command(platform: str, update: bool) -> None:
+def lang_command(platform: str, update: bool) -> None:  # noqa: C901
   logger: logging.Logger = Provider2().get(DI_LOGGER)
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   manager = LanguageManager(config_folder, logger)

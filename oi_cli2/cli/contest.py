@@ -9,7 +9,6 @@ import subprocess
 import sys
 import threading
 import time
-from collections.abc import Callable
 from enum import Enum
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -37,6 +36,8 @@ from oi_cli2.utils.settings import LAYOUT
 # file_util can be any thing , everything is file
 
 if TYPE_CHECKING:
+  from collections.abc import Callable
+
   from oi_cli2.model.BaseOj import BaseOj
   from oi_cli2.model.Template import Template
   from oi_cli2.model.TestCase import TestCase
@@ -98,7 +99,7 @@ def generate_table(result: list[list[Any]]) -> Table:
 
 
 # TODO support by problem id
-async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913
+async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913, PLR0917
                          updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
@@ -158,12 +159,12 @@ async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, temp
   return False
 
 
-async def create_dir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -> Path | None:
+async def create_dir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -> Path | None:  # noqa: C901
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
   if template is None:
-    logger.error(type(oj).__name__ + " has no default template, run `oi config template` first")
+    logger.error("%s has no default template, run `oi config template` first", type(oj).__name__)
     return None
 
   def save_status(result: list[list[Any]]) -> None:
@@ -262,7 +263,7 @@ async def async_fetch(platform: str, contestid: str) -> None:
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
   if template is None:
-    logger.error(type(oj).__name__ + " has no default template, run `oi config template` first")
+    logger.error("%s has no default template, run `oi config template` first", type(oj).__name__)
     return
   template_path = config_folder.resolve_template_path(template.path)
   if not template_path.is_file():

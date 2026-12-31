@@ -17,11 +17,11 @@ class AnalyzeManager:
 
   def _get_analyze_list(self) -> list[Analyze]:
     analyze_list: list[dict] = self.db.load(Ids.analyze) or []
-    return list(map(lambda d: Analyze().dict_init(d), analyze_list))
+    return [Analyze().dict_init(d) for d in analyze_list]
 
   def _set_analyze_list(self, analyze_list: list[Analyze]) -> None:
     analyze_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.template_alias))
-    self.db.save(Ids.analyze, list(map(lambda d: d.__dict__, analyze_list)))
+    self.db.save(Ids.analyze, [d.__dict__ for d in analyze_list])
 
   def get_list(self) -> list[Analyze]:
     return self._get_analyze_list()

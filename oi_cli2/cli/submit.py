@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import logging
 from pathlib import Path
 from typing import TYPE_CHECKING, NoReturn, cast
 
@@ -22,6 +21,8 @@ from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.settings import LAYOUT
 
 if TYPE_CHECKING:
+  import logging
+
   from oi_cli2.model.Account import Account
   from oi_cli2.model.BaseOj import BaseOj
   from oi_cli2.utils.account import AccountManager

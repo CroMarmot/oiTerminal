@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import getpass
-import logging
 from typing import TYPE_CHECKING
 
 import click
@@ -14,6 +13,8 @@ from oi_cli2.utils.consts.ids import DB_COOKIES_ID
 from oi_cli2.utils.Provider2 import Provider2
 
 if TYPE_CHECKING:
+  import logging
+
   from oi_cli2.model.BaseOj import BaseOj
   from oi_cli2.utils.account import AccountManager
   from oi_cli2.utils.db import PlatformJsonDB
