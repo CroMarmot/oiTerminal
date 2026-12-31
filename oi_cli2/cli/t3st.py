@@ -68,7 +68,8 @@ def tester(
         logger.info(f"Tester folder: {work_folder}")
         logger.info("Start compiling.")
         logger.info(f"Run [{template.compilation}]")
-        if os.system(template.compilation) != 0:
+        # 执行用户配置的模板编译命令，需要 shell 语义
+        if os.system(template.compilation) != 0:  # noqa: S605
             logger.error("Complete Failed.")
             return
         logger.info("Successful compilation.")
@@ -207,13 +208,13 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
 
 
 @click.command(name="test")
-@click.option("-i", "--input", default="")
+@click.option("-i", "--input", "input_file", default="")
 @click.option("-o", "--output", default="")
-def t3st_command(input: str, output: str) -> None:
+def t3st_command(input_file: str, output: str) -> None:
     try:
-        if (input != "") == (output != ""):
-            if input != "":
-                t3st_main([(Path(input).resolve(), Path(output).resolve())])
+        if (input_file != "") == (output != ""):
+            if input_file != "":
+                t3st_main([(Path(input_file).resolve(), Path(output).resolve())])
             else:
                 t3st_main([])
         else:

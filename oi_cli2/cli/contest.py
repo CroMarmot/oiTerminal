@@ -99,12 +99,12 @@ def generate_table(result: list[list[Any]]) -> Table:
 
 
 # TODO support by problem id
-async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913
+async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913, PLR0917
                          updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
-  timeOutRetry = 3
-  while timeOutRetry >= 0:
+  time_out_retry = 3
+  while time_out_retry >= 0:
     try:
       file_util = FileUtil
       problem_id = contest_id + pm.id
@@ -143,11 +143,11 @@ async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, temp
       updater()
     except (ReadTimeout, ConnectTimeout) as e:
       logger.info(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
-      if timeOutRetry == 0:
+      if time_out_retry == 0:
         data[1] = VisitStatus.TIMEOUT
         updater()
         return False
-      timeOutRetry -= 1
+      time_out_retry -= 1
       time.sleep(0.5)
     except Exception:
       logger.exception("Failed to fetch problem")
