@@ -51,6 +51,9 @@ class CloudflareBlockedError(CodeforcesRequestError):
   """Request to Codeforces was intercepted by a Cloudflare challenge."""
 
 
+DIRECT_REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=60, sock_connect=15)
+
+
 def _cloudflare_challenge_reason(text: str) -> Optional[str]:
   if not text:
     return None
@@ -115,6 +118,7 @@ class CodeforcesHttpHelper(HttpHelper):
 
   async def _do_request(self, method: str, url: str, headers, data=None, **kwargs):
     assert self.session is not None
+    kwargs.setdefault('timeout', DIRECT_REQUEST_TIMEOUT)
     async with self.session.request(method, url, headers=headers, data=data, **kwargs) as response:
       return response.status, await response.text()
 
@@ -218,8 +222,8 @@ class CodeforcesHttpHelper(HttpHelper):
       self._log_bypass_error(bypass_url, e)
       return False
     if status != 200:
-      self.logger.warning(f'Cloudflare bypass cache warmup failed: HTTP status {status}')
-      return False
+      self._mark_bypass_failed()
+      raise CodeforcesRequestError(f'HTTP status {status}')
     reason = _cloudflare_challenge_reason(text)
     if reason is not None:
       self.logger.warning(f'Cloudflare bypass cache warmup still challenged ({reason})')
@@ -252,9 +256,8 @@ class CodeforcesHttpHelper(HttpHelper):
         self.logger.debug(f'Cloudflare challenge detected ({reason}, HTTP {status})')
         return None
       if status != 200:
-        self.logger.error(f'HTTP status {status}')
         self._mark_bypass_failed()
-        return None
+        raise CodeforcesRequestError(f'HTTP status {status}')
       try:
         self.check_rcpc(text)
       except RCPCRedirectionError:

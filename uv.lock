@@ -4466,7 +4466,7 @@ wheels = [
 
 [[package]]
 name = "yxr-codeforces-core"
-version = "0.0.3.1"
+version = "0.0.3.3"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiohttp" },
@@ -4476,10 +4476,11 @@ dependencies = [
     { name = "pyaes" },
     { name = "pydantic" },
     { name = "requests" },
+    { name = "yarl" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/b4/55/3f85c0b58a52dea4b7d7ddc1980e2c04793b4824c7b709406567c350a844/yxr_codeforces_core-0.0.3.1.tar.gz", hash = "sha256:b5212b38e0cc11585091c516e9d8e9ff5076ee4550d5a8b7b92d83bae82746b2", size = 19500 }
+sdist = { url = "https://files.pythonhosted.org/packages/60/5f/89ff3d9e347763a195a9de55cec4143c0ad02d2d823776c8aa839ea4e113/yxr_codeforces_core-0.0.3.3.tar.gz", hash = "sha256:ecaa7e84a992a973f550e65fbb39735ce567d4c6fa189fb8b66334b5e28c326c", size = 20142 }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/71/eb/7e0d5e824146a27a4006a3630b267963249c5eec0a3c8000a2c645b8474e/yxr_codeforces_core-0.0.3.1-py3-none-any.whl", hash = "sha256:4c86e34f32d9b1aa752309117c932bcf4e19bdbdc2900d4a258e6a5314e5655c", size = 29395 },
+    { url = "https://files.pythonhosted.org/packages/81/1b/be259fbce8c773f4b914eb46a3c4e579c6f3a48a763294e79faafb3a4db7/yxr_codeforces_core-0.0.3.3-py3-none-any.whl", hash = "sha256:9b09eace06603751a8132344a11dd4b5fc291b576c59d489f6dea8219cbf17cd", size = 30053 },
 ]
 
 [[package]]
@@ -4540,7 +4541,7 @@ requires-dist = [
     { name = "requests", specifier = ">=2" },
     { name = "rich", specifier = ">=11.0.0" },
     { name = "yxr-atcoder-core", specifier = "==0.0.4.1", index = "https://pypi.org/simple" },
-    { name = "yxr-codeforces-core", specifier = "==0.0.3.1", index = "https://pypi.org/simple" },
+    { name = "yxr-codeforces-core", specifier = "==0.0.3.3", index = "https://pypi.org/simple" },
 ]
 
 [package.metadata.requires-dev]

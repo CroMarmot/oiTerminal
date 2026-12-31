@@ -20,7 +20,7 @@ dependencies = [
   "camoufox == 0.4.11",
   "playwright == 1.58.0",
   "yxr-atcoder-core == 0.0.4.1",
-  "yxr-codeforces-core == 0.0.3.1",
+  "yxr-codeforces-core == 0.0.3.3",
 ]
 readme = "README.md"
 requires-python = ">=3.10"

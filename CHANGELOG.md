@@ -1,3 +1,11 @@
+# v0.3.0.1
+
+2026-12
+
+- Use Codeforces submission status enum from yxr-codeforces-core 0.0.3.3 and keep polling while submission is running
+- Check Codeforces login state via homepage instead of `/enter`
+- Fail fast on Cloudflare bypass HTTP errors and add timeouts for direct requests
+
 
 # v0.2.1
 

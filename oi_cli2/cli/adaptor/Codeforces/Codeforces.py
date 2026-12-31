@@ -5,6 +5,7 @@ from typing import Any, Optional, Tuple, AsyncIterator
 
 from requests.exceptions import ReadTimeout, ConnectTimeout
 
+from oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor import CodeforcesRequestError
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.core.DI import DI_CFG
 from oi_cli2.model.BaseOj import BaseOj
@@ -27,7 +28,8 @@ from codeforces_core.contest_meta import async_contest_meta, ProblemMeta as Inne
 from codeforces_core.interfaces.AioHttpHelper import AioHttpHelperInterface
 from codeforces_core.language import async_language
 from codeforces_core.problem import async_problem
-from codeforces_core.submit import async_submit, transform_submission, async_fetch_submission_page, SubmissionWSResult, SubmissionPageResult
+from codeforces_core.submit import (async_submit, transform_submission, async_fetch_submission_page, SubmissionWSResult,
+                                   SubmissionPageResult, SubmissionStatus)
 from codeforces_core.url import pid2url, pid2split, problem_url_parse
 from codeforces_core.websocket import create_contest_ws_task_yield
 
@@ -36,6 +38,18 @@ INVALID_CREDENTIALS_INDICATORS = (
     'invalid handle or password',
     'for__password',
     'invalid password',
+)
+
+TERMINAL_SUBMISSION_STATUSES = (
+    SubmissionStatus.AC,
+    SubmissionStatus.WA,
+    SubmissionStatus.TLE,
+    SubmissionStatus.MLE,
+    SubmissionStatus.RE,
+    SubmissionStatus.CE,
+    SubmissionStatus.IDLE,
+    SubmissionStatus.HACKED,
+    SubmissionStatus.SKIPPED,
 )
 
 
@@ -122,6 +136,13 @@ class Codeforces(BaseOj):
           return True
       except (ReadTimeout, ConnectTimeout) as e:
         self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+      except CodeforcesRequestError as e:
+        if getattr(self.http, 'cloudflare_blocked', False):
+          self.logger.debug('Cloudflare challenge detected during login check')
+        else:
+          self.login_fail_reason = 'request_error'
+          self.logger.error(str(e))
+          return False
       except Exception as e:
         if getattr(self.http, 'cloudflare_blocked', False):
           self.logger.debug('Cloudflare challenge detected during login check')
@@ -145,6 +166,13 @@ class Codeforces(BaseOj):
       return False
     except (ReadTimeout, ConnectTimeout) as e:
       self.logger.error(f'Http Timeout[{type(e).__name__}]: {e.request.url}')
+    except CodeforcesRequestError as e:
+      if getattr(self.http, 'cloudflare_blocked', False):
+        self.login_fail_reason = 'cloudflare'
+        self.logger.debug('Cloudflare challenge detected during login')
+      else:
+        self.login_fail_reason = 'request_error'
+        self.logger.error(str(e))
     except Exception as e:
       if getattr(self.http, 'cloudflare_blocked', False):
         self.login_fail_reason = 'cloudflare'
@@ -158,7 +186,7 @@ class Codeforces(BaseOj):
     return self.async_2_sync_session_wrap(lambda: self.async_is_login())
 
   async def async_is_login(self) -> bool:
-    ok, html_data = await async_fetch_logged_in(self.http)
+    ok, html_data = await async_fetch_logged_in(self.http, login_url='/')
     return ok
 
   def reg_contest(self, contest_id: str) -> bool:
@@ -210,25 +238,25 @@ class Codeforces(BaseOj):
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 2) -> AsyncIterator[SubmissionResult]:
     contest_id, problem_key = problem_url_parse(problem_url)
 
+    page_status_map = {
+        SubmissionStatus.PENDING: SubmissionResult.Status.PENDING,
+        SubmissionStatus.RUNNING: SubmissionResult.Status.RUNNING,
+        SubmissionStatus.AC: SubmissionResult.Status.AC,
+        SubmissionStatus.WA: SubmissionResult.Status.WA,
+        SubmissionStatus.TLE: SubmissionResult.Status.TLE,
+        SubmissionStatus.MLE: SubmissionResult.Status.MLE,
+        SubmissionStatus.RE: SubmissionResult.Status.RE,
+        SubmissionStatus.CE: SubmissionResult.Status.CE,
+        SubmissionStatus.IDLE: SubmissionResult.Status.IDLE,
+        SubmissionStatus.UNKNOWN: SubmissionResult.Status.UNKNOWN,
+    }
+
     # TODO move more parse inside codeforces-core ? cf是出错中断形式,状态+数量
     def page_result_transform(res: SubmissionPageResult) -> SubmissionResult:
       self.logger.debug('page res:' + str(res))
-      cur_status = SubmissionResult.Status.PENDING
-      if res.verdict.startswith('Running'):
-        cur_status = SubmissionResult.Status.RUNNING
-      elif res.verdict.startswith('In queue'):
-        cur_status = SubmissionResult.Status.RUNNING
-      elif res.verdict.startswith('Accepted'):
-        cur_status = SubmissionResult.Status.AC
-      elif res.verdict.startswith('Pretests passed'):
-        cur_status = SubmissionResult.Status.AC
-      elif res.verdict.startswith('Wrong answer'):
-        cur_status = SubmissionResult.Status.WA
-      elif res.verdict.startswith('Time limit exceeded'):
-        cur_status = SubmissionResult.Status.TLE
-      elif res.verdict.startswith('Runtime error'):  # Runtime error on pretest 2
-        cur_status = SubmissionResult.Status.RE
-      else:
+      cur_status = page_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
+      if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
+                                                                              SubmissionStatus.SKIPPED):
         self.logger.error('NOT HANDLE PAGE:' + str(res.verdict))
 
       if res.url.startswith('/'):
@@ -241,16 +269,24 @@ class Codeforces(BaseOj):
                               url=res.url,
                               msg_txt=res.verdict)
 
+    ws_status_map = {
+        SubmissionStatus.PENDING: SubmissionResult.Status.PENDING,
+        SubmissionStatus.RUNNING: SubmissionResult.Status.RUNNING,
+        SubmissionStatus.AC: SubmissionResult.Status.AC,
+        SubmissionStatus.WA: SubmissionResult.Status.WA,
+        SubmissionStatus.TLE: SubmissionResult.Status.TLE,
+        SubmissionStatus.MLE: SubmissionResult.Status.MLE,
+        SubmissionStatus.RE: SubmissionResult.Status.RE,
+        SubmissionStatus.CE: SubmissionResult.Status.CE,
+        SubmissionStatus.IDLE: SubmissionResult.Status.IDLE,
+        SubmissionStatus.UNKNOWN: SubmissionResult.Status.UNKNOWN,
+    }
+
     # TODO move more parse inside codeforces-core ?
     def ws_result_transform(res: SubmissionWSResult) -> SubmissionResult:
-      cur_status = SubmissionResult.Status.PENDING
-      if res.msg == 'TESTING':
-        cur_status = SubmissionResult.Status.RUNNING
-      elif res.msg == 'OK':
-        cur_status = SubmissionResult.Status.AC
-      elif res.msg == 'WRONG_ANSWER':
-        cur_status = SubmissionResult.Status.WA
-      else:
+      cur_status = ws_status_map.get(res.status, SubmissionResult.Status.UNKNOWN)
+      if cur_status == SubmissionResult.Status.UNKNOWN and res.status not in (SubmissionStatus.HACKED,
+                                                                              SubmissionStatus.SKIPPED):
         self.logger.error('NOT HANDLE WS:' + str(res.msg))
 
       msg_txt = str(res.testcases)
@@ -284,7 +320,7 @@ class Codeforces(BaseOj):
       parsed_data = transform_submission(result)
       if fix_submit_id and fix_submit_id != parsed_data.contest_id:  # submit id not match, dont end watch ws
         return False, parsed_data
-      if parsed_data.msg != 'TESTING':
+      if parsed_data.status in TERMINAL_SUBMISSION_STATUSES:
         return True, parsed_data
       return False, parsed_data
 
@@ -300,12 +336,21 @@ class Codeforces(BaseOj):
         continue
       data = ws_result_transform(wsresult)
       yield data
-      if data.cur_status not in [SubmissionResult.Status.PENDING, SubmissionResult.Status.RUNNING]:
+      if wsresult.status in TERMINAL_SUBMISSION_STATUSES:
+        return
+      if data.cur_status not in [
+          SubmissionResult.Status.PENDING, SubmissionResult.Status.RUNNING, SubmissionResult.Status.UNKNOWN
+      ]:
         return
 
-    results = await async_fetch_submission_page(http=self.http, problem_url=problem_url)
-    assert len(results) > 0
-    yield page_result_transform(results[0])
+    while True:
+      results = await async_fetch_submission_page(http=self.http, problem_url=problem_url)
+      if len(results) > 0:
+        result = page_result_transform(results[0])
+        yield result
+        if result.cur_status not in [SubmissionResult.Status.PENDING, SubmissionResult.Status.RUNNING]:
+          return
+      await asyncio.sleep(time_gap)
 
   def get_language(self) -> LangKV:
     return self.async_2_sync_session_wrap(lambda: self.async_get_language())
