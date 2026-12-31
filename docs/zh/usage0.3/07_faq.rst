@@ -52,9 +52,11 @@ Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻�
 
 .. code-block:: bash
 
+    # 必须设置 CF_CACHE_ENABLED=true，以便通过 /html 获取的 clearance cookie 能被复用
     # 如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理
     docker run -d --rm \
       -p 8000:8000 \
+      -e CF_CACHE_ENABLED=true \
       -e 'HTTP_PROXY=http://172.17.0.1:12346' \
       -e 'HTTPS_PROXY=http://172.17.0.1:12346' \
       --name cloudflare-bypass \
@@ -64,8 +66,17 @@ Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻�
 
 .. code-block:: bash
 
-    # 默认为空字符串（不启用）；非空时作为直连失败后的回退地址
+    # 默认为空字符串（不启用）；非空时 oi 使用 mirror 模式
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
+
+当 bypass 服务缓存为空或过期时，``oi`` 会先自动请求该服务的 ``/html`` 接口预热缓存。
+该接口会等待页面 DOM 稳定后再读取 cookie，因此此时 ``cf_clearance`` 已经写入并可被缓存；
+随后 ``oi`` 再通过带 ``x-hostname`` 的 mirror 模式发送实际请求。若未设置
+``CF_CACHE_ENABLED=true``，clearance cookie 不会被缓存，mirror 请求可能持续返回 HTTP 500。
+缓存和时间等更多配置见上游
+`USAGE.md <https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/USAGE.md>`_
+与
+`CONFIGURATION.md <https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/CONFIGURATION.md>`_。
 
 .. _atcoder-turnstile-zh:
 

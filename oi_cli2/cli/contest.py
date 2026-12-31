@@ -29,6 +29,7 @@ from oi_cli2.model.TestCase import TestCase
 from oi_cli2.utils.FileUtil import FileUtil
 from oi_cli2.utils.Provider2 import Provider2
 from oi_cli2.utils.account import AccountManager
+from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.fetchStatus import save_fetch_status
 from oi_cli2.utils.language import LanguageManager
@@ -377,7 +378,17 @@ def standing(platform: Optional[str], contestid: Optional[str]) -> None:
     logger.exception(e)
     raise e
 
-  oj.print_friends_standing(cid=contestid)
+  try:
+    oj.print_friends_standing(cid=contestid)
+  except Exception as e:
+    if getattr(getattr(oj, 'http', None), 'cloudflare_blocked', False):
+      logger.debug(e)
+      console.print("[red bold]Failed: blocked by Cloudflare.")
+      console.print("[yellow]See the docs for Cloudflare bypass:")
+      console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
+    else:
+      logger.exception(e)
+      console.print(f"[red bold]Failed: {e}")
 
 
 @contest.command(name='open')

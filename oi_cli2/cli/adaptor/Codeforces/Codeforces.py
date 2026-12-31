@@ -371,9 +371,10 @@ class Codeforces(BaseOj):
 
     async def task():
       await self.http.open_session()
-      result = await fn()
-      await self.http.close_session()
-      return result
+      try:
+        return await fn()
+      finally:
+        await self.http.close_session()
 
     return asyncio.run(task())
 
