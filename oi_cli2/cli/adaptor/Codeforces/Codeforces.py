@@ -1,7 +1,8 @@
 import asyncio
 import logging
 from pathlib import Path
-from typing import Any, AsyncIterator, Callable, Coroutine, Optional, Tuple, TypeVar
+from typing import Any, TypeVar
+from collections.abc import AsyncIterator, Callable, Coroutine
 
 from requests.exceptions import ReadTimeout, ConnectTimeout
 
@@ -55,7 +56,7 @@ TERMINAL_SUBMISSION_STATUSES = (
 )
 
 
-def _is_invalid_credentials_html(html: Optional[str]) -> bool:
+def _is_invalid_credentials_html(html: str | None) -> bool:
   if not html:
     return False
   lowered = html.lower()
@@ -66,13 +67,15 @@ class Codeforces(BaseOj):
 
   def __init__(self, http_util: AioHttpHelperInterface, logger: logging.Logger, account: Account) -> None:
     super().__init__()
-    assert (account is not None)
+    if account is None:
+      msg = "Account is required"
+      raise ValueError(msg)
     self._base_url = "https://codeforces.com/"
     self.logger: logging.Logger = logger
     self.account: Account = account
     self.http = http_util
     self.api_sub_logger: logging.Logger = logging.getLogger(f"{APP_NAME}.yxr-cf-core")
-    self.login_fail_reason: Optional[str] = None
+    self.login_fail_reason: str | None = None
 
   async def init(self) -> None:
     await self.http.open_session()
@@ -137,19 +140,19 @@ class Codeforces(BaseOj):
           self.logger.info(f"{self.account.account} is Logged in {Codeforces.__name__}")
           return True
       except (ReadTimeout, ConnectTimeout) as e:
-        self.logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
-      except CodeforcesRequestError as e:
+        self.logger.exception(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
+      except CodeforcesRequestError:
         if getattr(self.http, "cloudflare_blocked", False):
           self.logger.debug("Cloudflare challenge detected during login check")
         else:
           self.login_fail_reason = "request_error"
-          self.logger.error(str(e))
+          self.logger.exception("Request error while checking login")
           return False
-      except Exception as e:
+      except Exception:
         if getattr(self.http, "cloudflare_blocked", False):
           self.logger.debug("Cloudflare challenge detected during login check")
         else:
-          self.logger.exception(e)
+          self.logger.exception("Unexpected error while checking login")
 
     try:
       self.logger.debug(f"{self.account.account} Logining {Codeforces.__name__}")
@@ -157,6 +160,22 @@ class Codeforces(BaseOj):
       result = await async_login(http=self.http,
                                  handle=self.account.account,
                                  password=AESCipher(CIPHER_KEY).decrypt(self.account.password))
+    except (ReadTimeout, ConnectTimeout) as e:
+      self.logger.exception(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
+    except CodeforcesRequestError:
+      if getattr(self.http, "cloudflare_blocked", False):
+        self.login_fail_reason = "cloudflare"
+        self.logger.debug("Cloudflare challenge detected during login")
+      else:
+        self.login_fail_reason = "request_error"
+        self.logger.exception("Request error during login")
+    except Exception:
+      if getattr(self.http, "cloudflare_blocked", False):
+        self.login_fail_reason = "cloudflare"
+        self.logger.debug("Cloudflare challenge detected during login")
+      else:
+        self.logger.exception("Unexpected error during login")
+    else:
       if result.success:
         return True
       if getattr(self.http, "cloudflare_blocked", False):
@@ -166,21 +185,6 @@ class Codeforces(BaseOj):
       else:
         self.login_fail_reason = "unknown"
       return False
-    except (ReadTimeout, ConnectTimeout) as e:
-      self.logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
-    except CodeforcesRequestError as e:
-      if getattr(self.http, "cloudflare_blocked", False):
-        self.login_fail_reason = "cloudflare"
-        self.logger.debug("Cloudflare challenge detected during login")
-      else:
-        self.login_fail_reason = "request_error"
-        self.logger.error(str(e))
-    except Exception as e:
-      if getattr(self.http, "cloudflare_blocked", False):
-        self.login_fail_reason = "cloudflare"
-        self.logger.debug("Cloudflare challenge detected during login")
-      else:
-        self.logger.exception(e)
 
     return False
 
@@ -318,7 +322,7 @@ class Codeforces(BaseOj):
     self.logger.debug("after page result, enter ws result")
 
     # return (end watch?, transform result)
-    def custom_handler(result: Any) -> Tuple[bool, SubmissionWSResult]:
+    def custom_handler(result: Any) -> tuple[bool, SubmissionWSResult]:
       parsed_data = transform_submission(result)
       if fix_submit_id and fix_submit_id != parsed_data.contest_id:  # submit id not match, dont end watch ws
         return False, parsed_data

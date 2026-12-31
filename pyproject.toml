@@ -83,13 +83,26 @@ extend-exclude = ["old", "venv", "*migrations*", "docs/_build"]
 select = ["ALL"]
 ignore = [
   "CPY001",  # no copyright headers in source files
-  "D102",    # project does not require public method docstrings
+  "D100",    # project does not require docstrings
+  "D101",
+  "D102",
+  "D103",
+  "D104",
+  "D105",
+  "D106",
+  "D107",
   "D203",    # conflicts with D211
   "D213",    # conflicts with D212
   "COM812",  # conflicts with ruff format
   "ERA001",  # keep commented-out reference/debug code
   "ISC001",  # conflicts with ruff format
+  "TD",      # keep TODO comments as-is
+  "TRY002",  # project does not require custom exception classes
+  "TRY003",  # long exception messages are accepted for CLI errors
 ]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**/*.py" = ["S101"]
 
 [[tool.uv.index]]
 name = "pypi"

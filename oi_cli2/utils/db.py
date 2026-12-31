@@ -1,7 +1,7 @@
 import json
 import logging
 from pathlib import Path
-from typing import Any, List, Optional, Union
+from typing import Any
 
 from oi_cli2.utils.configFolder import ConfigFolder
 
@@ -10,7 +10,7 @@ from oi_cli2.utils.configFolder import ConfigFolder
 class JsonFileDB:
   file_path: Path
 
-  def __init__(self, file_path: Union[str, Path], logger: logging.Logger):
+  def __init__(self, file_path: str | Path, logger: logging.Logger):
     # check exist
     # if not exist create
     self.file_path: Path = Path(file_path)
@@ -33,7 +33,7 @@ class JsonFileDB:
       json.dump(data, json_file, indent=2)
     return True
 
-  def load(self, col_name: str) -> Optional[Any]:
+  def load(self, col_name: str) -> Any | None:
     self.file_path.parent.mkdir(parents=True, exist_ok=True)
     if not self.file_path.exists():
       self.file_path.touch()
@@ -43,14 +43,12 @@ class JsonFileDB:
         data = json.load(json_file)
       except json.JSONDecodeError:  # empty file or wrong file, type(e).__name__
         data = {}
-      except Exception as e:
-        raise e
 
       return data.get(col_name)
 
 
 class PlatformJsonDB:
-  """按平台拆分文件的 JsonFileDB 访问器，路径为 `<root>/<category>/<platform>/<filename>`"""
+  """按平台拆分文件的 JsonFileDB 访问器，路径为 `<root>/<category>/<platform>/<filename>`."""
 
   def __init__(self, config_folder: ConfigFolder, category: str, filename: str, logger: logging.Logger):
     self.config_folder = config_folder
@@ -62,12 +60,12 @@ class PlatformJsonDB:
     path = self.config_folder.get_config_file_path(Path(self.category) / platform / self.filename)
     return JsonFileDB(path, self.logger)
 
-  def platforms(self) -> List[str]:
+  def platforms(self) -> list[str]:
     folder = self.config_folder.get_config_file_path(self.category)
     if not folder.is_dir():
       return []
     return sorted(p.name for p in folder.iterdir() if p.is_dir())
 
   @property
-  def root_folder(self) -> Optional[Path]:
+  def root_folder(self) -> Path | None:
     return self.config_folder.get_root_folder()

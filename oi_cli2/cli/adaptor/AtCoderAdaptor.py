@@ -1,6 +1,6 @@
 import logging
 import time
-from typing import List, AsyncIterator
+from collections.abc import AsyncIterator
 from requests.cookies import create_cookie
 from rich.console import Console
 from rich.table import Table
@@ -97,7 +97,9 @@ class AtCoder(BaseOj):
 
   def __init__(self, http_util: HttpUtil, logger: logging.Logger, account: Account, html_tag: HtmlTagAbstract) -> None:
     super().__init__()
-    assert (account is not None)
+    if account is None:
+      msg = "Account is required"
+      raise ValueError(msg)
     self._base_url = "https://atcoder.jp/"
     self.logger: logging.Logger = logger
     self.html_tag = html_tag
@@ -112,7 +114,7 @@ class AtCoder(BaseOj):
         jar.clear(cookie.domain, cookie.path, cookie.name)
 
   def _login_via_browser(self) -> bool:
-    """通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单"""
+    """通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单."""
     self.logger.debug("Logging in AtCoder via local browser")
     try:
       cookies = browser_submit_form(
@@ -192,7 +194,7 @@ class AtCoder(BaseOj):
     resp = fetch_submit(self.http_util,
                         problem_url=problem_url,
                         lang_id=language_id,
-                        source_code=open(code_path, "r").read())
+                        source_code=open(code_path).read())
     if _is_invalid_language_response(resp):
       self.logger.warning("AtCoder rejected the language id; updating cached language list...")
       self._auto_sync_language_cache()
@@ -231,7 +233,7 @@ class AtCoder(BaseOj):
       table.add_column(task.Assignment)
 
     for i in range(len(standing.StandingsData)):
-      row: List[str] = []
+      row: list[str] = []
       d = standing.StandingsData[i]
       is_self = d.UserName == self.account.account
       if is_self or (i & (i + 1)) == 0:  # care 0-index

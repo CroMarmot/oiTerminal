@@ -7,7 +7,7 @@ from oi_cli2.utils.settings import LAYOUT
 
 @click.command()
 def init() -> None:
-  """Init oi folder"""
+  """Init oi folder."""
   folder = Path(LAYOUT.root)
   root = ConfigFolder(LAYOUT.root).get_root_folder()
   if root is None:

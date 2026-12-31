@@ -1,4 +1,3 @@
-from typing import List
 
 from oi_cli2.model.Analyze import Analyze
 from oi_cli2.utils.analyze import AnalyzeManager
@@ -8,7 +7,7 @@ from oi_cli2.utils.db import JsonFileDB
 
 
 def analyze_list(tm: AnalyzeManager) -> None:
-  analyze_list: List[Analyze] = tm.get_list()
+  analyze_list: list[Analyze] = tm.get_list()
   for i in range(len(analyze_list)):
     if i == 0 or analyze_list[i].platform != analyze_list[i - 1].platform:
       print(analyze_list[i].platform)

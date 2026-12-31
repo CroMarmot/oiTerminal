@@ -2,8 +2,7 @@ import asyncio
 import json
 import logging
 from pathlib import Path
-import traceback
-from typing import Tuple, cast
+from typing import NoReturn, cast
 import click
 from rich.console import Console
 from rich.text import Text
@@ -25,6 +24,10 @@ from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
 console = Console(color_system="256", style=None)
+
+
+def _raise_submit_failed(account: Account) -> NoReturn:
+  raise Exception(f"submit failed, account={account.account}")
 
 
 def generate_submission_table(res: SubmissionResult) -> Table:
@@ -55,14 +58,14 @@ async def async_watch_result(oj: BaseOj, problem_url: str) -> SubmissionResult:
     with Live(auto_refresh=False) as live:
       async for result in oj.async_get_result_yield(problem_url, time_gap=FETCH_RESULT_INTERVAL):
         live.update(generate_submission_table(result), refresh=True)
-  except Exception as e:
+  except Exception:
     logger: logging.Logger = Provider2().get(DI_LOGGER)
-    logger.exception(e)
+    logger.exception("Failed to watch submission result")
   await oj.deinit()
   return result
 
 
-def submit_parser() -> Tuple[str, str, str, Account, str, str]:
+def submit_parser() -> tuple[str, str, str, Account, str, str]:
   logger: logging.Logger = Provider2().get(DI_LOGGER)
   am: AccountManager = Provider2().get(DI_ACCMAN)
   tm: TemplateManager = Provider2().get(DI_TEMPMAN)
@@ -111,18 +114,18 @@ def submit_command() -> None:
 
     try:
       oj: BaseOj = OJManager.createOj(platform=platform, account=account, provider=Provider2())
-    except Exception as e:
-      logger.exception(e)
-      raise e
+    except Exception:
+      logger.exception("Failed to create OJ instance")
+      raise
 
     if not oj.submit_code(problem_url=problem_url, language_id=up_lang, code_path=code_path):
-      raise Exception(f"submit failed, account={account.account}")
+      _raise_submit_failed(account)
     console.print("[green]Submitted")
     watch_result(oj, problem_url)
   except KeyboardInterrupt:
     logger.info("Interrupt by user")
   except Exception:
-    logger.error(traceback.format_exc())
+    logger.exception("Unexpected error during submit")
 
 
 @click.command(name="result")
@@ -141,9 +144,9 @@ def result_command() -> None:
 
   try:
     oj: BaseOj = OJManager.createOj(platform=platform, account=account, provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   logger.debug(problem_url)
 

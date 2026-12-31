@@ -1,7 +1,7 @@
 import logging
 import re
 from pathlib import Path
-from typing import Any, Dict, Optional, Tuple
+from typing import Any
 
 import requests
 from requests import RequestException, Response
@@ -19,11 +19,11 @@ url2file = {
 }
 
 
-class MockHttpUtil(object):
+class MockHttpUtil:
 
   def __init__(self,
-               headers: Optional[Dict[str, str]] = None,
-               logger: Optional[logging.Logger] = None,
+               headers: dict[str, str] | None = None,
+               logger: logging.Logger | None = None,
                *args: Any,
                **kwargs: Any) -> None:
     self._headers = headers
@@ -46,14 +46,14 @@ class MockHttpUtil(object):
     else:
       raise Exception(f"url[{url}] not match")
 
-  def post(self, url: str, data: Any = None, json: Any = None, **kwargs: Any) -> Optional[Response]:
+  def post(self, url: str, data: Any = None, json: Any = None, **kwargs: Any) -> Response | None:
     try:
       response = self._request.post(url, data, json, timeout=self._timeout, **kwargs)
-      return response
-    except RequestException as e:
+    except RequestException:
       if self._logger is not None:
-        self._logger.exception(e)
+        self._logger.exception("HTTP POST request failed")
       return None
+    return response
 
   @property
   def headers(self) -> CaseInsensitiveDict[str]:
@@ -64,8 +64,8 @@ class MockHttpUtil(object):
     return self._request.cookies
 
   @staticmethod
-  def abs_url(remote_path: str, oj_prefix: str) -> Tuple[str, str]:
-    """
+  def abs_url(remote_path: str, oj_prefix: str) -> tuple[str, str]:
+    """将相对路径补全为完整 URL 并返回文件名.
 
     :param remote_path: 原本的文件路径，可能是相对路径也可能是http或https开始的路径
     :param oj_prefix: oj的static文件前缀

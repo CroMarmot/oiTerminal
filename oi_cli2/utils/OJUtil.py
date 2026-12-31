@@ -5,7 +5,7 @@ from oi_cli2.utils.Singleton import Singleton
 
 
 @Singleton
-class OJUtil(object):
+class OJUtil:
 
   def __init__(self):
     self.short2class = {}
@@ -15,7 +15,7 @@ class OJUtil(object):
     # TODO atcoder
 
   def reg(self, oj_class: BaseOj) -> None:
-    assert False
+    raise NotImplementedError
     # for short_name in oj_class.short_name:
     #   if short_name in self.short2class:
     #     logging.error(f'{short_name} already registered')

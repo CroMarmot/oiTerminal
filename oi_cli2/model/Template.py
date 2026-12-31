@@ -1,4 +1,4 @@
-from typing import Any, Dict, Self
+from typing import Any, Self
 
 
 class Template:
@@ -35,7 +35,7 @@ class Template:
     self.default = default
     return self
 
-  def dict_init(self, d: Dict[str, Any]) -> Self:
+  def dict_init(self, d: dict[str, Any]) -> Self:
     for key in ["platform", "alias", "path", "compilation", "execute", "uplang"]:
       if key not in d:
         d[key] = ""
@@ -45,7 +45,7 @@ class Template:
     return self
 
   def __repr__(self):
-    return "<Template alias:%s path:%s>" % (self.alias, self.path)
+    return f"<Template alias:{self.alias} path:{self.path}>"
 
   def __str__(self):
     return f"Template({self.alias},{self.platform},{self.compilation})"

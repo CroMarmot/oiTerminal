@@ -1,7 +1,6 @@
 import click
 import getpass
 import logging
-from typing import Optional
 from rich.console import Console
 
 from oi_cli2.cli.adaptor.ojman import OJManager
@@ -18,7 +17,7 @@ console = Console(color_system="256", style=None)
 @click.group()
 @click.pass_context
 def account(ctx: click.Context) -> None:
-  """Manage accounts"""
+  """Manage accounts."""
   from oi_cli2.utils.Provider2 import Provider2
   ctx.obj[DI_PROVIDER] = Provider2()
 
@@ -26,7 +25,7 @@ def account(ctx: click.Context) -> None:
 @account.command(name="list")
 @click.pass_context
 def list_command(ctx: click.Context) -> None:
-  """List all account"""
+  """List all account."""
   provider = ctx.obj[DI_PROVIDER]
   am: AccountManager = provider.get(DI_ACCMAN)
   acc_list = am.get_list()
@@ -47,8 +46,7 @@ def list_command(ctx: click.Context) -> None:
 @click.option("-d", "--default", "default_", is_flag=True, help="Set account as default account in the oj platform.")
 @click.pass_context
 def new(ctx: click.Context, platform: str, account: str, default_: bool) -> None:
-  """Create new account
-
+  """Create new account.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -72,8 +70,7 @@ def new(ctx: click.Context, platform: str, account: str, default_: bool) -> None
 @click.option("-d", "--default", "default_", is_flag=True, help="Set account as default account in the oj platform.")
 @click.pass_context
 def modify(ctx: click.Context, platform: str, account: str, default_: bool) -> None:
-  """Modify a specific account password or default status
-
+  """Modify a specific account password or default status.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -95,7 +92,7 @@ def modify(ctx: click.Context, platform: str, account: str, default_: bool) -> N
 @click.argument("account")
 @click.pass_context
 def delete(ctx: click.Context, platform: str, account: str) -> bool:
-  """Delete a specific account
+  """Delete a specific account.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -117,7 +114,7 @@ def delete(ctx: click.Context, platform: str, account: str) -> bool:
 @click.argument("account")
 @click.pass_context
 def cookie(ctx: click.Context, platform: str, account: str) -> None:
-  """Update login cookie for an account
+  """Update login cookie for an account.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -157,8 +154,8 @@ def cookie(ctx: click.Context, platform: str, account: str) -> None:
 @click.argument("platform")
 @click.argument("account", required=False)
 @click.pass_context
-def valid_account(ctx: click.Context, platform: str, account: Optional[str]) -> bool:
-  """Test account login
+def valid_account(ctx: click.Context, platform: str, account: str | None) -> bool:
+  """Test account login.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -183,9 +180,9 @@ def valid_account(ctx: click.Context, platform: str, account: Optional[str]) -> 
 
   try:
     oj: BaseOj = OJManager.createOj(platform=platform, account=acc, provider=provider)
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
   console.print(f"{platform} Logging with {acc.account} ...")
   ok = oj.login_website()
   if ok:

@@ -39,10 +39,10 @@ def lang_command(platform: str, update: bool) -> None:
       cache = manager.save(platform, languages)
       click.echo(f"Updated language list for {platform} ({len(cache.languages)} languages).", err=True)
     except (ReadTimeout, ConnectTimeout) as e:
-      logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
+      logger.exception(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
       failed = True
-    except Exception as e:
-      logger.error(f"Failed to update language list for {platform}: {e}")
+    except Exception:
+      logger.exception(f"Failed to update language list for {platform}")
       failed = True
     if cache is None:
       cache = manager.load(platform)
@@ -61,10 +61,10 @@ def lang_command(platform: str, update: bool) -> None:
         cache = manager.save(platform, languages)
         click.echo(f"Updated language list for {platform} ({len(cache.languages)} languages).", err=True)
       except (ReadTimeout, ConnectTimeout) as e:
-        logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
+        logger.exception(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
         failed = True
-      except Exception as e:
-        logger.error(f"Failed to fetch language list for {platform}: {e}")
+      except Exception:
+        logger.exception(f"Failed to fetch language list for {platform}")
         failed = True
 
   if cache is None:

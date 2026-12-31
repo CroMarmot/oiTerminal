@@ -10,7 +10,7 @@ import traceback
 import shlex
 import psutil
 import time
-from typing import List, Callable
+from collections.abc import Callable
 import click
 from rich.console import Console
 from rich.table import Table
@@ -32,12 +32,11 @@ logger = logging.getLogger(APP_NAME + ".tester")
 def tester(
     in_out_list: list[tuple[Path, Path]],
     work_folder: Path,
-    test_files: List[Path],
+    test_files: list[Path],
     template: Template,
     diff_fn: Callable[[Path, Path, Path], None],
 ) -> None:
-    """
-    all path is abspath
+    """All path is abspath.
 
     - copy code into work_folder
     - run compilation command
@@ -163,7 +162,9 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
 
     if len(in_out_list) == 0:
         testcase_folder = fetched_dir
-        assert LAYOUT.in_prefix != LAYOUT.out_prefix
+        if LAYOUT.in_prefix == LAYOUT.out_prefix:
+            msg = "Input and output file prefixes must differ"
+            raise RuntimeError(msg)
         files = {path.name for path in testcase_folder.iterdir()} if testcase_folder.is_dir() else set()
         for filename in sorted(files):
             if filename.startswith(LAYOUT.in_prefix):
@@ -212,4 +213,4 @@ def t3st_command(input: str, output: str) -> None:
     except KeyboardInterrupt:
         logger.info("Interrupt by user")
     except Exception:
-        logger.error(traceback.format_exc())
+        logger.exception(traceback.format_exc())

@@ -2,7 +2,6 @@ import logging
 import sys
 import traceback
 from pathlib import Path
-from typing import Union
 
 from oi_cli2.utils.Singleton import Singleton
 
@@ -29,7 +28,7 @@ class LogConfig:
     return self.env == "dev"
 
 
-def getLogger(logger_path: Union[str, Path]) -> logging.Logger:
+def getLogger(logger_path: str | Path) -> logging.Logger:
   path = Path(logger_path)
   try:
     path.parent.mkdir(parents=True, exist_ok=True)

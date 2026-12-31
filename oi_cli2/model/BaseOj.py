@@ -1,4 +1,5 @@
-from typing import Any, Union, AsyncIterator
+from typing import Any
+from collections.abc import AsyncIterator
 
 from oi_cli2.model.LangKV import LangKV
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult
@@ -6,7 +7,7 @@ from oi_cli2.model.ProblemMeta import ContestMeta, ProblemMeta
 from oi_cli2.model.Result import SubmissionResult
 
 
-class BaseOj(object):
+class BaseOj:
 
   def __init__(self):
     pass
@@ -18,49 +19,49 @@ class BaseOj(object):
     pass
 
   def problem_by_id(self, problem_id: str) -> ParsedProblemResult:
-    assert (False)
+    raise NotImplementedError
 
   async def async_problem(self, problem: ProblemMeta) -> ParsedProblemResult:
-    assert (False)
+    raise NotImplementedError
 
   def problem(self, problem: ProblemMeta) -> ParsedProblemResult:
-    assert (False)
+    raise NotImplementedError
 
   def login_website(self, force: bool = False) -> bool:
-    assert (False)
+    raise NotImplementedError
 
   def reg_contest(self, cid: str) -> bool:
-    assert (False)
+    raise NotImplementedError
 
-  def submit_code(self, problem_url: str, language_id: str, code_path: str) -> Union[bool, Any]:
-    assert (False)
+  def submit_code(self, problem_url: str, language_id: str, code_path: str) -> bool | Any:
+    raise NotImplementedError
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:
     raise NotImplementedError
     yield 0
 
   def get_language(self) -> LangKV:
-    assert (False)
+    raise NotImplementedError
 
   def print_contest_list(self) -> bool:
-    assert (False)
+    raise NotImplementedError
 
   def print_friends_standing(self, cid: str) -> None:
-    assert (False)
+    raise NotImplementedError
 
   async def async_get_contest_meta(self, cid: str) -> ContestMeta:
-    assert (False)
+    raise NotImplementedError
 
   def get_contest_meta(self, cid: str) -> ContestMeta:
-    assert (False)
+    raise NotImplementedError
 
   @staticmethod
   def account_required() -> bool:
-    assert (False)
+    raise NotImplementedError
 
   @staticmethod
   def support_contest():
-    assert (False)
+    raise NotImplementedError
 
   def cid2url(self, cid: str) -> str:
-    assert (False)
+    raise NotImplementedError

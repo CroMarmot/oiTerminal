@@ -1,5 +1,4 @@
 import logging
-from typing import List, Optional
 
 import click
 from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
@@ -12,7 +11,7 @@ from oi_cli2.utils.template import TemplateManager
 @click.group()
 @click.pass_context
 def template(ctx: click.Context) -> None:
-  """Manage templates"""
+  """Manage templates."""
   if DI_TEMPMAN not in ctx.obj:
     ctx.obj[DI_TEMPMAN] = Provider2().get(DI_TEMPMAN)
 
@@ -21,9 +20,9 @@ def template(ctx: click.Context) -> None:
 @click.option("-d", "--detail", is_flag=True, help="display config detail")
 @click.pass_context
 def list_command(ctx: click.Context, detail: bool) -> None:
-  """List all templates"""
+  """List all templates."""
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
-  temp_list: List[Template] = tm.get_list()
+  temp_list: list[Template] = tm.get_list()
   for i in range(len(temp_list)):
     if i == 0 or temp_list[i].platform != temp_list[i - 1].platform:
       print(temp_list[i].platform)
@@ -49,7 +48,7 @@ def list_command(ctx: click.Context, detail: bool) -> None:
 @click.argument("execute")
 @click.argument("langid")
 def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:
-  """Create new template
+  """Create new template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 
@@ -61,7 +60,8 @@ def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, e
 
   EXECUTE     Execute command
 
-  LANGID      Upload language id(`oi lang <platform>`)"""
+  LANGID      Upload language id(`oi lang <platform>`)
+  """
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
   logger: logging.Logger = ctx.obj[DI_LOGGER]
   logger.debug(f"{platform}, {name}, {path}, {compile}, {execute}, {langid}")
@@ -73,7 +73,7 @@ def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, e
 @click.argument("platform")
 @click.argument("name")
 def delete(ctx: click.Context, platform: str, name: str) -> None:
-  """Delete a specific template"""
+  """Delete a specific template."""
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
   tm.delete_template(platform, name)
 
@@ -88,9 +88,9 @@ def delete(ctx: click.Context, platform: str, name: str) -> None:
 @click.option("-e", "--execute", help="Change execute command")
 @click.option("-l", "--langid", help="Change upload language id")
 @click.option("-d", "--default", is_flag=True, help="Set as default template")
-def modify(ctx: click.Context, platform: str, name: str, newname: Optional[str], path: Optional[str],
-           compile: Optional[str], execute: Optional[str], langid: Optional[str], default: bool) -> None:
-  """Update current template
+def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,
+           compile: str | None, execute: str | None, langid: str | None, default: bool) -> None:
+  """Update current template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
 

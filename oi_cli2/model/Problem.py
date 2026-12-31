@@ -1,4 +1,3 @@
-from typing import List
 from enum import Enum
 
 from oi_cli2.model.TestCase import TestCase
@@ -13,13 +12,13 @@ class Problem:
 
   title: str
   status: Status
-  test_cases: List[TestCase]
+  test_cases: list[TestCase]
 
   def __init__(self,
                pid: str,
                oj: str,
                description: str = "",
-               test_cases: List[TestCase] = None,
+               test_cases: list[TestCase] = None,
                time_limit: str = "",
                mem_limit: str = "",
                url: str = "",

@@ -12,13 +12,14 @@ class HtmlTag(HtmlTagAbstract):
     super().__init__(http_util)
 
   @typing.no_type_check
-  def update_tag(self, tag: typing.Any, oj_prefix: str, update_style: typing.Optional[str] = None) -> typing.Any:
+  def update_tag(self, tag: typing.Any, oj_prefix: str, update_style: str | None = None) -> typing.Any:
+    """更新 HTML 标签中的链接和样式.
+
+    :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点
+    :param oj_prefix: 原oj的静态文件前缀
+    :param update_style: 不为空的话，递归修改内联style
+    :return: 成功返回原tag，失败返回None
     """
-        :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点
-        :param oj_prefix: 原oj的静态文件前缀
-        :param update_style: 不为空的话，递归修改内联style
-        :return: 成功返回原tag，失败返回None
-        """
     if type(tag) == element.Tag:
       for child in tag.descendants:
         if type(child) != element.Tag:

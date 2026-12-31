@@ -1,19 +1,18 @@
 from pathlib import Path
-from typing import Optional, Tuple, Union
 
 from oi_cli2.utils.settings import LAYOUT
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 # recursive search folder_name in dirpath and it's parent path
 
 
-class ConfigFolder(object):
+class ConfigFolder:
 
   def __init__(self, folder_name: str):
     self.folder_name = folder_name
 
-  def get_root_folder(self) -> Optional[Path]:
+  def get_root_folder(self) -> Path | None:
     abs_path = Path.cwd().resolve()
     while True:
       if (abs_path / self.folder_name).is_dir():
@@ -39,8 +38,8 @@ class ConfigFolder(object):
   def log_path(self) -> Path:
     return self.get_config_file_path(Path(LAYOUT.logs) / LAYOUT.log_file)
 
-  def resolve_problem_dirs(self) -> Tuple[Path, Path, Path]:
-    """根据当前代码目录 `dist/<Platform>/<cid>/<pid>` 解析 (代码目录, 拉取目录, 缓存目录)"""
+  def resolve_problem_dirs(self) -> tuple[Path, Path, Path]:
+    """根据当前代码目录 `dist/<Platform>/<cid>/<pid>` 解析 (代码目录, 拉取目录, 缓存目录)."""
     root = self.get_root_folder()
     if root is None:
       raise Exception("Not a oi folder, please run `oi init` first")
@@ -57,8 +56,8 @@ class ConfigFolder(object):
     cache_dir = self.get_config_file_path(Path(LAYOUT.cache) / key)
     return code_dir, fetched_dir, cache_dir
 
-  def resolve_contest_from_cwd(self) -> Optional[Tuple[str, str]]:
-    """从当前目录 `dist/<Platform>/<cid>[/<pid>]` 反向解析 (平台, 比赛 ID)"""
+  def resolve_contest_from_cwd(self) -> tuple[str, str] | None:
+    """从当前目录 `dist/<Platform>/<cid>[/<pid>]` 反向解析 (平台, 比赛 ID)."""
     root = self.get_root_folder()
     if root is None:
       return None
@@ -72,7 +71,7 @@ class ConfigFolder(object):
     return parts[1], parts[2]
 
   def resolve_template_path(self, template_path: PathLike) -> Path:
-    """解析模板文件路径，兼容相对路径以及来自其他机器的旧绝对路径"""
+    """解析模板文件路径，兼容相对路径以及来自其他机器的旧绝对路径."""
     expanded = Path(str(template_path).replace("\\", "/")).expanduser()
     if expanded.is_absolute():
       if expanded.exists():

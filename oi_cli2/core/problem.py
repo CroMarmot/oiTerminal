@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any
 
 from oi_cli2.model.ParseProblemResult import ParsedProblemResult
 from oi_cli2.model.TestCase import TestCase
@@ -14,7 +14,7 @@ class problem:
   def parse(self, problem_id: str, file_util: FileUtil) -> None:
     result = self.oj.parse(problem_id)
     # html: str = result.html
-    test_cases: List[TestCase] = result.test_cases
+    test_cases: list[TestCase] = result.test_cases
 
     # TODO switch directory
 

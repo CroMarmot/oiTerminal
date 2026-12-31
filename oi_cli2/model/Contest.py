@@ -1,4 +1,3 @@
-from typing import Dict
 
 from oi_cli2.model.Problem import Problem
 
@@ -10,7 +9,7 @@ class Contest:
     self._id = cid
     self._url: str = ""
     self._name: str = ""
-    self.problems: Dict[str, Problem] = {}
+    self.problems: dict[str, Problem] = {}
 
   @property
   def id(self) -> str:

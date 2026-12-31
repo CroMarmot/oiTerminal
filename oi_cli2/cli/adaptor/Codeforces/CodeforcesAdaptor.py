@@ -3,7 +3,8 @@ import logging
 import re
 import time
 from pathlib import Path
-from typing import Any, Callable, Dict, Optional, Tuple
+from typing import Any
+from collections.abc import Callable
 from urllib.parse import quote, urljoin
 import aiohttp
 from yarl import URL
@@ -54,7 +55,7 @@ class CloudflareBlockedError(CodeforcesRequestError):
 DIRECT_REQUEST_TIMEOUT = aiohttp.ClientTimeout(total=60, sock_connect=15)
 
 
-def _cloudflare_challenge_reason(text: str) -> Optional[str]:
+def _cloudflare_challenge_reason(text: str) -> str | None:
   if not text:
     return None
   lowered = text.lower()
@@ -73,16 +74,16 @@ def _cloudflare_challenge_reason(text: str) -> Optional[str]:
 
 
 class CodeforcesHttpHelper(HttpHelper):
-  """支持外部 Cloudflare bypass 服务，并能识别 Cloudflare 拦截页面"""
+  """支持外部 Cloudflare bypass 服务，并能识别 Cloudflare 拦截页面."""
 
   def __init__(self,
-               bypass_url: Optional[str] = None,
+               bypass_url: str | None = None,
                **kwargs) -> None:
     super().__init__(**kwargs)
     self._bypass_url = bypass_url.rstrip("/") if bypass_url else None
     self._hostname = CF_HOST.split("://", 1)[-1]
     self.cloudflare_blocked = False
-    self._bypass_failed_at: Optional[float] = None
+    self._bypass_failed_at: float | None = None
     self._bypass_cooldown = 120.0
 
   async def open_session(self) -> aiohttp.ClientSession:
@@ -108,7 +109,7 @@ class CodeforcesHttpHelper(HttpHelper):
       return base_url + url[len(CF_HOST):]
     return url
 
-  def _build_headers(self, headers: Optional[Dict[str, str]] = None, bypass: bool = False) -> Dict[str, str]:
+  def _build_headers(self, headers: dict[str, str] | None = None, bypass: bool = False) -> dict[str, str]:
     merged = dict(default_headers)
     if headers:
       merged.update(headers)
@@ -116,14 +117,16 @@ class CodeforcesHttpHelper(HttpHelper):
       merged["x-hostname"] = self._hostname
     return merged
 
-  async def _do_request(self, method: str, url: str, headers: Dict[str, str], data: Any = None, **kwargs: Any) -> Tuple[int, str]:
-    assert self.session is not None
+  async def _do_request(self, method: str, url: str, headers: dict[str, str], data: Any = None, **kwargs: Any) -> tuple[int, str]:
+    if self.session is None:
+      msg = "Session is not initialized"
+      raise RuntimeError(msg)
     kwargs.setdefault("timeout", DIRECT_REQUEST_TIMEOUT)
     async with self.session.request(method, url, headers=headers, data=data, **kwargs) as response:
       return response.status, await response.text()
 
   def _forward_cookie_header(self) -> str:
-    """把本地 jar 中的 Codeforces 业务 cookie 转发给 bypass 服务（Cloudflare 校验 cookie 由 bypass 自己提供）"""
+    """把本地 jar 中的 Codeforces 业务 cookie 转发给 bypass 服务（Cloudflare 校验 cookie 由 bypass 自己提供）."""
     if self.cookie_jar is None:
       return ""
     cookies = self.cookie_jar.filter_cookies(URL(CF_HOST))
@@ -149,9 +152,11 @@ class CodeforcesHttpHelper(HttpHelper):
     else:
       self.logger.error(e)
 
-  async def _bypass_request(self, method: str, url: str, bypass_url: str, headers: Dict[str, str], data: Any = None) -> Tuple[int, str]:
-    """通过 bypass 服务转发请求，并手动跟随重定向，避免 aiohttp 直接跳到 Codeforces 被 Cloudflare 拦截"""
-    assert self.session is not None
+  async def _bypass_request(self, method: str, url: str, bypass_url: str, headers: dict[str, str], data: Any = None) -> tuple[int, str]:
+    """通过 bypass 服务转发请求，并手动跟随重定向，避免 aiohttp 直接跳到 Codeforces 被 Cloudflare 拦截."""
+    if self.session is None:
+      msg = "Session is not initialized"
+      raise RuntimeError(msg)
     request_method = method
     request_data = data
     target = url
@@ -185,8 +190,10 @@ class CodeforcesHttpHelper(HttpHelper):
     self.logger.error("Too many redirects from Cloudflare bypass service")
     return 0, ""
 
-  async def _cached_entries(self, bypass_url: str) -> Optional[int]:
-    assert self.session is not None
+  async def _cached_entries(self, bypass_url: str) -> int | None:
+    if self.session is None:
+      msg = "Session is not initialized"
+      raise RuntimeError(msg)
     try:
       async with self.session.get(
           f"{bypass_url}/cache/stats",
@@ -207,7 +214,9 @@ class CodeforcesHttpHelper(HttpHelper):
     bypass_url = self._bypass_url
     if not bypass_url:
       return False
-    assert self.session is not None
+    if self.session is None:
+      msg = "Session is not initialized"
+      raise RuntimeError(msg)
     full_url = self._rewrite_url(url, CF_HOST)
     warm_url = f'{bypass_url}/html?url={quote(full_url, safe="")}'
     self.logger.debug(f"Warming Cloudflare bypass cache via /html: {full_url}")
@@ -234,8 +243,8 @@ class CodeforcesHttpHelper(HttpHelper):
           "start the service with CF_CACHE_ENABLED=true")
     return True
 
-  async def _mirror_request(self, method: str, url: str, headers_with_csrf: Callable[[Dict[str, str]], Dict[str, str]],
-                            data: Any = None) -> Optional[str]:
+  async def _mirror_request(self, method: str, url: str, headers_with_csrf: Callable[[dict[str, str]], dict[str, str]],
+                            data: Any = None) -> str | None:
     bypass_url = self._bypass_url
     if not bypass_url:
       return None
@@ -272,7 +281,7 @@ class CodeforcesHttpHelper(HttpHelper):
       return text
     return None
 
-  async def _request(self, method: str, url: str, headers: Optional[Dict[str, str]] = None, data: Any = None,
+  async def _request(self, method: str, url: str, headers: dict[str, str] | None = None, data: Any = None,
                      csrf: bool = False, **kwargs: Any) -> str:
     if self.session is None:
       raise Exception("Please open_session() before async_get()")
@@ -299,8 +308,8 @@ class CodeforcesHttpHelper(HttpHelper):
 
     direct_url = self._rewrite_url(url, self.host)
     direct_headers = headers_with_csrf(self._build_headers(headers))
-    challenge_reason: Optional[str] = None
-    direct_error: Optional[object] = None
+    challenge_reason: str | None = None
+    direct_error: object | None = None
     rcpc_retried = False
 
     while True:
@@ -342,10 +351,10 @@ class CodeforcesHttpHelper(HttpHelper):
       raise CodeforcesRequestError(f"Codeforces request failed: {direct_error}")
     raise CodeforcesRequestError("Codeforces request failed: empty response")
 
-  async def async_get(self, url: str, headers: Optional[Dict[str, str]] = None, csrf: bool = False) -> str:
+  async def async_get(self, url: str, headers: dict[str, str] | None = None, csrf: bool = False) -> str:
     return await self._request("GET", url, headers=headers, csrf=csrf)
 
-  async def async_post(self, url: str, data: Any, headers: Optional[Dict[str, str]] = None, csrf: bool = False,
+  async def async_post(self, url: str, data: Any, headers: dict[str, str] | None = None, csrf: bool = False,
                        **kwargs: Any) -> str:
     return await self._request("POST", url, headers=headers, data=data, csrf=csrf, **kwargs)
 

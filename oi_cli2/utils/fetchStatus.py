@@ -1,6 +1,5 @@
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional
 
 from pydantic import BaseModel, Field
 
@@ -13,7 +12,7 @@ class FetchStatus(BaseModel):
   contest_id: str
   total: int = 0
   succeeded: int = 0
-  problems: Dict[str, str] = Field(default_factory=dict)
+  problems: dict[str, str] = Field(default_factory=dict)
   updated_at: str = ""
 
   @property
@@ -27,7 +26,7 @@ def fetch_status_path(config_folder: ConfigFolder, platform: str, contest_id: st
 
 
 def save_fetch_status(config_folder: ConfigFolder, platform: str, contest_id: str,
-                      problems: Dict[str, str]) -> FetchStatus:
+                      problems: dict[str, str]) -> FetchStatus:
   status = FetchStatus(
       platform=platform,
       contest_id=str(contest_id),
@@ -43,7 +42,7 @@ def save_fetch_status(config_folder: ConfigFolder, platform: str, contest_id: st
 
 
 def load_fetch_status(config_folder: ConfigFolder, platform: str,
-                      contest_id: str) -> Optional[FetchStatus]:
+                      contest_id: str) -> FetchStatus | None:
   path = fetch_status_path(config_folder, platform, contest_id)
   if not path.is_file():
     return None
@@ -53,11 +52,11 @@ def load_fetch_status(config_folder: ConfigFolder, platform: str,
     return None
 
 
-def load_platform_fetch_statuses(config_folder: ConfigFolder, platform: str) -> Dict[str, FetchStatus]:
+def load_platform_fetch_statuses(config_folder: ConfigFolder, platform: str) -> dict[str, FetchStatus]:
   base = config_folder.get_config_file_path(Path(LAYOUT.fetched) / platform)
   if not base.is_dir():
     return {}
-  statuses: Dict[str, FetchStatus] = {}
+  statuses: dict[str, FetchStatus] = {}
   for contest_dir in base.iterdir():
     if not contest_dir.is_dir():
       continue

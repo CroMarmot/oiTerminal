@@ -1,4 +1,4 @@
-from typing import Callable, Dict, List
+from collections.abc import Callable
 from oi_cli2.model.Account import Account
 from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.utils.Provider2 import Provider2
@@ -7,7 +7,7 @@ T_OJFn = Callable[[Account, Provider2], BaseOj]
 
 
 class OJManager:
-  _ojFn: Dict[str, T_OJFn] = {}
+  _ojFn: dict[str, T_OJFn] = {}
   # _ojObj: Dict[str, BaseOj] = {}
 
   @staticmethod

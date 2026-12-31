@@ -3,7 +3,6 @@ import logging
 import os
 import sys
 import json
-from typing import List, Type
 from oi_cli2.cli.constant import CIPHER_KEY
 
 from oi_cli2.model.BaseOj import BaseOj

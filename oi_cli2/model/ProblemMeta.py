@@ -1,10 +1,9 @@
-from enum import Enum
-from typing import List
+from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
 
-class E_STATUS(str, Enum):
+class E_STATUS(StrEnum):
   NOT_SUBMITTED = ""
   AC = "AC"
   ERROR = "ERROR"
@@ -33,4 +32,4 @@ class ProblemMeta(BaseModel):
 class ContestMeta(BaseModel):
   id: str = ""
   url: str = ""
-  problems: List[ProblemMeta] = Field(default_factory=list)
+  problems: list[ProblemMeta] = Field(default_factory=list)

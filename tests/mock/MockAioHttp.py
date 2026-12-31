@@ -1,4 +1,5 @@
-from typing import Any, AsyncIterator, Callable, Dict, Optional, Tuple
+from typing import Any
+from collections.abc import AsyncIterator, Callable
 import aiohttp
 from tests.mock.MockHttpUtil import MockHttpUtil
 
@@ -11,7 +12,7 @@ class MockAioHttp(AioHttpHelperInterface):
     self.inner = MockHttpUtil()
     self.host = host
 
-  def create_form(self, form_data: Dict[str, Any]) -> aiohttp.FormData:
+  def create_form(self, form_data: dict[str, Any]) -> aiohttp.FormData:
     return aiohttp.FormData()
 
   async def async_get(self, url: str, **kwargs) -> str:
@@ -33,12 +34,12 @@ class MockAioHttp(AioHttpHelperInterface):
   def get_tokens(self) -> Any:
     return
 
-  def get_cookie(self, host: str, key: str) -> Optional[str]:
+  def get_cookie(self, host: str, key: str) -> str | None:
     return None
 
   async def close_session(self) -> None:
     return
 
   # TODO move call back out
-  async def websockets(self, url: str, callback: Callable[[Any], Tuple[bool, Any]]) -> AsyncIterator[Any]:
+  async def websockets(self, url: str, callback: Callable[[Any], tuple[bool, Any]]) -> AsyncIterator[Any]:
     return

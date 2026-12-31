@@ -11,7 +11,8 @@ import threading
 import time
 from urllib.parse import urljoin, urlparse
 from requests.exceptions import ReadTimeout, ConnectTimeout
-from typing import Any, Callable, List, Optional, Tuple
+from typing import Any
+from collections.abc import Callable
 import click
 from rich.live import Live
 from rich.table import Table
@@ -43,7 +44,7 @@ console = Console(color_system="256", style=None)
 logger = logging.getLogger(APP_NAME+".contest")
 
 
-def resolve_contest_target(platform: Optional[str], contestid: Optional[str]) -> Tuple[str, str]:
+def resolve_contest_target(platform: str | None, contestid: str | None) -> tuple[str, str]:
   if platform is not None:
     if not contestid:
       raise click.UsageError("CONTESTID is required when PLATFORM is provided")
@@ -69,14 +70,14 @@ visitedTextMap = {
 }
 
 
-def all_visit(result: List[List[Any]]) -> bool:
+def all_visit(result: list[list[Any]]) -> bool:
   for v in result:
     if v[1] == VisitStatus.BEFORE:
       return False
   return True
 
 
-def generate_table(result: List[List[Any]]) -> Table:
+def generate_table(result: list[list[Any]]) -> Table:
   """Generate new table."""
   table = Table()
   table.add_column("Problem", width=10)
@@ -93,7 +94,7 @@ def generate_table(result: List[List[Any]]) -> Table:
 
 
 # TODO support by problem id
-async def create_problem(data: List[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,
+async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,
                          updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
@@ -106,7 +107,7 @@ async def create_problem(data: List[Any], pm: ProblemMeta, contest_id: str, temp
       data[1] = VisitStatus.SUCCESS
       updater()
 
-      test_cases: List[TestCase] = result.test_cases
+      test_cases: list[TestCase] = result.test_cases
       code_dir = config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id / pm.id)
       fetched_dir = config_folder.get_config_file_path(
           Path(LAYOUT.fetched) / type(oj).__name__ / contest_id / pm.id)
@@ -135,7 +136,6 @@ async def create_problem(data: List[Any], pm: ProblemMeta, contest_id: str, temp
         json.dump(folder_state.__dict__, statejson)
       data[2] = True
       updater()
-      return True
     except (ReadTimeout, ConnectTimeout) as e:
       logger.info(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
       if timeOutRetry == 0:
@@ -144,16 +144,17 @@ async def create_problem(data: List[Any], pm: ProblemMeta, contest_id: str, temp
         return False
       timeOutRetry -= 1
       time.sleep(0.5)
-    except Exception as e:
-      logger.exception(type(e).__name__)
-      logger.exception(e)
+    except Exception:
+      logger.exception("Failed to fetch problem")
       data[1] = VisitStatus.FAILED
       updater()
       return False
+    else:
+      return True
   return False
 
 
-async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]) -> Optional[Path]:
+async def createDir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -> Path | None:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
@@ -161,7 +162,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]) ->
     logger.error(type(oj).__name__ + " has no default template, run `oi config template` first")
     return None
 
-  def save_status(result: List[List[Any]]) -> None:
+  def save_status(result: list[list[Any]]) -> None:
     problems_status = {}
     for pid, visit, parsed in result:
       if visit == VisitStatus.SUCCESS and parsed:
@@ -172,8 +173,8 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]) ->
         problems_status[pid] = "failed"
     try:
       save_fetch_status(config_folder, type(oj).__name__, contest_id, problems_status)
-    except Exception as e:
-      logger.error(f"Failed to save fetch status: {e}")
+    except Exception:
+      logger.exception("Failed to save fetch status")
 
   async def sync_oj():  # use thread
     logger.info("sync oj")
@@ -227,7 +228,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: List[ProblemMeta]) ->
 
 @click.group()
 def contest() -> None:
-  """Contest relative(fetch,list,standing,detail)"""
+  """Contest relative(fetch,list,standing,detail)."""
 
 
 @contest.command()
@@ -238,7 +239,7 @@ def fetch(platform: str, contestid: str) -> None:
 
 
 async def async_fetch(platform: str, contestid: str) -> None:
-  """Fetch a contest(problems and testcases)
+  """Fetch a contest(problems and testcases).
 
   PLATFORM    e.g. AtCoder, Codeforces
 
@@ -250,9 +251,9 @@ async def async_fetch(platform: str, contestid: str) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
@@ -271,25 +272,25 @@ async def async_fetch(platform: str, contestid: str) -> None:
   try:
     problems = (await oj.async_get_contest_meta(contestid)).problems
   except (ReadTimeout, ConnectTimeout) as e:
-    logger.error(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
+    logger.exception(f"Http Timeout[{type(e).__name__}]: {e.request.url}")
     return
-  except Exception as e:
-    logger.exception(e)
+  except Exception:
+    logger.exception("Failed to fetch contest metadata")
     return
 
   try:
     logger.debug(f"{contestid},{problems}")
     directory = await createDir(oj=oj, contest_id=contestid, problems=problems)
     console.print(f"[green bold] {directory} ")
-  except Exception as e:
-    logger.error(e)
+  except Exception:
+    logger.exception("Failed to create contest directory")
   await oj.deinit()
 
 
 @contest.command(name="list")
 @click.argument("platform")
 def list_command(platform: str) -> None:
-  """list passed and recent contest
+  """List passed and recent contest.
 
   PLATFORM    e.g. AtCoder, Codeforces
   """
@@ -299,9 +300,9 @@ def list_command(platform: str) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   oj.print_contest_list()
 
@@ -309,8 +310,8 @@ def list_command(platform: str) -> None:
 @contest.command()
 @click.argument("platform", required=False)
 @click.argument("contestid", required=False)
-def detail(platform: Optional[str], contestid: Optional[str]) -> None:
-  """Display problem set and your submit status of a specific contest"
+def detail(platform: str | None, contestid: str | None) -> None:
+  """Display problem set and your submit status of a specific contest".
 
   PLATFORM    e.g. AtCoder, Codeforces (optional inside a generated contest folder)
 
@@ -323,9 +324,9 @@ def detail(platform: Optional[str], contestid: Optional[str]) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   cm = oj.get_contest_meta(contestid)
   parsed = urlparse(oj.cid2url(contestid))
@@ -362,8 +363,8 @@ def detail(platform: Optional[str], contestid: Optional[str]) -> None:
 @contest.command()
 @click.argument("platform", required=False)
 @click.argument("contestid", required=False)
-def standing(platform: Optional[str], contestid: Optional[str]) -> None:
-  """Display your friends standing of a specific contest"
+def standing(platform: str | None, contestid: str | None) -> None:
+  """Display your friends standing of a specific contest".
 
   PLATFORM    e.g. AtCoder, Codeforces (optional inside a generated contest folder)
 
@@ -376,9 +377,9 @@ def standing(platform: Optional[str], contestid: Optional[str]) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   try:
     oj.print_friends_standing(cid=contestid)
@@ -389,14 +390,14 @@ def standing(platform: Optional[str], contestid: Optional[str]) -> None:
       console.print("[yellow]See the docs for Cloudflare bypass:")
       console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
     else:
-      logger.exception(e)
+      logger.exception("Failed to print friends standing")
       console.print(f"[red bold]Failed: {e}")
 
 
 @contest.command(name="open")
 @click.argument("platform", required=False)
 @click.argument("contestid", required=False)
-def open_browser(platform: Optional[str], contestid: Optional[str]) -> None:
+def open_browser(platform: str | None, contestid: str | None) -> None:
   platform, contestid = resolve_contest_target(platform, contestid)
 
   def open_url_with_default_browser(url: str) -> None:
@@ -416,9 +417,9 @@ def open_browser(platform: Optional[str], contestid: Optional[str]) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   open_url_with_default_browser(oj.cid2url(contestid))
 
@@ -433,8 +434,8 @@ def reg(platform: str, contestid: str) -> None:
     oj: BaseOj = OJManager.createOj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
-  except Exception as e:
-    logger.exception(e)
-    raise e
+  except Exception:
+    logger.exception("Failed to create OJ instance")
+    raise
 
   oj.reg_contest(contestid)

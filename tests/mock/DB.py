@@ -1,4 +1,4 @@
-from typing import Any, List
+from typing import Any
 
 
 class FakeDB:
@@ -24,5 +24,5 @@ class FakePlatformDB:
       self.dbs[platform] = FakeDB()
     return self.dbs[platform]
 
-  def platforms(self) -> List[str]:
+  def platforms(self) -> list[str]:
     return sorted(self.dbs.keys())

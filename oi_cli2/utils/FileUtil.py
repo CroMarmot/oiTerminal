@@ -1,8 +1,7 @@
 from pathlib import Path
 from shutil import copyfile
-from typing import Union
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 
 class FileUtil:
@@ -23,5 +22,4 @@ class FileUtil:
 
   @staticmethod
   def read(out_path: PathLike) -> str:
-    assert False
-    return f"TODO {out_path}"
+    raise NotImplementedError

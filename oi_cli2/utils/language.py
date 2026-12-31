@@ -3,7 +3,6 @@ import logging
 import os
 from datetime import datetime
 from pathlib import Path
-from typing import Dict, Optional
 
 from pydantic import BaseModel, Field
 
@@ -14,11 +13,11 @@ from oi_cli2.utils.settings import LAYOUT
 class LangCache(BaseModel):
   platform: str
   updated_at: str
-  languages: Dict[str, str] = Field(default_factory=dict)
+  languages: dict[str, str] = Field(default_factory=dict)
 
 
 class LanguageManager:
-  """管理平台语言 ID 的本地缓存，路径为 .oiTerminal/cache/<Platform>/lang.json"""
+  """管理平台语言 ID 的本地缓存，路径为 .oiTerminal/cache/<Platform>/lang.json."""
 
   def __init__(self, config_folder: ConfigFolder, logger: logging.Logger) -> None:
     self.config_folder = config_folder
@@ -27,23 +26,23 @@ class LanguageManager:
   def get_cache_path(self, platform: str) -> Path:
     return self.config_folder.get_config_file_path(Path(LAYOUT.cache) / platform / LAYOUT.lang_file)
 
-  def load(self, platform: str) -> Optional[LangCache]:
+  def load(self, platform: str) -> LangCache | None:
     path = self.get_cache_path(platform)
     if not path.is_file():
       return None
     try:
       data = json.loads(path.read_text(encoding="utf-8"))
       cache = LangCache.model_validate(data)
-      if not cache.languages:
-        self.logger.warning(f"Language cache [{path}] is empty, ignoring")
-        return None
-      return cache
     except Exception as e:
       self.logger.warning(f"Failed to load language cache [{path}]: {e}")
       return None
+    if not cache.languages:
+      self.logger.warning(f"Language cache [{path}] is empty, ignoring")
+      return None
+    return cache
 
-  def save(self, platform: str, languages: Dict[str, str], updated_at: Optional[str] = None) -> LangCache:
-    cleaned: Dict[str, str] = {}
+  def save(self, platform: str, languages: dict[str, str], updated_at: str | None = None) -> LangCache:
+    cleaned: dict[str, str] = {}
     for key, value in languages.items():
       if key is None or value is None:
         continue
@@ -80,7 +79,7 @@ class LanguageManager:
       return cache.updated_at
 
   def validate(self, platform: str, lang_id: str, source: str) -> bool:
-    """检查本地模板/state 使用的语言 ID 是否存在于本地缓存中，仅告警不中断"""
+    """检查本地模板/state 使用的语言 ID 是否存在于本地缓存中，仅告警不中断."""
     cache = self.load(platform)
     if cache is None:
       self.logger.warning(

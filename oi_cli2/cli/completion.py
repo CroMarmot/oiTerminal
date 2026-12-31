@@ -1,5 +1,5 @@
 import logging
-from typing import Any, Dict, List, Tuple, cast
+from typing import Any, cast
 import click
 from .reg_list import reg_list
 
@@ -8,8 +8,8 @@ from .reg_list import reg_list
 platformNames = list(reg_list.keys())
 
 
-def platformKey() -> Dict[str, Any]:
-  res: Dict[str, Any] = {}
+def platformKey() -> dict[str, Any]:
+  res: dict[str, Any] = {}
   for k in platformNames:
     res[k] = {}
   return res
@@ -53,7 +53,7 @@ cliAccept = {
 }
 
 
-def _account_candidates(platform: str) -> List[str]:
+def _account_candidates(platform: str) -> list[str]:
   from oi_cli2.cli.constant import CIPHER_KEY
   from oi_cli2.utils.account import AccountManager
   from oi_cli2.utils.configFolder import ConfigFolder
@@ -71,7 +71,7 @@ def _account_candidates(platform: str) -> List[str]:
 
 @click.command(name="completion")
 @click.argument("cmds", nargs=-1)  # unlimited args
-def completion_command(cmds: Tuple[str, ...]) -> None:  # (oi, xxx, xxx)
+def completion_command(cmds: tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   # Debug
   # with open('/tmp/out','a+') as f:
   #   f.write(str(cmds))
@@ -79,7 +79,7 @@ def completion_command(cmds: Tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   for i in range(1, len(cmds)):
     key = cmds[i]
     if key in ptr:
-      ptr = cast(Dict[str, Any], ptr[key])
+      ptr = cast(dict[str, Any], ptr[key])
     else:
       print()
       return

@@ -1,4 +1,3 @@
-from typing import List, Optional
 
 from pydantic import BaseModel, Field
 from rich.console import Console
@@ -19,11 +18,11 @@ class StandingProblem(BaseModel):
 class StandingRow(BaseModel):
   rank: str = ""
   who: str = ""
-  passed: Optional[str] = None
+  passed: str | None = None
   score: str = ""
   hack: str = ""
   penalty: str = ""
-  problems: List[StandingProblem] = Field(default_factory=list)
+  problems: list[StandingProblem] = Field(default_factory=list)
 
 
 def printData(result: Standing, title: str, handle: str) -> None:
@@ -40,7 +39,7 @@ def printData(result: Standing, title: str, handle: str) -> None:
       table.add_column(h)
 
   for item in rows:
-    row: List[str] = []
+    row: list[str] = []
     for i in range(len(head)):
       # TODO reconstruct
       if head[i] == "rank":

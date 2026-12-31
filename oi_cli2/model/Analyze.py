@@ -1,4 +1,4 @@
-from typing import Any, Dict, Self
+from typing import Any, Self
 
 
 class Analyze:
@@ -25,7 +25,7 @@ class Analyze:
     self.default = default
     return self
 
-  def dict_init(self, d: Dict[str, Any]) -> Self:
+  def dict_init(self, d: dict[str, Any]) -> Self:
     for key in ["platform", "submit_lang", "template_alias", "class_path"]:
       if key not in d:
         d[key] = ""
@@ -35,7 +35,7 @@ class Analyze:
     return self
 
   def __repr__(self):
-    return "<Analyze platform:%s template:%s>" % (self.platform, self.template_alias)
+    return f"<Analyze platform:{self.platform} template:{self.template_alias}>"
 
   def __str__(self):
     return f"Analyze({self.platform},{self.template_alias})"

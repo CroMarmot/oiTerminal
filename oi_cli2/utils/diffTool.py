@@ -1,8 +1,8 @@
 import os
 from pathlib import Path
-from typing import Any, Union
+from typing import Any
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 from oi_cli2.cli.constant import RED, DEFAULT
 # mac os 的命令似乎不支持 --ignore-trailing-space
@@ -16,7 +16,7 @@ def diff_result_fn(std_in_file: PathLike, std_out_file: PathLike, user_out_file:
   if diff != 0:
     print(RED)
     print(f"{'':=^100}")
-    with open(std_in_file,"r") as f:
+    with open(std_in_file) as f:
       lines = f.readlines()
       for line in lines[:100]:
         if len(line) > 1000:

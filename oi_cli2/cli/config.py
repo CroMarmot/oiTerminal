@@ -9,7 +9,7 @@ from oi_cli2.utils.Provider2 import Provider2
 @click.group()
 @click.pass_context
 def config(ctx: click.Context) -> None:
-  """Config environment """
+  """Config environment."""
   provider = Provider2()
   try:
     logger = provider.get(DI_LOGGER)

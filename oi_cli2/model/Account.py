@@ -1,4 +1,4 @@
-from typing import Any, Dict, Self
+from typing import Any, Self
 
 
 class Account:
@@ -20,7 +20,7 @@ class Account:
     self.default = default
     return self
 
-  def dict_init(self, d: Dict[str, Any]) -> Self:
+  def dict_init(self, d: dict[str, Any]) -> Self:
     self.__dict__ = d
     if not hasattr(self, "platform"):
       self.platform = ""
@@ -33,7 +33,7 @@ class Account:
     return self
 
   def __repr__(self):
-    return "<Account platform:%s username:%s>" % (self.platform, self.account)
+    return f"<Account platform:{self.platform} username:{self.account}>"
 
   def __str__(self):
     return f"Account({self.platform},{self.account},{self.default})"

@@ -1,5 +1,5 @@
 import asyncio
-from typing import Any, AsyncGenerator
+from typing import Any
 
 # def iter_over_async(
 #     async_generator: AsyncGenerator,

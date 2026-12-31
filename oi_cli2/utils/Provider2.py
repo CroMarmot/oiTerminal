@@ -1,6 +1,7 @@
 # simple IOC / DI
 import logging
-from typing import Any, Callable, Dict
+from typing import Any
+from collections.abc import Callable
 from oi_cli2.core.DI import DI_ACCMAN, DI_CFG, DI_DB_COOKIES, DI_DB_TEMPLATE, DI_HTTP, DI_LOGGER, DI_PROVIDER, DI_TEMPMAN
 from oi_cli2.cli.constant import CIPHER_KEY
 from oi_cli2.utils.HttpUtil import HttpUtil
@@ -16,8 +17,8 @@ from .Singleton import Singleton
 
 @Singleton
 class Provider2:
-  _objs: Dict[str, Any] = {}
-  _fns: Dict[str, Any] = {}
+  _objs: dict[str, Any] = {}
+  _fns: dict[str, Any] = {}
   loop = 0  # 简单防止循环依赖
 
   def __init__(self) -> None:
@@ -30,14 +31,20 @@ class Provider2:
     self.reg(DI_TEMPMAN, gen_template_manager)
 
   def reg(self, key: str, func: Callable[["Provider2"], Any]) -> bool:
-    assert key not in self._fns
+    if key in self._fns:
+      msg = f"Provider key already registered: {key}"
+      raise ValueError(msg)
     self._fns[key] = func
     return True
 
   def get(self, key: str) -> Any:
     self.loop += 1
-    assert key in self._fns
-    assert (self.loop < 100)
+    if key not in self._fns:
+      msg = f"Provider key not registered: {key}"
+      raise KeyError(msg)
+    if self.loop >= 100:
+      msg = "Provider dependency loop detected"
+      raise RuntimeError(msg)
     if key not in self._objs:
       self._objs[key] = self._fns[key](self)
 

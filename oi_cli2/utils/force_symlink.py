@@ -1,8 +1,7 @@
 import errno
 from pathlib import Path
-from typing import Union
 
-PathLike = Union[str, Path]
+PathLike = str | Path
 
 
 def force_symlink(src: PathLike, dst: PathLike) -> None:

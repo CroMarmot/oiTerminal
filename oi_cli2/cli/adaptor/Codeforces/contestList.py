@@ -1,5 +1,4 @@
 from datetime import datetime, timedelta
-from typing import Dict, Optional
 # from tests.mock.MockHttpUtil import MockHttpUtil
 from rich.console import Console
 from rich.table import Table
@@ -12,7 +11,7 @@ from oi_cli2.utils.fetchStatus import FetchStatus
 timeFmt = "%b/%d/%Y %H:%M"
 
 
-def _format_fetch_status(status: Optional[FetchStatus]) -> str:
+def _format_fetch_status(status: FetchStatus | None) -> str:
   if status is None or status.total == 0:
     return "-"
   if status.complete:
@@ -22,7 +21,7 @@ def _format_fetch_status(status: Optional[FetchStatus]) -> str:
   return f"[yellow]Partial ({status.succeeded}/{status.total})"
 
 
-def printData(cl: ContestList, fetch_statuses: Optional[Dict[str, FetchStatus]] = None) -> None:
+def printData(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = None) -> None:
   fetch_statuses = fetch_statuses or {}
   # print(html)
   cur = cl.upcomming
