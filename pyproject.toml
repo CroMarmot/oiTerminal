@@ -82,6 +82,7 @@ extend-exclude = ["old", "venv", "*migrations*", "docs/_build"]
 [tool.ruff.lint]
 select = ["ALL"]
 ignore = [
+  "ANN204",  # special methods inherit return type from base classes
   "CPY001",  # no copyright headers in source files
   "D100",    # project does not require docstrings
   "D101",
@@ -99,6 +100,7 @@ ignore = [
   "G004",    # f-string logging is accepted
   "ISC001",  # conflicts with ruff format
   "N999",    # preserve existing legacy module names
+  "RUF002",  # full-width punctuation in Chinese docstrings is intentional
   "TD",      # keep TODO comments as-is
   "TRY002",  # project does not require custom exception classes
   "TRY003",  # long exception messages are accepted for CLI errors

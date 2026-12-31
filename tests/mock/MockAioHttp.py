@@ -32,8 +32,8 @@ class MockAioHttp(AioHttpHelperInterface):
   async def open_session(self) -> aiohttp.ClientSession:
     return
 
-  def get_tokens(self) -> Any:
-    return
+  def get_tokens(self) -> dict[str, str]:
+    return {}
 
   def get_cookie(self, host: str, key: str) -> str | None:
     return None

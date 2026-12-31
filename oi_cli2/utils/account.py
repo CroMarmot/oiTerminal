@@ -1,5 +1,4 @@
 import logging
-from typing import Any
 
 from oi_cli2.model.Account import Account
 
@@ -13,10 +12,10 @@ from oi_cli2.utils.enc import AESCipher
 
 class AccountManager:
 
-  def __init__(self, db: PlatformJsonDB, cipher: AESCipher, logger: Any = logging):
+  def __init__(self, db: PlatformJsonDB, cipher: AESCipher, logger: logging.Logger | None = None):
     self.db = db
     self.cipher = cipher
-    self.logger = logger
+    self.logger = logger or logging.getLogger(__name__)
 
   @staticmethod
   def _sort_accounts(acc_list: list[Account]):

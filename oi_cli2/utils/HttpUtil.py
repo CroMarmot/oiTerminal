@@ -1,5 +1,4 @@
 import logging
-from typing import Any
 
 import requests
 from requests.cookies import RequestsCookieJar
@@ -23,7 +22,10 @@ class HttpUtil:
     # TODO ? fix kwargs timeout 优先级大于内置_timeout ?
     return self._request.get(url, timeout=self._timeout, allow_redirects=allow_redirects)
 
-  def post(self, url: str, data: Any = None, allow_redirects: bool = True) -> requests.Response | None:
+  def post(self,
+           url: str,
+           data: dict[str, str] | list[tuple[str, str]] | str | bytes | None = None,
+           allow_redirects: bool = True) -> requests.Response | None:
     try:
       return self._request.post(url, data, timeout=self._timeout, allow_redirects=allow_redirects)
     except Exception:

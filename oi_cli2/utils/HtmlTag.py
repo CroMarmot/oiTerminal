@@ -13,7 +13,7 @@ class HtmlTag(HtmlTagAbstract):
     super().__init__(http_util)
 
   @typing.no_type_check
-  def update_tag(self, tag: typing.Any, oj_prefix: str, update_style: str | None = None) -> typing.Any:
+  def update_tag(self, tag: element.Tag, oj_prefix: str, update_style: str | None = None) -> element.Tag:
     """更新 HTML 标签中的链接和样式.
 
     :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点

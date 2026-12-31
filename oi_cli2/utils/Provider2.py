@@ -11,7 +11,6 @@ from oi_cli2.core.DI import (
   DI_DB_TEMPLATE,
   DI_HTTP,
   DI_LOGGER,
-  DI_PROVIDER,
   DI_TEMPMAN,
 )
 from oi_cli2.utils.account import AccountManager

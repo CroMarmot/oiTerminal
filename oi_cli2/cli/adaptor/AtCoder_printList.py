@@ -4,7 +4,6 @@ from ac_core.contest import ContestListPage
 
 # from tests.mock.MockHttpUtil import MockHttpUtil
 from rich.console import Console
-from rich.style import Style
 from rich.table import Table
 
 timeFmt = "%b/%d/%Y %H:%M"

@@ -329,7 +329,7 @@ class Codeforces(BaseOj):
     self.logger.debug("after page result, enter ws result")
 
     # return (end watch?, transform result)
-    def custom_handler(result: Any) -> tuple[bool, SubmissionWSResult]:
+    def custom_handler(result: dict[str, Any]) -> tuple[bool, SubmissionWSResult]:
       parsed_data = transform_submission(result)
       if fix_submit_id and fix_submit_id != parsed_data.contest_id:  # submit id not match, dont end watch ws
         return False, parsed_data

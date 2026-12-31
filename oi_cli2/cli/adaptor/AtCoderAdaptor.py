@@ -19,7 +19,7 @@ from oi_cli2.model.LangKV import LangKV
 
 from ...abstract.HtmlTagAbstract import HtmlTagAbstract
 from ...cli.constant import CIPHER_KEY
-from ...core.DI import DI_ACCMAN, DI_CFG, DI_HTTP, DI_LOGGER, DI_PROVIDER
+from ...core.DI import DI_CFG, DI_HTTP, DI_LOGGER
 from ...model.Account import Account
 from ...model.BaseOj import BaseOj
 from ...model.ParseProblemResult import ParsedProblemResult
