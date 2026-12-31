@@ -99,7 +99,7 @@ def tester(
                 # 这个比 ru_maxrss 更和cf的一致
                 while process.poll() is None:  # 进程存在时
                     # 使用psutil获取程序的虚拟内存信息
-                    p = psutil.Process(pid)  # noqa: F821
+                    p = psutil.Process(pid)
                     virtual_memory_info = p.memory_info()
                     # 获取虚拟内存大小（以字节为单位）
                     virtual_memory_size = virtual_memory_info.vms
@@ -116,7 +116,7 @@ def tester(
                     logger.warning(f"return code: {return_code}")
             except Exception:
                 logger.exception("Error running binary program")
-                return None
+                return
 
             end_time = datetime.datetime.now()
 
@@ -184,7 +184,7 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
                         )
                     )
                 else:
-                    logger.warn(
+                    logger.warning(
                         f"[red]Input file found <{filename}>, output file not found.[/red]"
                     )
                     console.print(

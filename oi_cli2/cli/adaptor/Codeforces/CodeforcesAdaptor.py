@@ -67,7 +67,7 @@ def _cloudflare_challenge_reason(text: str) -> str | None:
   lowered = text.lower()
   if any(marker in lowered for marker in CODEFORCES_PAGE_MARKERS):
     return None
-  title_match = re.search(r"<title[^>]*>(.*?)</title>", lowered, re.S)
+  title_match = re.search(r"<title[^>]*>(.*?)</title>", lowered, re.DOTALL)
   if title_match:
     title = title_match.group(1).strip()
     for indicator in CF_CHALLENGE_TITLES:
@@ -366,7 +366,8 @@ class CodeforcesHttpHelper(HttpHelper):
 
 
 def CodeforcesGen(account: Account, provider: Provider2) -> BaseOj:
-    from oi_cli2.cli.adaptor.Codeforces.Codeforces import Codeforces
+    # 延迟导入，避免与 Codeforces 模块循环导入
+    from oi_cli2.cli.adaptor.Codeforces.Codeforces import Codeforces  # noqa: PLC0415
 
     config_folder: ConfigFolder = provider.get(DI_CFG)
     cookie_jar_path = str(config_folder.get_config_file_path(

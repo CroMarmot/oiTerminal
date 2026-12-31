@@ -26,6 +26,8 @@ from codeforces_core.websocket import create_contest_ws_task_yield
 from requests.exceptions import ConnectTimeout, ReadTimeout
 
 from oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor import CodeforcesRequestError
+from oi_cli2.cli.adaptor.Codeforces.contestList import printData as print_contest_list_data
+from oi_cli2.cli.adaptor.Codeforces.standing import printData as print_standing_data
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.core.DI import DI_CFG
 from oi_cli2.model.Account import Account
@@ -38,6 +40,7 @@ from oi_cli2.model.TestCase import TestCase
 
 # from oi_cli2.utils.async2sync import iter_over_async
 from oi_cli2.utils.enc import AESCipher
+from oi_cli2.utils.fetchStatus import load_platform_fetch_statuses
 from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.Provider2 import Provider2
 
@@ -393,16 +396,13 @@ class Codeforces(BaseOj):
       # 比赛列表允许未登录浏览，登录失败不得中断
       self.logger.debug(e)
     result = await async_contest_list(http=self.http)
-    from oi_cli2.utils.fetchStatus import load_platform_fetch_statuses
-
-    from .contestList import printData
     try:
       config_folder = Provider2().get(DI_CFG)
       fetch_statuses = load_platform_fetch_statuses(config_folder, type(self).__name__)
     except (OSError, ValueError) as e:
       self.logger.debug(e)
       fetch_statuses = {}
-    printData(result, fetch_statuses)
+    print_contest_list_data(result, fetch_statuses)
     return True
 
   def get_contest_meta(self, contest_id: str) -> ContestMeta:
@@ -444,8 +444,7 @@ class Codeforces(BaseOj):
 
   async def async_print_friends_standing(self, cid: str) -> None:
     result = await async_friends_standing(http=self.http, contest_id=cid)
-    from .standing import printData
-    printData(result, title=f"Friends standing {result.url}", handle=self.account.account)
+    print_standing_data(result, title=f"Friends standing {result.url}", handle=self.account.account)
 
   def cid2url(self, cid: str) -> str:
     return f"{self._base_url}contests/{cid}"

@@ -19,7 +19,8 @@ async def _get_turnstile_token(page: "Page") -> str:
 
 async def _solve_turnstile_if_present(page: "Page", timeout: float = 30) -> None:
   """点击页面内的 Cloudflare Turnstile 复选框（widget 位于 closed shadow DOM，按坐标点击）."""
-  from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+  # 延迟导入 playwright，避免拖慢 CLI 启动
+  from playwright.async_api import TimeoutError as PlaywrightTimeoutError  # noqa: PLC0415
 
   try:
     await page.wait_for_selector(f"{_TURNSTILE_TOKEN_SELECTOR}, .cf-challenge", timeout=5000)
@@ -54,7 +55,8 @@ async def _browser_submit_form_async(url: str,
                                       submit_selector: str,
                                       cookie_domain: str,
                                       timeout: int = 90) -> dict[str, str]:
-  from camoucat.async_api import AsyncCamoucat
+  # 仅在需要浏览器登录时加载 camoucat，避免拖慢 CLI 启动
+  from camoucat.async_api import AsyncCamoucat  # noqa: PLC0415
 
   async with AsyncCamoucat(headless=True, os="linux", locale="en-US", i_know_what_im_doing=True) as browser:
     ctx = await browser.new_context(viewport={"width": 1280, "height": 900})  # type: ignore[union-attr]
@@ -64,7 +66,7 @@ async def _browser_submit_form_async(url: str,
     for selector, value in fields.items():
       await page.fill(selector, value)
     await page.click(submit_selector)
-    from playwright.async_api import TimeoutError as PlaywrightTimeoutError
+    from playwright.async_api import TimeoutError as PlaywrightTimeoutError  # noqa: PLC0415
 
     try:
       await page.wait_for_load_state("domcontentloaded", timeout=30000)

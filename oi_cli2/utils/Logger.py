@@ -11,9 +11,7 @@ class LogConfig:
 
   def __init__(self):
     self.env = EnvSettings().oiterminal_env
-    if self.env == "dev":
-      pass
-    elif self.env == "production":
+    if self.env == "dev" or self.env == "production":
       pass
     else:
       logging.getLogger(APP_NAME).warning("Unrecognized configuration: OITERMINAL_ENV=%s", self.env)

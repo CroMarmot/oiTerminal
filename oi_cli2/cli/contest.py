@@ -224,10 +224,9 @@ async def createDir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) ->
 
   if oj.__class__.__name__ == "AtCoder":
     return await sync_oj()
-  elif oj.__class__.__name__ == "Codeforces":
+  if oj.__class__.__name__ == "Codeforces":
     return await async_oj()
-  else:
-    raise Exception(f"Un specific oj[{oj.__class__.__name__}] sync/async type")
+  raise Exception(f"Un specific oj[{oj.__class__.__name__}] sync/async type")
 
 
 @click.group()

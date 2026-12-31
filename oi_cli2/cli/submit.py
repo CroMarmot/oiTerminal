@@ -85,14 +85,14 @@ def submit_parser() -> tuple[str, str, str, Account, str, str]:
     state_oj.__dict__ = json.load(f)
 
   oj = state_oj.oj
-  up_lang = cast(str, state_oj.up_lang)
+  up_lang = cast("str", state_oj.up_lang)
 
   template = tm.get_template_by_name(state_oj.oj, state_oj.template_alias)
 
   if template is None:
     raise Exception(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
   source_file_name = Path(template.path).name
-  code_file = Path(".") / source_file_name
+  code_file = Path(source_file_name)
   if not code_file.is_file():
     raise Exception(f"code_file [{code_file}] NOT EXIST!")
 

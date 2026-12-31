@@ -18,7 +18,7 @@ class AccountManager:
     self.logger = logger or logging.getLogger(__name__)
 
   @staticmethod
-  def _sort_accounts(acc_list: list[Account]):
+  def _sort_accounts(acc_list: list[Account]) -> None:
     acc_list.sort(key=lambda acc0: (acc0.platform, -acc0.default, acc0.account, acc0.password))
 
   def _get_account_list(self, platform: str | None = None) -> list[Account]:

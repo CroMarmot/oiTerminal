@@ -10,7 +10,8 @@ class OJUtil:
   def __init__(self):
     self.short2class = {}
 
-    from oi_cli2.cli.adaptor.Codeforces import Codeforces
+    # 延迟加载平台适配器，避免工具模块导入时引入较重依赖
+    from oi_cli2.cli.adaptor.Codeforces import Codeforces  # noqa: PLC0415
     self.reg(Codeforces)
     # TODO atcoder
 

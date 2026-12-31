@@ -59,12 +59,13 @@ cliAccept = {
 
 
 def _account_candidates(platform: str) -> list[str]:
-  from oi_cli2.cli.constant import CIPHER_KEY
-  from oi_cli2.utils.account import AccountManager
-  from oi_cli2.utils.configFolder import ConfigFolder
-  from oi_cli2.utils.db import PlatformJsonDB
-  from oi_cli2.utils.enc import AESCipher
-  from oi_cli2.utils.settings import LAYOUT
+  # 仅在补全时按需加载，避免影响所有命令的 CLI 启动速度
+  from oi_cli2.cli.constant import CIPHER_KEY  # noqa: PLC0415
+  from oi_cli2.utils.account import AccountManager  # noqa: PLC0415
+  from oi_cli2.utils.configFolder import ConfigFolder  # noqa: PLC0415
+  from oi_cli2.utils.db import PlatformJsonDB  # noqa: PLC0415
+  from oi_cli2.utils.enc import AESCipher  # noqa: PLC0415
+  from oi_cli2.utils.settings import LAYOUT  # noqa: PLC0415
   try:
     config_folder = ConfigFolder(LAYOUT.root)
     db = PlatformJsonDB(config_folder, LAYOUT.secret, LAYOUT.account_file, logger=logging.getLogger("oi"))
@@ -85,7 +86,7 @@ def completion_command(cmds: tuple[str, ...]) -> None:  # (oi, xxx, xxx)
   for i in range(1, len(cmds)):
     key = cmds[i]
     if key in ptr:
-      ptr = cast(dict[str, Any], ptr[key])
+      ptr = cast("dict[str, Any]", ptr[key])
     else:
       console.print()
       return

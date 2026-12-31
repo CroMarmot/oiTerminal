@@ -60,7 +60,7 @@ class BaseOj:
     raise NotImplementedError
 
   @staticmethod
-  def support_contest():
+  def support_contest() -> bool:
     raise NotImplementedError
 
   def cid2url(self, cid: str) -> str:

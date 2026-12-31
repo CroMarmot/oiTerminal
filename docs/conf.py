@@ -17,18 +17,22 @@
 
 # -- Project information -----------------------------------------------------
 
-from pathlib import Path
 import sys
+from pathlib import Path
+
+from sphinx import addnodes
+from sphinx.environment.adapters.toctree import TocTree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 
-project = 'yxr-oi-cli'
-copyright = '2023, Cro-Marmot'
-author = 'Cro-Marmot'
+project = "yxr-oi-cli"
+copyright = "2023, Cro-Marmot"
+author = "Cro-Marmot"
 
 # The full version, including alpha/beta/rc tags
 from oi_cli2.__version__ import __version__
+
 release = __version__
 
 
@@ -41,12 +45,12 @@ extensions = ["sphinx.ext.autodoc","sphinx.ext.todo","sphinx.ext.viewcode","sphi
 autosectionlabel_prefix_document = True
 
 # Add any paths that contain templates here, relative to this directory.
-templates_path = ['_templates']
+templates_path = ["_templates"]
 
 # List of patterns, relative to source directory, that match files and
 # directories to ignore when looking for source files.
 # This pattern also affects html_static_path and html_extra_path.
-exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tests', 'testlogin', 'setup'] # TODO remove testlogin
+exclude_patterns = ["_build", "Thumbs.db", ".DS_Store", "tests", "testlogin", "setup"] # TODO remove testlogin
 
 
 # -- Options for HTML output -------------------------------------------------
@@ -54,13 +58,13 @@ exclude_patterns = ['_build', 'Thumbs.db', '.DS_Store', 'tests', 'testlogin', 's
 # The theme to use for HTML and HTML Help pages.  See the documentation for
 # a list of builtin themes.
 #
-html_theme = 'furo' # 'alabaster'
+html_theme = "furo" # 'alabaster'
 
 # Add any paths that contain custom static files (such as style sheets) here,
 # relative to this directory. They are copied after the builtin static files,
 # so a file named "default.css" will overwrite the builtin "default.css".
-html_static_path = ['_static']
-html_css_files = ['custom.css']
+html_static_path = ["_static"]
+html_css_files = ["custom.css"]
 
 # 侧边栏加入语言切换入口
 html_sidebars = {
@@ -100,9 +104,6 @@ def _compute_relations(root_doc, env):
 
 
 def _setup_language_navigation(app):
-    from sphinx import addnodes
-    from sphinx.environment.adapters.toctree import TocTree
-
     def set_zh_toctree(app, pagename, templatename, context, doctree):
         # 中文页面使用 zh/index 的目录树，避免侧边栏混入英文目录
         if not pagename.startswith("zh/"):

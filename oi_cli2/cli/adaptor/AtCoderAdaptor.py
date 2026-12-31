@@ -15,24 +15,24 @@ from rich.console import Console
 from rich.style import Style
 from rich.table import Table
 
+from oi_cli2.abstract.HtmlTagAbstract import HtmlTagAbstract
+from oi_cli2.cli.adaptor.AtCoder_printList import printData
+from oi_cli2.cli.constant import CIPHER_KEY
+from oi_cli2.core.DI import DI_CFG, DI_HTTP, DI_LOGGER
+from oi_cli2.model.Account import Account
+from oi_cli2.model.BaseOj import BaseOj
 from oi_cli2.model.LangKV import LangKV
-
-from ...abstract.HtmlTagAbstract import HtmlTagAbstract
-from ...cli.constant import CIPHER_KEY
-from ...core.DI import DI_CFG, DI_HTTP, DI_LOGGER
-from ...model.Account import Account
-from ...model.BaseOj import BaseOj
-from ...model.ParseProblemResult import ParsedProblemResult
-from ...model.ProblemMeta import ContestMeta, ProblemMeta
-from ...model.Result import SubmissionResult
-from ...model.TestCase import TestCase
-from ...utils.BrowserSubmit import browser_submit_form
-from ...utils.enc import AESCipher
-from ...utils.HtmlTag import HtmlTag
-from ...utils.HttpUtil import HttpUtil
-from ...utils.HttpUtilCookiesHelper import HttpUtilCookiesHelper
-from ...utils.language import LanguageManager
-from ...utils.Provider2 import Provider2
+from oi_cli2.model.ParseProblemResult import ParsedProblemResult
+from oi_cli2.model.ProblemMeta import ContestMeta, ProblemMeta
+from oi_cli2.model.Result import SubmissionResult
+from oi_cli2.model.TestCase import TestCase
+from oi_cli2.utils.BrowserSubmit import browser_submit_form
+from oi_cli2.utils.enc import AESCipher
+from oi_cli2.utils.HtmlTag import HtmlTag
+from oi_cli2.utils.HttpUtil import HttpUtil
+from oi_cli2.utils.HttpUtilCookiesHelper import HttpUtilCookiesHelper
+from oi_cli2.utils.language import LanguageManager
+from oi_cli2.utils.Provider2 import Provider2
 
 console = Console(color_system="256", style=None)
 
@@ -269,7 +269,6 @@ class AtCoder(BaseOj):
   def print_contest_list(self) -> bool:
     # self.login_website()
     result = fetch_list(self.http_util)
-    from .AtCoder_printList import printData
     printData(result)
     return True
 

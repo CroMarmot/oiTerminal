@@ -82,7 +82,6 @@ class TemplateManager:
   def get_template_by_alias(self, alias: str) -> Template | None:
     # deperated
     raise NotImplementedError
-    pass
     if not self.platform:
       logging.error("Please set platform first or using get_platform_default()")
       return None

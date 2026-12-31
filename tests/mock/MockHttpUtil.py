@@ -43,8 +43,7 @@ class MockHttpUtil:
         resp._content = all_of_it.encode()
         resp.status_code = 200
         return resp
-    else:
-      raise Exception(f"url[{url}] not match")
+    raise Exception(f"url[{url}] not match")
 
   def post(self, url: str, data: Any = None, json: Any = None, **kwargs: Any) -> Response | None:
     try:

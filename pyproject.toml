@@ -102,13 +102,14 @@ ignore = [
   "ISC001",  # conflicts with ruff format
   "N999",    # preserve existing legacy module names
   "RUF002",  # full-width punctuation in Chinese docstrings is intentional
+  "RUF003",  # full-width punctuation in Chinese comments is intentional
   "TD",      # keep TODO comments as-is
   "TRY002",  # project does not require custom exception classes
   "TRY003",  # long exception messages are accepted for CLI errors
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"tests/**/*.py" = ["S101", "T201"]
+"tests/**/*.py" = ["S101", "S105", "T201"]
 
 [[tool.uv.index]]
 name = "pypi"

@@ -11,6 +11,7 @@ from oi_cli2.cli.adaptor.ojman import OJManager
 from oi_cli2.core.DI import DI_ACCMAN, DI_DB_COOKIES, DI_LOGGER, DI_PROVIDER
 from oi_cli2.utils.cloudflare import CLOUDFLARE_BYPASS_DOC_EN
 from oi_cli2.utils.consts.ids import DB_COOKIES_ID
+from oi_cli2.utils.Provider2 import Provider2
 
 if TYPE_CHECKING:
   from oi_cli2.model.BaseOj import BaseOj
@@ -24,7 +25,6 @@ console = Console(color_system="256", style=None)
 @click.pass_context
 def account(ctx: click.Context) -> None:
   """Manage accounts."""
-  from oi_cli2.utils.Provider2 import Provider2
   ctx.obj[DI_PROVIDER] = Provider2()
 
 
@@ -110,8 +110,7 @@ def delete(ctx: click.Context, platform: str, account: str) -> bool:
   if not am.delete(platform=platform, account=account):
     logger.error("Account not found")
     return False
-  else:
-    logger.info("Success Delete")
+  logger.info("Success Delete")
   return True
 
 
@@ -192,7 +191,7 @@ def valid_account(ctx: click.Context, platform: str, account: str | None) -> boo
   console.print(f"{platform} Logging with {acc.account} ...")
   ok = oj.login_website()
   if ok:
-    console.print(f"[green bold]Successful login.")
+    console.print("[green bold]Successful login.")
   else:
     reason = getattr(oj, "login_fail_reason", None)
     if reason == "cloudflare":
@@ -202,11 +201,11 @@ def valid_account(ctx: click.Context, platform: str, account: str | None) -> boo
     elif reason == "invalid_credentials":
       console.print("[red bold]Login failed: Codeforces rejected the account or password.")
     elif platform == "AtCoder":
-      console.print(f"[red bold]Login failed.")
+      console.print("[red bold]Login failed.")
       console.print("[yellow]AtCoder login is protected by Cloudflare Turnstile; login at atcoder.jp in browser and update cookie:")
       console.print(f"[yellow]  oi config account cookie {platform} {acc.account}")
     else:
-      console.print(f"[red bold]Login failed.")
+      console.print("[red bold]Login failed.")
       console.print("[yellow]If login is blocked by Cloudflare, see the docs for Cloudflare bypass:")
       console.print(f"[yellow]  {CLOUDFLARE_BYPASS_DOC_EN}")
   return ok
