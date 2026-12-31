@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="genindex.html"><link rel="search" title="Search" href="search.html"><link rel="next" title="oi_cli2.core package" href="oi_cli2.core.html"><link rel="prev" title="oi_cli2.cli.adaptor package" href="oi_cli2.cli.adaptor.html">
 
     <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
-        <title>oi_cli2.cli.adaptor.Codeforces package - yxr-oi-cli 0.3.0.0 documentation</title>
+        <title>oi_cli2.cli.adaptor.Codeforces package - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="index.html"><div class="brand">yxr-oi-cli 0.3.0.0 documentation</div></a>
+      <a href="index.html"><div class="brand">yxr-oi-cli 0.3.0.1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="index.html">
   
-  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.0 documentation</span>
+  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -421,6 +421,13 @@
 </section>
 <section id="module-oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor">
 <span id="oi-cli2-cli-adaptor-codeforces-codeforcesadaptor-module"></span><h2>oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor module<a class="headerlink" href="#module-oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor" title="Link to this heading">¶</a></h2>
+<dl class="py exception">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CloudflareBlockedError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CloudflareBlockedError</span></span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CloudflareBlockedError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CloudflareBlockedError" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesRequestError" title="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesRequestError"><code class="xref py py-class docutils literal notranslate"><span class="pre">CodeforcesRequestError</span></code></a></p>
+<p>Request to Codeforces was intercepted by a Cloudflare challenge.</p>
+</dd></dl>
+
 <dl class="py function">
 <dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen">
 <span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesGen</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">account:</span> <span class="pre">~oi_cli2.model.Account.Account</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">provider:</span> <span class="pre">~oi_cli2.utils.Singleton.Singleton.&lt;locals&gt;.wrapper</span></span></em><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><a class="reference internal" href="oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj" title="oi_cli2.model.BaseOj.BaseOj"><span class="pre">BaseOj</span></a></span></span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesGen"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen" title="Link to this definition">¶</a></dt>
@@ -428,7 +435,7 @@
 
 <dl class="py class">
 <dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper">
-<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesHttpHelper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bypass_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">ua_cache_path</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper" title="Link to this definition">¶</a></dt>
+<em class="property"><span class="pre">class</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesHttpHelper</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">bypass_url</span></span><span class="p"><span class="pre">:</span></span><span class="w"> </span><span class="n"><span class="pre">str</span><span class="w"> </span><span class="p"><span class="pre">|</span></span><span class="w"> </span><span class="pre">None</span></span><span class="w"> </span><span class="o"><span class="pre">=</span></span><span class="w"> </span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper" title="Link to this definition">¶</a></dt>
 <dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">HttpHelper</span></code></p>
 <p>支持外部 Cloudflare bypass 服务，并能识别 Cloudflare 拦截页面</p>
 <dl class="py method">
@@ -446,6 +453,13 @@
 <em class="property"><span class="pre">async</span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">open_session</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span> <span class="sig-return"><span class="sig-return-icon">&#x2192;</span> <span class="sig-return-typehint"><span class="pre">ClientSession</span></span></span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesHttpHelper.open_session"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.open_session" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesRequestError">
+<em class="property"><span class="pre">exception</span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.</span></span><span class="sig-name descname"><span class="pre">CodeforcesRequestError</span></span><a class="reference internal" href="_modules/oi_cli2/cli/adaptor/Codeforces/CodeforcesAdaptor.html#CodeforcesRequestError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesRequestError" title="Link to this definition">¶</a></dt>
+<dd><p>Bases: <code class="xref py py-class docutils literal notranslate"><span class="pre">Exception</span></code></p>
+<p>Request to Codeforces failed and did not return usable HTML.</p>
 </dd></dl>
 
 </section>
@@ -635,6 +649,7 @@
 </ul>
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor module</a><ul>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CloudflareBlockedError"><code class="docutils literal notranslate"><span class="pre">CloudflareBlockedError</span></code></a></li>
 <li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesGen"><code class="docutils literal notranslate"><span class="pre">CodeforcesGen()</span></code></a></li>
 <li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper</span></code></a><ul>
 <li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.async_get"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper.async_get()</span></code></a></li>
@@ -642,6 +657,7 @@
 <li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesHttpHelper.open_session"><code class="docutils literal notranslate"><span class="pre">CodeforcesHttpHelper.open_session()</span></code></a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor.CodeforcesRequestError"><code class="docutils literal notranslate"><span class="pre">CodeforcesRequestError</span></code></a></li>
 </ul>
 </li>
 <li><a class="reference internal" href="#module-oi_cli2.cli.adaptor.Codeforces.contestList">oi_cli2.cli.adaptor.Codeforces.contestList module</a><ul>
@@ -682,7 +698,7 @@
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=e61cc2c5"></script>
+</div><script src="_static/documentation_options.js?v=426446dc"></script>
     <script src="_static/doctools.js?v=9bcbadda"></script>
     <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

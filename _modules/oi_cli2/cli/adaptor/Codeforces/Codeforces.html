@@ -5,7 +5,7 @@
     <meta name="color-scheme" content="light dark"><link rel="index" title="Index" href="../../../../../genindex.html"><link rel="search" title="Search" href="../../../../../search.html">
 
     <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
-        <title>oi_cli2.cli.adaptor.Codeforces.Codeforces - yxr-oi-cli 0.3.0.0 documentation</title>
+        <title>oi_cli2.cli.adaptor.Codeforces.Codeforces - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../../../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../../../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -161,7 +161,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../../../../index.html"><div class="brand">yxr-oi-cli 0.3.0.0 documentation</div></a>
+      <a href="../../../../../index.html"><div class="brand">yxr-oi-cli 0.3.0.1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -182,7 +182,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../../../../index.html">
   
-  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.0 documentation</span>
+  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../../../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -271,6 +271,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">requests.exceptions</span><span class="w"> </span><span class="kn">import</span> <span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor</span><span class="w"> </span><span class="kn">import</span> <span class="n">CodeforcesRequestError</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span><span class="p">,</span> <span class="n">CIPHER_KEY</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
@@ -293,7 +294,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.interfaces.AioHttpHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">AioHttpHelperInterface</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_language</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_problem</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.submit</span><span class="w"> </span><span class="kn">import</span> <span class="n">async_submit</span><span class="p">,</span> <span class="n">transform_submission</span><span class="p">,</span> <span class="n">async_fetch_submission_page</span><span class="p">,</span> <span class="n">SubmissionWSResult</span><span class="p">,</span> <span class="n">SubmissionPageResult</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.submit</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span><span class="n">async_submit</span><span class="p">,</span> <span class="n">transform_submission</span><span class="p">,</span> <span class="n">async_fetch_submission_page</span><span class="p">,</span> <span class="n">SubmissionWSResult</span><span class="p">,</span>
+                                   <span class="n">SubmissionPageResult</span><span class="p">,</span> <span class="n">SubmissionStatus</span><span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.url</span><span class="w"> </span><span class="kn">import</span> <span class="n">pid2url</span><span class="p">,</span> <span class="n">pid2split</span><span class="p">,</span> <span class="n">problem_url_parse</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.websocket</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_contest_ws_task_yield</span>
 
@@ -302,6 +304,18 @@
     <span class="s1">'invalid handle or password'</span><span class="p">,</span>
     <span class="s1">'for__password'</span><span class="p">,</span>
     <span class="s1">'invalid password'</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">TERMINAL_SUBMISSION_STATUSES</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">WA</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">TLE</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">MLE</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RE</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">CE</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">IDLE</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">HACKED</span><span class="p">,</span>
+    <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">SKIPPED</span><span class="p">,</span>
 <span class="p">)</span>
 
 
@@ -419,6 +433,13 @@
           <span class="k">return</span> <span class="kc">True</span>
       <span class="k">except</span> <span class="p">(</span><span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Http Timeout[</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+      <span class="k">except</span> <span class="n">CodeforcesRequestError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Cloudflare challenge detected during login check'</span><span class="p">)</span>
+        <span class="k">else</span><span class="p">:</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'request_error'</span>
+          <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+          <span class="k">return</span> <span class="kc">False</span>
       <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
           <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Cloudflare challenge detected during login check'</span><span class="p">)</span>
@@ -442,6 +463,13 @@
       <span class="k">return</span> <span class="kc">False</span>
     <span class="k">except</span> <span class="p">(</span><span class="n">ReadTimeout</span><span class="p">,</span> <span class="n">ConnectTimeout</span><span class="p">)</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="sa">f</span><span class="s1">'Http Timeout[</span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s1">]: </span><span class="si">{</span><span class="n">e</span><span class="o">.</span><span class="n">request</span><span class="o">.</span><span class="n">url</span><span class="si">}</span><span class="s1">'</span><span class="p">)</span>
+    <span class="k">except</span> <span class="n">CodeforcesRequestError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+      <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'cloudflare'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'Cloudflare challenge detected during login'</span><span class="p">)</span>
+      <span class="k">else</span><span class="p">:</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'request_error'</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
     <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
       <span class="k">if</span> <span class="nb">getattr</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="s1">'cloudflare_blocked'</span><span class="p">,</span> <span class="kc">False</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">login_fail_reason</span> <span class="o">=</span> <span class="s1">'cloudflare'</span>
@@ -458,7 +486,7 @@
 <div class="viewcode-block" id="Codeforces.async_is_login">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.Codeforces.Codeforces.async_is_login">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_is_login</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="n">ok</span><span class="p">,</span> <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_fetch_logged_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">)</span>
+    <span class="n">ok</span><span class="p">,</span> <span class="n">html_data</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_fetch_logged_in</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="n">login_url</span><span class="o">=</span><span class="s1">'/'</span><span class="p">)</span>
     <span class="k">return</span> <span class="n">ok</span></div>
 
 
@@ -525,25 +553,25 @@
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_result_yield</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">time_gap</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">AsyncIterator</span><span class="p">[</span><span class="n">SubmissionResult</span><span class="p">]:</span>
     <span class="n">contest_id</span><span class="p">,</span> <span class="n">problem_key</span> <span class="o">=</span> <span class="n">problem_url_parse</span><span class="p">(</span><span class="n">problem_url</span><span class="p">)</span>
 
+    <span class="n">page_status_map</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">PENDING</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">WA</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">WA</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">TLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">TLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">MLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">MLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">CE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">CE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">IDLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">IDLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">,</span>
+    <span class="p">}</span>
+
     <span class="c1"># TODO move more parse inside codeforces-core ? cf是出错中断形式,状态+数量</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">page_result_transform</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">SubmissionPageResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionResult</span><span class="p">:</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s1">'page res:'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="p">))</span>
-      <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span>
-      <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Running'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'In queue'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Accepted'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Pretests passed'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Wrong answer'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">WA</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Time limit exceeded'</span><span class="p">):</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">TLE</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'Runtime error'</span><span class="p">):</span>  <span class="c1"># Runtime error on pretest 2</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RE</span>
-      <span class="k">else</span><span class="p">:</span>
+      <span class="n">cur_status</span> <span class="o">=</span> <span class="n">page_status_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">cur_status</span> <span class="o">==</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span> <span class="ow">and</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">HACKED</span><span class="p">,</span>
+                                                                              <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">SKIPPED</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'NOT HANDLE PAGE:'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="p">))</span>
 
       <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">url</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="s1">'/'</span><span class="p">):</span>
@@ -556,16 +584,24 @@
                               <span class="n">url</span><span class="o">=</span><span class="n">res</span><span class="o">.</span><span class="n">url</span><span class="p">,</span>
                               <span class="n">msg_txt</span><span class="o">=</span><span class="n">res</span><span class="o">.</span><span class="n">verdict</span><span class="p">)</span>
 
+    <span class="n">ws_status_map</span> <span class="o">=</span> <span class="p">{</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">PENDING</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">AC</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">WA</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">WA</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">TLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">TLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">MLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">MLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">RE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">CE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">CE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">IDLE</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">IDLE</span><span class="p">,</span>
+        <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">:</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">,</span>
+    <span class="p">}</span>
+
     <span class="c1"># TODO move more parse inside codeforces-core ?</span>
     <span class="k">def</span><span class="w"> </span><span class="nf">ws_result_transform</span><span class="p">(</span><span class="n">res</span><span class="p">:</span> <span class="n">SubmissionWSResult</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">SubmissionResult</span><span class="p">:</span>
-      <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span>
-      <span class="k">if</span> <span class="n">res</span><span class="o">.</span><span class="n">msg</span> <span class="o">==</span> <span class="s1">'TESTING'</span><span class="p">:</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">msg</span> <span class="o">==</span> <span class="s1">'OK'</span><span class="p">:</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">AC</span>
-      <span class="k">elif</span> <span class="n">res</span><span class="o">.</span><span class="n">msg</span> <span class="o">==</span> <span class="s1">'WRONG_ANSWER'</span><span class="p">:</span>
-        <span class="n">cur_status</span> <span class="o">=</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">WA</span>
-      <span class="k">else</span><span class="p">:</span>
+      <span class="n">cur_status</span> <span class="o">=</span> <span class="n">ws_status_map</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">status</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span><span class="p">)</span>
+      <span class="k">if</span> <span class="n">cur_status</span> <span class="o">==</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span> <span class="ow">and</span> <span class="n">res</span><span class="o">.</span><span class="n">status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">HACKED</span><span class="p">,</span>
+                                                                              <span class="n">SubmissionStatus</span><span class="o">.</span><span class="n">SKIPPED</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="s1">'NOT HANDLE WS:'</span> <span class="o">+</span> <span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">msg</span><span class="p">))</span>
 
       <span class="n">msg_txt</span> <span class="o">=</span> <span class="nb">str</span><span class="p">(</span><span class="n">res</span><span class="o">.</span><span class="n">testcases</span><span class="p">)</span>
@@ -599,7 +635,7 @@
       <span class="n">parsed_data</span> <span class="o">=</span> <span class="n">transform_submission</span><span class="p">(</span><span class="n">result</span><span class="p">)</span>
       <span class="k">if</span> <span class="n">fix_submit_id</span> <span class="ow">and</span> <span class="n">fix_submit_id</span> <span class="o">!=</span> <span class="n">parsed_data</span><span class="o">.</span><span class="n">contest_id</span><span class="p">:</span>  <span class="c1"># submit id not match, dont end watch ws</span>
         <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">parsed_data</span>
-      <span class="k">if</span> <span class="n">parsed_data</span><span class="o">.</span><span class="n">msg</span> <span class="o">!=</span> <span class="s1">'TESTING'</span><span class="p">:</span>
+      <span class="k">if</span> <span class="n">parsed_data</span><span class="o">.</span><span class="n">status</span> <span class="ow">in</span> <span class="n">TERMINAL_SUBMISSION_STATUSES</span><span class="p">:</span>
         <span class="k">return</span> <span class="kc">True</span><span class="p">,</span> <span class="n">parsed_data</span>
       <span class="k">return</span> <span class="kc">False</span><span class="p">,</span> <span class="n">parsed_data</span>
 
@@ -615,12 +651,21 @@
         <span class="k">continue</span>
       <span class="n">data</span> <span class="o">=</span> <span class="n">ws_result_transform</span><span class="p">(</span><span class="n">wsresult</span><span class="p">)</span>
       <span class="k">yield</span> <span class="n">data</span>
-      <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">cur_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">]:</span>
+      <span class="k">if</span> <span class="n">wsresult</span><span class="o">.</span><span class="n">status</span> <span class="ow">in</span> <span class="n">TERMINAL_SUBMISSION_STATUSES</span><span class="p">:</span>
+        <span class="k">return</span>
+      <span class="k">if</span> <span class="n">data</span><span class="o">.</span><span class="n">cur_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
+          <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">UNKNOWN</span>
+      <span class="p">]:</span>
         <span class="k">return</span>
 
-    <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_fetch_submission_page</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="n">problem_url</span><span class="o">=</span><span class="n">problem_url</span><span class="p">)</span>
-    <span class="k">assert</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span>
-    <span class="k">yield</span> <span class="n">page_result_transform</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span></div>
+    <span class="k">while</span> <span class="kc">True</span><span class="p">:</span>
+      <span class="n">results</span> <span class="o">=</span> <span class="k">await</span> <span class="n">async_fetch_submission_page</span><span class="p">(</span><span class="n">http</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="p">,</span> <span class="n">problem_url</span><span class="o">=</span><span class="n">problem_url</span><span class="p">)</span>
+      <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">results</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">:</span>
+        <span class="n">result</span> <span class="o">=</span> <span class="n">page_result_transform</span><span class="p">(</span><span class="n">results</span><span class="p">[</span><span class="mi">0</span><span class="p">])</span>
+        <span class="k">yield</span> <span class="n">result</span>
+        <span class="k">if</span> <span class="n">result</span><span class="o">.</span><span class="n">cur_status</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">PENDING</span><span class="p">,</span> <span class="n">SubmissionResult</span><span class="o">.</span><span class="n">Status</span><span class="o">.</span><span class="n">RUNNING</span><span class="p">]:</span>
+          <span class="k">return</span>
+      <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="n">time_gap</span><span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="Codeforces.get_language">
@@ -710,9 +755,10 @@
 
     <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">task</span><span class="p">():</span>
       <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="o">.</span><span class="n">open_session</span><span class="p">()</span>
-      <span class="n">result</span> <span class="o">=</span> <span class="k">await</span> <span class="n">fn</span><span class="p">()</span>
-      <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="o">.</span><span class="n">close_session</span><span class="p">()</span>
-      <span class="k">return</span> <span class="n">result</span>
+      <span class="k">try</span><span class="p">:</span>
+        <span class="k">return</span> <span class="k">await</span> <span class="n">fn</span><span class="p">()</span>
+      <span class="k">finally</span><span class="p">:</span>
+        <span class="k">await</span> <span class="bp">self</span><span class="o">.</span><span class="n">http</span><span class="o">.</span><span class="n">close_session</span><span class="p">()</span>
 
     <span class="k">return</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">task</span><span class="p">())</span></div>
 
@@ -769,7 +815,7 @@
       
     </aside>
   </div>
-</div><script src="../../../../../_static/documentation_options.js?v=e61cc2c5"></script>
+</div><script src="../../../../../_static/documentation_options.js?v=426446dc"></script>
     <script src="../../../../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../../../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../../../../_static/scripts/furo.js?v=46bd48cc"></script>

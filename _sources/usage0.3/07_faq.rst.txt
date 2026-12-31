@@ -52,9 +52,11 @@ Codeforces is protected by Cloudflare. This tool does **not** embed Cloudflare b
 
 .. code-block:: bash
 
+    # CF_CACHE_ENABLED=true is required so clearance cookies obtained via /html can be reused
     # if a proxy is needed to access Codeforces, pass it to the container via environment variables
     docker run -d --rm \
       -p 8000:8000 \
+      -e CF_CACHE_ENABLED=true \
       --name cloudflare-bypass \
       ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 
@@ -62,8 +64,18 @@ Then configure the external Cloudflare bypass service address for oiTerminal via
 
 .. code-block:: bash
 
-    # default is empty (bypass disabled); when non-empty, used as fallback if the direct request fails
+    # default is empty (bypass disabled); when non-empty, oi uses mirror mode
     export OI_CLOUDFLARE_BYPASS_URL=http://127.0.0.1:8000
+
+When the bypass cache is empty or expired, ``oi`` automatically warms it with the service's
+``/html`` endpoint first. That endpoint waits for the page DOM to settle before reading cookies,
+so ``cf_clearance`` is present when cached; ``oi`` then sends the actual request through mirror
+mode with ``x-hostname``. If ``CF_CACHE_ENABLED=true`` is not set, clearance cookies are not
+cached and mirror requests may keep failing with HTTP 500. See the upstream
+`USAGE.md <https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/USAGE.md>`_
+and
+`CONFIGURATION.md <https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/CONFIGURATION.md>`_
+for caching and timeout options.
 
 .. _atcoder-turnstile:
 

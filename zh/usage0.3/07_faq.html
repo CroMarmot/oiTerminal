@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../../genindex.html"><link rel="search" title="Search" href="../../search.html"><link rel="prev" title="代理" href="06_proxy.html">
 
     <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
-        <title>常见问题 - yxr-oi-cli 0.3.0.0 documentation</title>
+        <title>常见问题 - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../../index.html"><div class="brand">yxr-oi-cli 0.3.0.0 documentation</div></a>
+      <a href="../../index.html"><div class="brand">yxr-oi-cli 0.3.0.1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../../index.html">
   
-  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.0 documentation</span>
+  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -284,9 +284,11 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 <section id="cloudflare">
 <span id="cloudflare-bypass-zh"></span><h2>登录失败 / Cloudflare<a class="headerlink" href="#cloudflare" title="Link to this heading">¶</a></h2>
 <p>Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻辑，请手动启动外部 <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> 服务：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 必须设置 CF_CACHE_ENABLED=true，以便通过 /html 获取的 clearance cookie 能被复用</span>
+<span class="c1"># 如果访问 Codeforces 需要代理，可以通过环境变量给容器传入代理</span>
 docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">CF_CACHE_ENABLED</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTP_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-e<span class="w"> </span><span class="s1">'HTTPS_PROXY=http://172.17.0.1:12346'</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
@@ -294,10 +296,18 @@ docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </sp
 </pre></div>
 </div>
 <p>然后通过环境变量配置外部 Cloudflare bypass 服务地址：</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 默认为空字符串（不启用）；非空时作为直连失败后的回退地址</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 默认为空字符串（不启用）；非空时 oi 使用 mirror 模式</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
 </pre></div>
 </div>
+<p>当 bypass 服务缓存为空或过期时，<code class="docutils literal notranslate"><span class="pre">oi</span></code> 会先自动请求该服务的 <code class="docutils literal notranslate"><span class="pre">/html</span></code> 接口预热缓存。
+该接口会等待页面 DOM 稳定后再读取 cookie，因此此时 <code class="docutils literal notranslate"><span class="pre">cf_clearance</span></code> 已经写入并可被缓存；
+随后 <code class="docutils literal notranslate"><span class="pre">oi</span></code> 再通过带 <code class="docutils literal notranslate"><span class="pre">x-hostname</span></code> 的 mirror 模式发送实际请求。若未设置
+<code class="docutils literal notranslate"><span class="pre">CF_CACHE_ENABLED=true</span></code>，clearance cookie 不会被缓存，mirror 请求可能持续返回 HTTP 500。
+缓存和时间等更多配置见上游
+<a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/USAGE.md">USAGE.md</a>
+与
+<a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/CONFIGURATION.md">CONFIGURATION.md</a>。</p>
 </section>
 <section id="atcoder-turnstile">
 <span id="atcoder-turnstile-zh"></span><h2>AtCoder 登录 / Turnstile<a class="headerlink" href="#atcoder-turnstile" title="Link to this heading">¶</a></h2>
@@ -379,7 +389,7 @@ oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> 
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=e61cc2c5"></script>
+</div><script src="../../_static/documentation_options.js?v=426446dc"></script>
     <script src="../../_static/doctools.js?v=9bcbadda"></script>
     <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

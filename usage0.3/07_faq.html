@@ -6,7 +6,7 @@
 <link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="Developer" href="../dev/index.html"><link rel="prev" title="Proxy" href="06_proxy.html">
 
     <!-- Generated with Sphinx 8.1.3 and Furo 2025.12.19 -->
-        <title>FAQ - yxr-oi-cli 0.3.0.0 documentation</title>
+        <title>FAQ - yxr-oi-cli 0.3.0.1 documentation</title>
       <link rel="stylesheet" type="text/css" href="../_static/pygments.css?v=d111a655" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo.css?v=7bdb33bb" />
     <link rel="stylesheet" type="text/css" href="../_static/styles/furo-extensions.css?v=8dab3a3b" />
@@ -162,7 +162,7 @@
       </label>
     </div>
     <div class="header-center">
-      <a href="../index.html"><div class="brand">yxr-oi-cli 0.3.0.0 documentation</div></a>
+      <a href="../index.html"><div class="brand">yxr-oi-cli 0.3.0.1 documentation</div></a>
     </div>
     <div class="header-right">
       <div class="theme-toggle-container theme-toggle-header">
@@ -183,7 +183,7 @@
       
       <div class="sidebar-sticky"><a class="sidebar-brand" href="../index.html">
   
-  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.0 documentation</span>
+  <span class="sidebar-brand-text">yxr-oi-cli 0.3.0.1 documentation</span>
   
 </a><form class="sidebar-search-container" method="get" action="../search.html" role="search">
   <input class="sidebar-search" placeholder="Search" name="q" aria-label="Search">
@@ -309,18 +309,29 @@ sed<span class="w"> </span>-i<span class="w"> </span><span class="s1">'s/4003/50
 <section id="login-failed-cloudflare">
 <span id="cloudflare-bypass"></span><h2>Login failed / Cloudflare<a class="headerlink" href="#login-failed-cloudflare" title="Link to this heading">¶</a></h2>
 <p>Codeforces is protected by Cloudflare. This tool does <strong>not</strong> embed Cloudflare bypass logic. Start the external <a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping">CloudflareBypassForScraping</a> service manually:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># if a proxy is needed to access Codeforces, pass it to the container via environment variables</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># CF_CACHE_ENABLED=true is required so clearance cookies obtained via /html can be reused</span>
+<span class="c1"># if a proxy is needed to access Codeforces, pass it to the container via environment variables</span>
 docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </span>--rm<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>-p<span class="w"> </span><span class="m">8000</span>:8000<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>-e<span class="w"> </span><span class="nv">CF_CACHE_ENABLED</span><span class="o">=</span><span class="nb">true</span><span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>--name<span class="w"> </span>cloudflare-bypass<span class="w"> </span><span class="se">\</span>
 <span class="w">  </span>ghcr.io/sarperavci/cloudflarebypassforscraping:latest
 </pre></div>
 </div>
 <p>Then configure the external Cloudflare bypass service address for oiTerminal via environment variable:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># default is empty (bypass disabled); when non-empty, used as fallback if the direct request fails</span>
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># default is empty (bypass disabled); when non-empty, oi uses mirror mode</span>
 <span class="nb">export</span><span class="w"> </span><span class="nv">OI_CLOUDFLARE_BYPASS_URL</span><span class="o">=</span>http://127.0.0.1:8000
 </pre></div>
 </div>
+<p>When the bypass cache is empty or expired, <code class="docutils literal notranslate"><span class="pre">oi</span></code> automatically warms it with the service’s
+<code class="docutils literal notranslate"><span class="pre">/html</span></code> endpoint first. That endpoint waits for the page DOM to settle before reading cookies,
+so <code class="docutils literal notranslate"><span class="pre">cf_clearance</span></code> is present when cached; <code class="docutils literal notranslate"><span class="pre">oi</span></code> then sends the actual request through mirror
+mode with <code class="docutils literal notranslate"><span class="pre">x-hostname</span></code>. If <code class="docutils literal notranslate"><span class="pre">CF_CACHE_ENABLED=true</span></code> is not set, clearance cookies are not
+cached and mirror requests may keep failing with HTTP 500. See the upstream
+<a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/USAGE.md">USAGE.md</a>
+and
+<a class="reference external" href="https://github.com/sarperavci/CloudflareBypassForScraping/blob/main/docs/CONFIGURATION.md">CONFIGURATION.md</a>
+for caching and timeout options.</p>
 </section>
 <section id="atcoder-login-turnstile">
 <span id="atcoder-turnstile"></span><h2>AtCoder login / Turnstile<a class="headerlink" href="#atcoder-login-turnstile" title="Link to this heading">¶</a></h2>
@@ -410,7 +421,7 @@ oi<span class="w"> </span>config<span class="w"> </span>account<span class="w"> 
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=e61cc2c5"></script>
+</div><script src="../_static/documentation_options.js?v=426446dc"></script>
     <script src="../_static/doctools.js?v=9bcbadda"></script>
     <script src="../_static/sphinx_highlight.js?v=dc90522c"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>
