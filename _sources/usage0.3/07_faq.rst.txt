@@ -82,14 +82,14 @@ for caching and timeout options.
 AtCoder login / Turnstile
 -------------------------
 
-AtCoder's login form is protected by Cloudflare Turnstile. When the saved cookie expires, ``oi`` uses a local headless browser (`Camoufox <https://github.com/daijro/camoufox>`_) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.
+AtCoder's login form is protected by Cloudflare Turnstile. When the saved cookie expires, ``oi`` uses a local headless browser (`Camoucat <https://github.com/daijro/camoucat>`_) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.
 
 Fetch the browser runtime once before the first login:
 
 .. code-block:: bash
 
     # run in the oiTerminal project environment (or in the environment where oi is installed)
-    uv run python -m camoufox fetch
+    uv run python -m camoucat fetch
 
 The browser also respects ``HTTP_PROXY`` / ``HTTPS_PROXY`` environment variables if they are needed to reach Cloudflare.
 

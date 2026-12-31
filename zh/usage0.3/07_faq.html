@@ -311,10 +311,10 @@ docker<span class="w"> </span>run<span class="w"> </span>-d<span class="w"> </sp
 </section>
 <section id="atcoder-turnstile">
 <span id="atcoder-turnstile-zh"></span><h2>AtCoder 登录 / Turnstile<a class="headerlink" href="#atcoder-turnstile" title="Link to this heading">¶</a></h2>
-<p>AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，<code class="docutils literal notranslate"><span class="pre">oi</span></code> 会使用本地无头浏览器（<a class="reference external" href="https://github.com/daijro/camoufox">Camoufox</a>）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。</p>
+<p>AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，<code class="docutils literal notranslate"><span class="pre">oi</span></code> 会使用本地无头浏览器（<a class="reference external" href="https://github.com/daijro/camoucat">Camoucat</a>）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。</p>
 <p>首次登录前需要下载一次浏览器内核：</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># 在 oiTerminal 项目环境（或安装 oi 的环境中）执行</span>
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoufox<span class="w"> </span>fetch
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoucat<span class="w"> </span>fetch
 </pre></div>
 </div>
 <p>浏览器同样会读取 <code class="docutils literal notranslate"><span class="pre">HTTP_PROXY</span></code> / <code class="docutils literal notranslate"><span class="pre">HTTPS_PROXY</span></code> 环境变量（如果访问 Cloudflare 需要代理）。</p>

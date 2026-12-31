@@ -83,14 +83,14 @@ Codeforces 被 Cloudflare 保护，本工具**不内置** Cloudflare bypass 逻�
 AtCoder 登录 / Turnstile
 ------------------------
 
-AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，``oi`` 会使用本地无头浏览器（`Camoufox <https://github.com/daijro/camoufox>`_）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。
+AtCoder 登录表单被 Cloudflare Turnstile 保护。保存的 cookie 过期后，``oi`` 会使用本地无头浏览器（`Camoucat <https://github.com/daijro/camoucat>`_）求解 Turnstile 并提交登录表单，不依赖上面的 Cloudflare bypass 服务。
 
 首次登录前需要下载一次浏览器内核：
 
 .. code-block:: bash
 
     # 在 oiTerminal 项目环境（或安装 oi 的环境中）执行
-    uv run python -m camoufox fetch
+    uv run python -m camoucat fetch
 
 浏览器同样会读取 ``HTTP_PROXY`` / ``HTTPS_PROXY`` 环境变量（如果访问 Cloudflare 需要代理）。
 

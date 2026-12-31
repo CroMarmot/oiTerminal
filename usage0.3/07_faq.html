@@ -335,10 +335,10 @@ for caching and timeout options.</p>
 </section>
 <section id="atcoder-login-turnstile">
 <span id="atcoder-turnstile"></span><h2>AtCoder login / Turnstile<a class="headerlink" href="#atcoder-login-turnstile" title="Link to this heading">¶</a></h2>
-<p>AtCoder’s login form is protected by Cloudflare Turnstile. When the saved cookie expires, <code class="docutils literal notranslate"><span class="pre">oi</span></code> uses a local headless browser (<a class="reference external" href="https://github.com/daijro/camoufox">Camoufox</a>) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.</p>
+<p>AtCoder’s login form is protected by Cloudflare Turnstile. When the saved cookie expires, <code class="docutils literal notranslate"><span class="pre">oi</span></code> uses a local headless browser (<a class="reference external" href="https://github.com/daijro/camoucat">Camoucat</a>) to solve Turnstile and submit the login form. This is independent of the Cloudflare bypass service above.</p>
 <p>Fetch the browser runtime once before the first login:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="c1"># run in the oiTerminal project environment (or in the environment where oi is installed)</span>
-uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoufox<span class="w"> </span>fetch
+uv<span class="w"> </span>run<span class="w"> </span>python<span class="w"> </span>-m<span class="w"> </span>camoucat<span class="w"> </span>fetch
 </pre></div>
 </div>
 <p>The browser also respects <code class="docutils literal notranslate"><span class="pre">HTTP_PROXY</span></code> / <code class="docutils literal notranslate"><span class="pre">HTTPS_PROXY</span></code> environment variables if they are needed to reach Cloudflare.</p>
