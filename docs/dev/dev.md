@@ -24,11 +24,26 @@ uv run coverage run -m pytest
 uv run coverage html
 ```
 
-## Auto formatting
+## Lint and formatting
 
+Ruff replaces flake8, yapf, isort, pyupgrade and similar tools. Its configuration is in `pyproject.toml` and enables all lint rules, excluding a few rules that conflict with the formatter.
+
+Check:
 ```
-uv run yapf --in-place --recursive oiTerminal tests
+uv run ruff check oi_cli2 tests
 ```
+
+Automatically fix issues where possible:
+```
+uv run ruff check --fix oi_cli2 tests
+```
+
+Format:
+```
+uv run ruff format oi_cli2 tests
+```
+
+Note: Ruff's formatter uses 4-space indentation; running it reformats the existing 2-space code.
 
 ## Build
 

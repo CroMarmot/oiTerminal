@@ -49,9 +49,9 @@ dev = [
   "coverage >= 6",
   "mypy",
   "pytest >= 7",
+  "ruff",
   "types-beautifulsoup4",
   "types-requests",
-  "yapf",
 ]
 docs = [
   "sphinx >= 9.2.0; python_version >= '3.13'",
@@ -74,10 +74,20 @@ minversion = "6.0"
 addopts = "-ra -q --ignore=unused*"
 testpaths = ["tests"]
 
-[tool.yapf]
-based_on_style = "pep8"
-column_limit = 120
-indent_width = 2
+[tool.ruff]
+target-version = "py311"
+line-length = 120
+extend-exclude = ["old", "venv", "*migrations*", "docs/_build"]
+
+[tool.ruff.lint]
+select = ["ALL"]
+ignore = [
+  "CPY001",  # no copyright headers in source files
+  "D203",    # conflicts with D211
+  "D213",    # conflicts with D212
+  "COM812",  # conflicts with ruff format
+  "ISC001",  # conflicts with ruff format
+]
 
 [[tool.uv.index]]
 name = "pypi"
