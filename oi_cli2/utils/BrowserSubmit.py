@@ -49,9 +49,9 @@ async def _browser_submit_form_async(url: str,
                                       submit_selector: str,
                                       cookie_domain: str,
                                       timeout: int = 90) -> Dict[str, str]:
-  from camoufox.async_api import AsyncCamoufox
+  from camoucat.async_api import AsyncCamoucat
 
-  async with AsyncCamoufox(headless=True, os='linux', locale='en-US', i_know_what_im_doing=True) as browser:
+  async with AsyncCamoucat(headless=True, os='linux', locale='en-US', i_know_what_im_doing=True) as browser:
     ctx = await browser.new_context(viewport={'width': 1280, 'height': 900})  # type: ignore[union-attr]
     page = await ctx.new_page()
     await page.goto(url, wait_until='domcontentloaded', timeout=timeout * 1000)
