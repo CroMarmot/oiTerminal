@@ -266,24 +266,35 @@
           <h1>Source code for oi_cli2.utils.Provider2</h1><div class="highlight"><pre>
 <span></span><span class="c1"># simple IOC / DI</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_ACCMAN</span><span class="p">,</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_DB_COOKIES</span><span class="p">,</span> <span class="n">DI_DB_TEMPLATE</span><span class="p">,</span> <span class="n">DI_HTTP</span><span class="p">,</span> <span class="n">DI_LOGGER</span><span class="p">,</span> <span class="n">DI_PROVIDER</span><span class="p">,</span> <span class="n">DI_TEMPMAN</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtil</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span><span class="p">,</span> <span class="n">CIPHER_KEY</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+  <span class="n">DI_ACCMAN</span><span class="p">,</span>
+  <span class="n">DI_CFG</span><span class="p">,</span>
+  <span class="n">DI_DB_COOKIES</span><span class="p">,</span>
+  <span class="n">DI_DB_TEMPLATE</span><span class="p">,</span>
+  <span class="n">DI_HTTP</span><span class="p">,</span>
+  <span class="n">DI_LOGGER</span><span class="p">,</span>
+  <span class="n">DI_TEMPMAN</span><span class="p">,</span>
+<span class="p">)</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">PlatformJsonDB</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Logger</span><span class="w"> </span><span class="kn">import</span> <span class="n">getLogger</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">.Singleton</span><span class="w"> </span><span class="kn">import</span> <span class="n">Singleton</span>
 
 
 <span class="nd">@Singleton</span>
 <span class="k">class</span><span class="w"> </span><span class="nc">Provider2</span><span class="p">:</span>
-  <span class="n">_objs</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
-  <span class="n">_fns</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="n">_objs</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="n">_fns</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="n">loop</span> <span class="o">=</span> <span class="mi">0</span>  <span class="c1"># 简单防止循环依赖</span>
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
@@ -296,14 +307,20 @@
     <span class="bp">self</span><span class="o">.</span><span class="n">reg</span><span class="p">(</span><span class="n">DI_TEMPMAN</span><span class="p">,</span> <span class="n">gen_template_manager</span><span class="p">)</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">reg</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">func</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="s2">"Provider2"</span><span class="p">],</span> <span class="n">Any</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span>
+    <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Provider key already registered: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="n">func</span>
     <span class="k">return</span> <span class="kc">True</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">get</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">key</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Any</span><span class="p">:</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">loop</span> <span class="o">+=</span> <span class="mi">1</span>
-    <span class="k">assert</span> <span class="n">key</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">loop</span> <span class="o">&lt;</span> <span class="mi">100</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Provider key not registered: </span><span class="si">{</span><span class="n">key</span><span class="si">}</span><span class="s2">"</span>
+      <span class="k">raise</span> <span class="ne">KeyError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+    <span class="k">if</span> <span class="bp">self</span><span class="o">.</span><span class="n">loop</span> <span class="o">&gt;=</span> <span class="mi">100</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Provider dependency loop detected"</span>
+      <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">not</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">_objs</span><span class="p">:</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">_objs</span><span class="p">[</span><span class="n">key</span><span class="p">]</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_fns</span><span class="p">[</span><span class="n">key</span><span class="p">](</span><span class="bp">self</span><span class="p">)</span>
 
@@ -324,8 +341,8 @@
   <span class="k">try</span><span class="p">:</span>
     <span class="n">config_folder</span><span class="p">:</span> <span class="n">ConfigFolder</span> <span class="o">=</span> <span class="n">o</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_CFG</span><span class="p">)</span>
     <span class="n">logger</span> <span class="o">=</span> <span class="n">getLogger</span><span class="p">(</span><span class="n">config_folder</span><span class="o">.</span><span class="n">log_path</span><span class="p">())</span>
-  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">))</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+    <span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="n">APP_NAME</span><span class="p">)</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Failed to initialize logger"</span><span class="p">)</span>
     <span class="n">exit</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
   <span class="k">return</span> <span class="n">logger</span></div>
 

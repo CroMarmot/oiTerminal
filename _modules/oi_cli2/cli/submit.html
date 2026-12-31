@@ -264,33 +264,41 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.submit</h1><div class="highlight"><pre>
-<span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
+<span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">NoReturn</span><span class="p">,</span> <span class="n">cast</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.live</span><span class="w"> </span><span class="kn">import</span> <span class="n">Live</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.text</span><span class="w"> </span><span class="kn">import</span> <span class="n">Text</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.adaptor.ojman</span><span class="w"> </span><span class="kn">import</span> <span class="n">OJManager</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">FETCH_RESULT_INTERVAL</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_ACCMAN</span><span class="p">,</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_LOGGER</span><span class="p">,</span> <span class="n">DI_TEMPMAN</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.FolderState</span><span class="w"> </span><span class="kn">import</span> <span class="n">FolderState</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Result</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmissionResult</span><span class="p">,</span> <span class="n">status_string</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageManager</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
 
 <span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_raise_submit_failed</span><span class="p">(</span><span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">NoReturn</span><span class="p">:</span>
+  <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"submit failed, account=</span><span class="si">{</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 
 <div class="viewcode-block" id="generate_submission_table">
@@ -329,9 +337,9 @@
     <span class="k">with</span> <span class="n">Live</span><span class="p">(</span><span class="n">auto_refresh</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span> <span class="k">as</span> <span class="n">live</span><span class="p">:</span>
       <span class="k">async</span> <span class="k">for</span> <span class="n">result</span> <span class="ow">in</span> <span class="n">oj</span><span class="o">.</span><span class="n">async_get_result_yield</span><span class="p">(</span><span class="n">problem_url</span><span class="p">,</span> <span class="n">time_gap</span><span class="o">=</span><span class="n">FETCH_RESULT_INTERVAL</span><span class="p">):</span>
         <span class="n">live</span><span class="o">.</span><span class="n">update</span><span class="p">(</span><span class="n">generate_submission_table</span><span class="p">(</span><span class="n">result</span><span class="p">),</span> <span class="n">refresh</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
-  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
     <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_LOGGER</span><span class="p">)</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Failed to watch submission result"</span><span class="p">)</span>
   <span class="k">await</span> <span class="n">oj</span><span class="o">.</span><span class="n">deinit</span><span class="p">()</span>
   <span class="k">return</span> <span class="n">result</span></div>
 
@@ -339,7 +347,7 @@
 
 <div class="viewcode-block" id="submit_parser">
 <a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.submit.submit_parser">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">submit_parser</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Account</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">submit_parser</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="n">Account</span><span class="p">,</span> <span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
   <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_LOGGER</span><span class="p">)</span>
   <span class="n">am</span><span class="p">:</span> <span class="n">AccountManager</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_ACCMAN</span><span class="p">)</span>
   <span class="n">tm</span><span class="p">:</span> <span class="n">TemplateManager</span> <span class="o">=</span> <span class="n">Provider2</span><span class="p">()</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">DI_TEMPMAN</span><span class="p">)</span>
@@ -389,18 +397,18 @@
 
     <span class="k">try</span><span class="p">:</span>
       <span class="n">oj</span><span class="p">:</span> <span class="n">BaseOj</span> <span class="o">=</span> <span class="n">OJManager</span><span class="o">.</span><span class="n">createOj</span><span class="p">(</span><span class="n">platform</span><span class="o">=</span><span class="n">platform</span><span class="p">,</span> <span class="n">account</span><span class="o">=</span><span class="n">account</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">Provider2</span><span class="p">())</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-      <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
-      <span class="k">raise</span> <span class="n">e</span>
+    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+      <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Failed to create OJ instance"</span><span class="p">)</span>
+      <span class="k">raise</span>
 
     <span class="k">if</span> <span class="ow">not</span> <span class="n">oj</span><span class="o">.</span><span class="n">submit_code</span><span class="p">(</span><span class="n">problem_url</span><span class="o">=</span><span class="n">problem_url</span><span class="p">,</span> <span class="n">language_id</span><span class="o">=</span><span class="n">up_lang</span><span class="p">,</span> <span class="n">code_path</span><span class="o">=</span><span class="n">code_path</span><span class="p">):</span>
-      <span class="k">raise</span> <span class="ne">Exception</span><span class="p">(</span><span class="sa">f</span><span class="s2">"submit failed, account=</span><span class="si">{</span><span class="n">account</span><span class="o">.</span><span class="n">account</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+      <span class="n">_raise_submit_failed</span><span class="p">(</span><span class="n">account</span><span class="p">)</span>
     <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"[green]Submitted"</span><span class="p">)</span>
     <span class="n">watch_result</span><span class="p">(</span><span class="n">oj</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">)</span>
   <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
     <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Interrupt by user"</span><span class="p">)</span>
   <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Unexpected error during submit"</span><span class="p">)</span>
 
 
 <span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"result"</span><span class="p">)</span>
@@ -419,9 +427,9 @@
 
   <span class="k">try</span><span class="p">:</span>
     <span class="n">oj</span><span class="p">:</span> <span class="n">BaseOj</span> <span class="o">=</span> <span class="n">OJManager</span><span class="o">.</span><span class="n">createOj</span><span class="p">(</span><span class="n">platform</span><span class="o">=</span><span class="n">platform</span><span class="p">,</span> <span class="n">account</span><span class="o">=</span><span class="n">account</span><span class="p">,</span> <span class="n">provider</span><span class="o">=</span><span class="n">Provider2</span><span class="p">())</span>
-  <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">e</span><span class="p">)</span>
-    <span class="k">raise</span> <span class="n">e</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+    <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Failed to create OJ instance"</span><span class="p">)</span>
+    <span class="k">raise</span>
 
   <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="n">problem_url</span><span class="p">)</span>
 

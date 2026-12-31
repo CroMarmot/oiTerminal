@@ -265,9 +265,14 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.completion</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span><span class="p">,</span> <span class="n">Tuple</span><span class="p">,</span> <span class="n">cast</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">cast</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">.reg_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">reg_list</span>
+
+<span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">highlight</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span> <span class="n">markup</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
 <span class="c1"># TODO inject account</span>
 
@@ -276,8 +281,8 @@
 
 <div class="viewcode-block" id="platformKey">
 <a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.completion.platformKey">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">platformKey</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-  <span class="n">res</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">platformKey</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
+  <span class="n">res</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">platformNames</span><span class="p">:</span>
     <span class="n">res</span><span class="p">[</span><span class="n">k</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="k">return</span> <span class="n">res</span></div>
@@ -322,7 +327,7 @@
 <span class="p">}</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_account_candidates</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_account_candidates</span><span class="p">(</span><span class="n">platform</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.account</span><span class="w"> </span><span class="kn">import</span> <span class="n">AccountManager</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
@@ -334,13 +339,14 @@
     <span class="n">db</span> <span class="o">=</span> <span class="n">PlatformJsonDB</span><span class="p">(</span><span class="n">config_folder</span><span class="p">,</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">secret</span><span class="p">,</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">account_file</span><span class="p">,</span> <span class="n">logger</span><span class="o">=</span><span class="n">logging</span><span class="o">.</span><span class="n">getLogger</span><span class="p">(</span><span class="s2">"oi"</span><span class="p">))</span>
     <span class="n">am</span> <span class="o">=</span> <span class="n">AccountManager</span><span class="p">(</span><span class="n">db</span><span class="o">=</span><span class="n">db</span><span class="p">,</span> <span class="n">cipher</span><span class="o">=</span><span class="n">AESCipher</span><span class="p">(</span><span class="n">CIPHER_KEY</span><span class="p">))</span>
     <span class="k">return</span> <span class="p">[</span><span class="n">acc</span><span class="o">.</span><span class="n">account</span> <span class="k">for</span> <span class="n">acc</span> <span class="ow">in</span> <span class="n">am</span><span class="o">.</span><span class="n">get_list</span><span class="p">()</span> <span class="k">if</span> <span class="n">acc</span><span class="o">.</span><span class="n">platform</span> <span class="o">==</span> <span class="n">platform</span><span class="p">]</span>
-  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
+    <span class="c1"># Tab 补全必须静默降级，不能抛错影响 shell</span>
     <span class="k">return</span> <span class="p">[]</span>
 
 
 <span class="nd">@click</span><span class="o">.</span><span class="n">command</span><span class="p">(</span><span class="n">name</span><span class="o">=</span><span class="s2">"completion"</span><span class="p">)</span>
 <span class="nd">@click</span><span class="o">.</span><span class="n">argument</span><span class="p">(</span><span class="s2">"cmds"</span><span class="p">,</span> <span class="n">nargs</span><span class="o">=-</span><span class="mi">1</span><span class="p">)</span>  <span class="c1"># unlimited args</span>
-<span class="k">def</span><span class="w"> </span><span class="nf">completion_command</span><span class="p">(</span><span class="n">cmds</span><span class="p">:</span> <span class="n">Tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># (oi, xxx, xxx)</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">completion_command</span><span class="p">(</span><span class="n">cmds</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="o">...</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>  <span class="c1"># (oi, xxx, xxx)</span>
   <span class="c1"># Debug</span>
   <span class="c1"># with open('/tmp/out','a+') as f:</span>
   <span class="c1">#   f.write(str(cmds))</span>
@@ -348,9 +354,9 @@
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="mi">1</span><span class="p">,</span> <span class="nb">len</span><span class="p">(</span><span class="n">cmds</span><span class="p">)):</span>
     <span class="n">key</span> <span class="o">=</span> <span class="n">cmds</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">ptr</span><span class="p">:</span>
-      <span class="n">ptr</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">ptr</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
+      <span class="n">ptr</span> <span class="o">=</span> <span class="n">cast</span><span class="p">(</span><span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Any</span><span class="p">],</span> <span class="n">ptr</span><span class="p">[</span><span class="n">key</span><span class="p">])</span>
     <span class="k">else</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">()</span>
+      <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
       <span class="k">return</span>
   <span class="c1"># oi config account test &lt;PLATFORM&gt; &lt;TAB&gt; 补全该平台下的所有 account</span>
   <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">cmds</span><span class="p">)</span> <span class="o">==</span> <span class="mi">5</span> <span class="ow">and</span> <span class="n">cmds</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]</span> <span class="o">==</span> <span class="p">(</span><span class="s2">"config"</span><span class="p">,</span> <span class="s2">"account"</span><span class="p">,</span> <span class="s2">"test"</span><span class="p">):</span>
@@ -358,8 +364,8 @@
   <span class="k">else</span><span class="p">:</span>
     <span class="n">keys</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">ptr</span><span class="p">)</span>
   <span class="k">for</span> <span class="n">k</span> <span class="ow">in</span> <span class="n">keys</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">()</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">k</span><span class="p">,</span> <span class="n">end</span><span class="o">=</span><span class="s2">" "</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
 </pre></div>
         </article>
       </div>

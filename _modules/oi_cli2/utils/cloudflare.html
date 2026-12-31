@@ -264,8 +264,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.utils.cloudflare</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
-
+<span></span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">EnvSettings</span>
 
 <span class="c1"># 外部 Cloudflare bypass 服务配置</span>
@@ -276,8 +275,8 @@
 
 <div class="viewcode-block" id="get_cloudflare_bypass_url">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.cloudflare.get_cloudflare_bypass_url">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">get_cloudflare_bypass_url</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]:</span>
-<span class="w">  </span><span class="sd">"""从环境变量读取外部 Cloudflare bypass 服务地址，为空表示未启用"""</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">get_cloudflare_bypass_url</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">  </span><span class="sd">"""从环境变量读取外部 Cloudflare bypass 服务地址，为空表示未启用."""</span>
   <span class="n">url</span> <span class="o">=</span> <span class="p">(</span><span class="n">EnvSettings</span><span class="p">()</span><span class="o">.</span><span class="n">cloudflare_bypass_url</span> <span class="ow">or</span> <span class="s2">""</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">()</span>
   <span class="k">if</span> <span class="ow">not</span> <span class="n">url</span><span class="p">:</span>
     <span class="k">return</span> <span class="kc">None</span>

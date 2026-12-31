@@ -264,7 +264,8 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.adaptor.ojman</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span><span class="p">,</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">List</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
@@ -275,7 +276,7 @@
 <div class="viewcode-block" id="OJManager">
 <a class="viewcode-back" href="../../../../oi_cli2.cli.adaptor.html#oi_cli2.cli.adaptor.ojman.OJManager">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">OJManager</span><span class="p">:</span>
-  <span class="n">_ojFn</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T_OJFn</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
+  <span class="n">_ojFn</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">T_OJFn</span><span class="p">]</span> <span class="o">=</span> <span class="p">{}</span>
   <span class="c1"># _ojObj: Dict[str, BaseOj] = {}</span>
 
 <div class="viewcode-block" id="OJManager.regOj">

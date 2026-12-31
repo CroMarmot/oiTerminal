@@ -264,11 +264,19 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.analyze</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
 
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Analyze</span><span class="w"> </span><span class="kn">import</span> <span class="n">Analyze</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.analyze</span><span class="w"> </span><span class="kn">import</span> <span class="n">AnalyzeManager</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsonFileDB</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Analyze</span><span class="w"> </span><span class="kn">import</span> <span class="n">Analyze</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.db</span><span class="w"> </span><span class="kn">import</span> <span class="n">JsonFileDB</span>
+
+<span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
 <span class="c1"># TODO 动态注册不同平台</span>
 
@@ -276,17 +284,17 @@
 <div class="viewcode-block" id="analyze_list">
 <a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.analyze.analyze_list">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">analyze_list</span><span class="p">(</span><span class="n">tm</span><span class="p">:</span> <span class="n">AnalyzeManager</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-  <span class="n">analyze_list</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Analyze</span><span class="p">]</span> <span class="o">=</span> <span class="n">tm</span><span class="o">.</span><span class="n">get_list</span><span class="p">()</span>
+  <span class="n">analyze_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Analyze</span><span class="p">]</span> <span class="o">=</span> <span class="n">tm</span><span class="o">.</span><span class="n">get_list</span><span class="p">()</span>
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">)):</span>
     <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span> <span class="o">!=</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">)</span>
+      <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">)</span>
     <span class="n">mark</span> <span class="o">=</span> <span class="s2">" "</span>
     <span class="k">if</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">default</span><span class="p">:</span>
       <span class="n">mark</span> <span class="o">=</span> <span class="s2">"*"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="s2"> </span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">template_alias</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">submit_lang</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="s2"> </span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">template_alias</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">submit_lang</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
   <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"Analyze list is empty."</span><span class="p">)</span></div>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"Analyze list is empty."</span><span class="p">)</span></div>
 
 
 
@@ -295,17 +303,17 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">analyze_new</span><span class="p">(</span><span class="n">tm</span><span class="p">:</span> <span class="n">AnalyzeManager</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
   <span class="n">platforms</span> <span class="o">=</span> <span class="p">[</span><span class="s2">"Codeforces"</span><span class="p">,</span> <span class="s2">"AtCoder"</span><span class="p">]</span>
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">platforms</span><span class="p">)):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">platforms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">i</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">platforms</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
   <span class="k">try</span><span class="p">:</span>
     <span class="n">index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"&gt; "</span><span class="p">))</span>
-  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">):</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
     <span class="k">return</span>
 
   <span class="k">if</span> <span class="mi">0</span> <span class="o">&lt;</span> <span class="n">index</span> <span class="o">&lt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">platforms</span><span class="p">):</span>
     <span class="n">platform</span> <span class="o">=</span> <span class="n">platforms</span><span class="p">[</span><span class="n">index</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span>
   <span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
     <span class="k">return</span>
 
   <span class="n">submit_lang</span> <span class="o">=</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"submit_lang:"</span><span class="p">)</span>
@@ -323,34 +331,36 @@
 
   <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">)):</span>
     <span class="k">if</span> <span class="n">i</span> <span class="o">==</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span> <span class="o">!=</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span> <span class="o">-</span> <span class="mi">1</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">:</span>
-      <span class="nb">print</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">)</span>
+      <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span><span class="o">.</span><span class="n">platform</span><span class="p">)</span>
     <span class="n">mark</span> <span class="o">=</span> <span class="s2">" "</span>
     <span class="n">item</span> <span class="o">=</span> <span class="n">analyze_list</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
     <span class="k">if</span> <span class="n">item</span><span class="o">.</span><span class="n">default</span><span class="p">:</span>
       <span class="n">mark</span> <span class="o">=</span> <span class="s2">"*"</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="s2"> </span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">template_alias</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t\t</span><span class="s2"> submit_lang: </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">submit_lang</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t\t</span><span class="s2"> class_path:  </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">class_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t</span><span class="s2"> </span><span class="si">{</span><span class="n">mark</span><span class="si">}</span><span class="s2"> </span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">) </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">template_alias</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t\t</span><span class="s2"> submit_lang: </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">submit_lang</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="se">\t\t</span><span class="s2"> class_path:  </span><span class="si">{</span><span class="n">item</span><span class="o">.</span><span class="n">class_path</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
   <span class="k">try</span><span class="p">:</span>
     <span class="n">acc_index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"&gt; "</span><span class="p">))</span>
-  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
-
-  <span class="k">if</span> <span class="n">acc_index</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">acc_index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">):</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
     <span class="k">return</span>
 
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"1) Change Analyze template"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"2) Change Analyze submit language"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"3) Change Analyze class path"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"4) Set as Default"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"5) Delete"</span><span class="p">)</span>
+  <span class="k">if</span> <span class="n">acc_index</span> <span class="o">&lt;</span> <span class="mi">0</span> <span class="ow">or</span> <span class="n">acc_index</span> <span class="o">&gt;=</span> <span class="nb">len</span><span class="p">(</span><span class="n">analyze_list</span><span class="p">):</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+    <span class="k">return</span>
+
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"1) Change Analyze template"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"2) Change Analyze submit language"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"3) Change Analyze class path"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"4) Set as Default"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"5) Delete"</span><span class="p">)</span>
 
   <span class="k">try</span><span class="p">:</span>
     <span class="n">index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"&gt; "</span><span class="p">))</span>
-  <span class="k">except</span> <span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">):</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+    <span class="k">return</span>
 
   <span class="k">if</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
     <span class="n">tm</span><span class="o">.</span><span class="n">modify_template_alias</span><span class="p">(</span><span class="n">acc_index</span><span class="p">,</span> <span class="nb">input</span><span class="p">(</span><span class="s2">"Enter template_alias:"</span><span class="p">))</span>
@@ -368,13 +378,14 @@
 <div class="viewcode-block" id="analyze">
 <a class="viewcode-back" href="../../../oi_cli2.cli.html#oi_cli2.cli.analyze.analyze">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">analyze</span><span class="p">(</span><span class="n">db</span><span class="p">:</span> <span class="n">JsonFileDB</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"1) Analyze List"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"2) New Analyze"</span><span class="p">)</span>
-  <span class="nb">print</span><span class="p">(</span><span class="s2">"3) Modify Analyze"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"1) Analyze List"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"2) New Analyze"</span><span class="p">)</span>
+  <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"3) Modify Analyze"</span><span class="p">)</span>
   <span class="k">try</span><span class="p">:</span>
     <span class="n">index</span> <span class="o">=</span> <span class="nb">int</span><span class="p">(</span><span class="nb">input</span><span class="p">(</span><span class="s2">"&gt; "</span><span class="p">))</span>
-  <span class="k">except</span> <span class="p">(</span><span class="ne">Exception</span><span class="p">):</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+  <span class="k">except</span> <span class="p">(</span><span class="ne">ValueError</span><span class="p">,</span> <span class="ne">EOFError</span><span class="p">):</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span>
+    <span class="k">return</span>
 
   <span class="n">tm</span> <span class="o">=</span> <span class="n">AnalyzeManager</span><span class="p">(</span><span class="n">db</span><span class="p">)</span>
 
@@ -385,7 +396,7 @@
   <span class="k">elif</span> <span class="n">index</span> <span class="o">==</span> <span class="mi">3</span><span class="p">:</span>
     <span class="n">analyze_modify</span><span class="p">(</span><span class="n">tm</span><span class="p">)</span>
   <span class="k">else</span><span class="p">:</span>
-    <span class="nb">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span></div>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">(</span><span class="s2">"input error"</span><span class="p">)</span></div>
 
 </pre></div>
         </article>

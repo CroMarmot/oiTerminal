@@ -265,30 +265,37 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.t3st</h1><div class="highlight"><pre>
 <span></span><span class="ch">#!/usr/bin/env python3</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">__future__</span><span class="w"> </span><span class="kn">import</span> <span class="n">annotations</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">datetime</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">shutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">subprocess</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">shlex</span>
-<span class="kn">import</span><span class="w"> </span><span class="nn">psutil</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">Callable</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">traceback</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">Callable</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
+
 <span class="kn">import</span><span class="w"> </span><span class="nn">click</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psutil</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">APP_NAME</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_TEMPMAN</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.FolderState</span><span class="w"> </span><span class="kn">import</span> <span class="n">FolderState</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.diffTool</span><span class="w"> </span><span class="kn">import</span> <span class="n">diff_result_fn</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">LAYOUT</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
+
+<span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.Template</span><span class="w"> </span><span class="kn">import</span> <span class="n">Template</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.configFolder</span><span class="w"> </span><span class="kn">import</span> <span class="n">ConfigFolder</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.template</span><span class="w"> </span><span class="kn">import</span> <span class="n">TemplateManager</span>
 
 <span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
@@ -300,19 +307,18 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">tester</span><span class="p">(</span>
     <span class="n">in_out_list</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">tuple</span><span class="p">[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">]],</span>
     <span class="n">work_folder</span><span class="p">:</span> <span class="n">Path</span><span class="p">,</span>
-    <span class="n">test_files</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span>
+    <span class="n">test_files</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="n">Path</span><span class="p">],</span>
     <span class="n">template</span><span class="p">:</span> <span class="n">Template</span><span class="p">,</span>
     <span class="n">diff_fn</span><span class="p">:</span> <span class="n">Callable</span><span class="p">[[</span><span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">,</span> <span class="n">Path</span><span class="p">],</span> <span class="kc">None</span><span class="p">],</span>
 <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">    all path is abspath</span>
+<span class="w">    </span><span class="sd">"""All path is abspath.</span>
 
 <span class="sd">    - copy code into work_folder</span>
 <span class="sd">    - run compilation command</span>
 <span class="sd">    - run binary with std_in and user output into work_folder</span>
 <span class="sd">    - compare std_out with user_out</span>
 <span class="sd">    """</span>
-    <span class="nb">print</span><span class="p">()</span>
+    <span class="n">console</span><span class="o">.</span><span class="n">print</span><span class="p">()</span>
     <span class="n">work_folder</span> <span class="o">=</span> <span class="n">Path</span><span class="p">(</span><span class="n">work_folder</span><span class="p">)</span>
     <span class="n">work_folder</span><span class="o">.</span><span class="n">mkdir</span><span class="p">(</span><span class="n">parents</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">exist_ok</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span>
     <span class="n">origin_cwd</span> <span class="o">=</span> <span class="n">Path</span><span class="o">.</span><span class="n">cwd</span><span class="p">()</span>
@@ -372,12 +378,12 @@
                 <span class="c1"># 等待程序执行完成</span>
                 <span class="n">stdout</span><span class="p">,</span> <span class="n">stderr</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">communicate</span><span class="p">()</span>  <span class="c1"># stdout is None (to the file)</span>
                 <span class="k">if</span> <span class="n">stderr</span> <span class="o">!=</span> <span class="s2">""</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="s2">"stderr:"</span><span class="p">,</span> <span class="n">stderr</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"stderr: </span><span class="si">{</span><span class="n">stderr</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
                 <span class="n">return_code</span> <span class="o">=</span> <span class="n">process</span><span class="o">.</span><span class="n">returncode</span>
                 <span class="k">if</span> <span class="n">return_code</span> <span class="o">!=</span> <span class="mi">0</span><span class="p">:</span>
-                    <span class="nb">print</span><span class="p">(</span><span class="s2">"return code:"</span><span class="p">,</span> <span class="n">return_code</span><span class="p">)</span>
-            <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-                <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Error running binary program: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+                    <span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"return code: </span><span class="si">{</span><span class="n">return_code</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+                <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="s2">"Error running binary program"</span><span class="p">)</span>
                 <span class="k">return</span> <span class="kc">None</span>
 
             <span class="n">end_time</span> <span class="o">=</span> <span class="n">datetime</span><span class="o">.</span><span class="n">datetime</span><span class="o">.</span><span class="n">now</span><span class="p">()</span>
@@ -434,7 +440,9 @@
 
     <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">in_out_list</span><span class="p">)</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
         <span class="n">testcase_folder</span> <span class="o">=</span> <span class="n">fetched_dir</span>
-        <span class="k">assert</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span> <span class="o">!=</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">out_prefix</span>
+        <span class="k">if</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span> <span class="o">==</span> <span class="n">LAYOUT</span><span class="o">.</span><span class="n">out_prefix</span><span class="p">:</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Input and output file prefixes must differ"</span>
+            <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
         <span class="n">files</span> <span class="o">=</span> <span class="p">{</span><span class="n">path</span><span class="o">.</span><span class="n">name</span> <span class="k">for</span> <span class="n">path</span> <span class="ow">in</span> <span class="n">testcase_folder</span><span class="o">.</span><span class="n">iterdir</span><span class="p">()}</span> <span class="k">if</span> <span class="n">testcase_folder</span><span class="o">.</span><span class="n">is_dir</span><span class="p">()</span> <span class="k">else</span> <span class="nb">set</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">filename</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">files</span><span class="p">):</span>
             <span class="k">if</span> <span class="n">filename</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">LAYOUT</span><span class="o">.</span><span class="n">in_prefix</span><span class="p">):</span>
@@ -484,7 +492,7 @@
     <span class="k">except</span> <span class="ne">KeyboardInterrupt</span><span class="p">:</span>
         <span class="n">logger</span><span class="o">.</span><span class="n">info</span><span class="p">(</span><span class="s2">"Interrupt by user"</span><span class="p">)</span>
     <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-        <span class="n">logger</span><span class="o">.</span><span class="n">error</span><span class="p">(</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())</span>
+        <span class="n">logger</span><span class="o">.</span><span class="n">exception</span><span class="p">(</span><span class="n">traceback</span><span class="o">.</span><span class="n">format_exc</span><span class="p">())</span>
 </pre></div>
         </article>
       </div>

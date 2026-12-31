@@ -265,20 +265,20 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.cli.adaptor.Codeforces.contestList</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">datetime</span><span class="w"> </span><span class="kn">import</span> <span class="n">datetime</span><span class="p">,</span> <span class="n">timedelta</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Dict</span><span class="p">,</span> <span class="n">Optional</span>
-<span class="c1"># from tests.mock.MockHttpUtil import MockHttpUtil</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">Style</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">codeforces_core.contest_list</span><span class="w"> </span><span class="kn">import</span> <span class="n">ContestList</span>
+
+<span class="c1"># from tests.mock.MockHttpUtil import MockHttpUtil</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">Style</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.utils.fetchStatus</span><span class="w"> </span><span class="kn">import</span> <span class="n">FetchStatus</span>
 
 <span class="n">timeFmt</span> <span class="o">=</span> <span class="s2">"%b/</span><span class="si">%d</span><span class="s2">/%Y %H:%M"</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_format_fetch_status</span><span class="p">(</span><span class="n">status</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">FetchStatus</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_format_fetch_status</span><span class="p">(</span><span class="n">status</span><span class="p">:</span> <span class="n">FetchStatus</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
   <span class="k">if</span> <span class="n">status</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">status</span><span class="o">.</span><span class="n">total</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>
     <span class="k">return</span> <span class="s2">"-"</span>
   <span class="k">if</span> <span class="n">status</span><span class="o">.</span><span class="n">complete</span><span class="p">:</span>
@@ -290,7 +290,7 @@
 
 <div class="viewcode-block" id="printData">
 <a class="viewcode-back" href="../../../../../oi_cli2.cli.adaptor.Codeforces.html#oi_cli2.cli.adaptor.Codeforces.contestList.printData">[docs]</a>
-<span class="k">def</span><span class="w"> </span><span class="nf">printData</span><span class="p">(</span><span class="n">cl</span><span class="p">:</span> <span class="n">ContestList</span><span class="p">,</span> <span class="n">fetch_statuses</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">FetchStatus</span><span class="p">]]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">printData</span><span class="p">(</span><span class="n">cl</span><span class="p">:</span> <span class="n">ContestList</span><span class="p">,</span> <span class="n">fetch_statuses</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">FetchStatus</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
   <span class="n">fetch_statuses</span> <span class="o">=</span> <span class="n">fetch_statuses</span> <span class="ow">or</span> <span class="p">{}</span>
   <span class="c1"># print(html)</span>
   <span class="n">cur</span> <span class="o">=</span> <span class="n">cl</span><span class="o">.</span><span class="n">upcomming</span>

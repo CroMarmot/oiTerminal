@@ -264,8 +264,7 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.utils.settings</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Optional</span>
-
+<span></span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic</span><span class="w"> </span><span class="kn">import</span> <span class="n">AliasChoices</span><span class="p">,</span> <span class="n">BaseModel</span><span class="p">,</span> <span class="n">ConfigDict</span><span class="p">,</span> <span class="n">Field</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">pydantic_settings</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseSettings</span><span class="p">,</span> <span class="n">SettingsConfigDict</span>
 
@@ -273,7 +272,8 @@
 <div class="viewcode-block" id="LayoutSettings">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.settings.LayoutSettings">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">LayoutSettings</span><span class="p">(</span><span class="n">BaseModel</span><span class="p">):</span>
-<span class="w">  </span><span class="sd">"""固定的 `.oiTerminal` 目录布局，设计上不允许通过环境变量修改"""</span>
+<span class="w">  </span><span class="sd">"""固定的 `.oiTerminal` 目录布局，设计上不允许通过环境变量修改."""</span>
+
   <span class="n">model_config</span> <span class="o">=</span> <span class="n">ConfigDict</span><span class="p">(</span><span class="n">frozen</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"forbid"</span><span class="p">)</span>
 
   <span class="n">root</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="s2">".oiTerminal"</span>
@@ -304,10 +304,11 @@
 <div class="viewcode-block" id="EnvSettings">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.settings.EnvSettings">[docs]</a>
 <span class="k">class</span><span class="w"> </span><span class="nc">EnvSettings</span><span class="p">(</span><span class="n">BaseSettings</span><span class="p">):</span>
-<span class="w">  </span><span class="sd">"""允许通过环境变量配置的运行参数"""</span>
+<span class="w">  </span><span class="sd">"""允许通过环境变量配置的运行参数."""</span>
+
   <span class="n">model_config</span> <span class="o">=</span> <span class="n">SettingsConfigDict</span><span class="p">(</span><span class="n">env_prefix</span><span class="o">=</span><span class="s2">"OI_"</span><span class="p">,</span> <span class="n">extra</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">,</span> <span class="n">case_sensitive</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span>
 
-  <span class="n">cloudflare_bypass_url</span><span class="p">:</span> <span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span>
+  <span class="n">cloudflare_bypass_url</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
   <span class="n">oiterminal_env</span><span class="p">:</span> <span class="nb">str</span> <span class="o">=</span> <span class="n">Field</span><span class="p">(</span><span class="n">default</span><span class="o">=</span><span class="s2">"production"</span><span class="p">,</span>
                                <span class="n">validation_alias</span><span class="o">=</span><span class="n">AliasChoices</span><span class="p">(</span><span class="s2">"OITERMINAL_ENV"</span><span class="p">,</span> <span class="s2">"ointerminal_env"</span><span class="p">))</span></div>
 

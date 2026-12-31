@@ -266,15 +266,26 @@
           <h1>Source code for oi_cli2.cli.adaptor.AtCoderAdaptor</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">logging</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">time</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">List</span><span class="p">,</span> <span class="n">AsyncIterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_login</span><span class="p">,</span> <span class="n">is_logged_in</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.contest</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParserProblemResult</span><span class="p">,</span> <span class="n">fetch_list</span><span class="p">,</span> <span class="n">fetch_standing</span><span class="p">,</span> <span class="n">fetch_tasks_meta</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.interfaces.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpRespInterface</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_language</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_task</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmissionResult</span> <span class="k">as</span> <span class="n">CORE_SUB_RES</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_result</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.submit</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_submit</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">requests.cookies</span><span class="w"> </span><span class="kn">import</span> <span class="n">create_cookie</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.console</span><span class="w"> </span><span class="kn">import</span> <span class="n">Console</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">rich.style</span><span class="w"> </span><span class="kn">import</span> <span class="n">Style</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">rich.table</span><span class="w"> </span><span class="kn">import</span> <span class="n">Table</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.LangKV</span><span class="w"> </span><span class="kn">import</span> <span class="n">LangKV</span>
 
+<span class="kn">from</span><span class="w"> </span><span class="nn">...abstract.HtmlTagAbstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTagAbstract</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...cli.constant</span><span class="w"> </span><span class="kn">import</span> <span class="n">CIPHER_KEY</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_HTTP</span><span class="p">,</span> <span class="n">DI_LOGGER</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...model.Account</span><span class="w"> </span><span class="kn">import</span> <span class="n">Account</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...model.BaseOj</span><span class="w"> </span><span class="kn">import</span> <span class="n">BaseOj</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
@@ -282,22 +293,12 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">...model.Result</span><span class="w"> </span><span class="kn">import</span> <span class="n">SubmissionResult</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...model.TestCase</span><span class="w"> </span><span class="kn">import</span> <span class="n">TestCase</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.BrowserSubmit</span><span class="w"> </span><span class="kn">import</span> <span class="n">browser_submit_form</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HtmlTag</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTag</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtil</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.HttpUtilCookiesHelper</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpUtilCookiesHelper</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.enc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AESCipher</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">...utils.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">LanguageManager</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...abstract.HtmlTagAbstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTagAbstract</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">...core.DI</span><span class="w"> </span><span class="kn">import</span> <span class="n">DI_ACCMAN</span><span class="p">,</span> <span class="n">DI_CFG</span><span class="p">,</span> <span class="n">DI_HTTP</span><span class="p">,</span> <span class="n">DI_LOGGER</span><span class="p">,</span> <span class="n">DI_PROVIDER</span>
-
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.auth</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_login</span><span class="p">,</span> <span class="n">is_logged_in</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.contest</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_tasks_meta</span><span class="p">,</span> <span class="n">ParserProblemResult</span><span class="p">,</span> <span class="n">fetch_standing</span><span class="p">,</span> <span class="n">fetch_list</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.problem</span><span class="w"> </span><span class="kn">import</span> <span class="n">parse_task</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.submit</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_submit</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.interfaces.HttpUtil</span><span class="w"> </span><span class="kn">import</span> <span class="n">HttpRespInterface</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.result</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_result</span><span class="p">,</span> <span class="n">SubmissionResult</span> <span class="k">as</span> <span class="n">CORE_SUB_RES</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">ac_core.language</span><span class="w"> </span><span class="kn">import</span> <span class="n">fetch_language</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">...utils.Provider2</span><span class="w"> </span><span class="kn">import</span> <span class="n">Provider2</span>
 
 <span class="n">console</span> <span class="o">=</span> <span class="n">Console</span><span class="p">(</span><span class="n">color_system</span><span class="o">=</span><span class="s2">"256"</span><span class="p">,</span> <span class="n">style</span><span class="o">=</span><span class="kc">None</span><span class="p">)</span>
 
@@ -371,7 +372,9 @@
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">http_util</span><span class="p">:</span> <span class="n">HttpUtil</span><span class="p">,</span> <span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span><span class="p">,</span> <span class="n">account</span><span class="p">:</span> <span class="n">Account</span><span class="p">,</span> <span class="n">html_tag</span><span class="p">:</span> <span class="n">HtmlTagAbstract</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
     <span class="nb">super</span><span class="p">()</span><span class="o">.</span><span class="fm">__init__</span><span class="p">()</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="n">account</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">)</span>
+    <span class="k">if</span> <span class="n">account</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+      <span class="n">msg</span> <span class="o">=</span> <span class="s2">"Account is required"</span>
+      <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">_base_url</span> <span class="o">=</span> <span class="s2">"https://atcoder.jp/"</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="p">:</span> <span class="n">logging</span><span class="o">.</span><span class="n">Logger</span> <span class="o">=</span> <span class="n">logger</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">html_tag</span> <span class="o">=</span> <span class="n">html_tag</span>
@@ -386,7 +389,7 @@
         <span class="n">jar</span><span class="o">.</span><span class="n">clear</span><span class="p">(</span><span class="n">cookie</span><span class="o">.</span><span class="n">domain</span><span class="p">,</span> <span class="n">cookie</span><span class="o">.</span><span class="n">path</span><span class="p">,</span> <span class="n">cookie</span><span class="o">.</span><span class="n">name</span><span class="p">)</span>
 
   <span class="k">def</span><span class="w"> </span><span class="nf">_login_via_browser</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单"""</span>
+<span class="w">    </span><span class="sd">"""通过本地隐身浏览器求解 Cloudflare Turnstile 并提交登录表单."""</span>
     <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="s2">"Logging in AtCoder via local browser"</span><span class="p">)</span>
     <span class="k">try</span><span class="p">:</span>
       <span class="n">cookies</span> <span class="o">=</span> <span class="n">browser_submit_form</span><span class="p">(</span>
@@ -398,7 +401,8 @@
           <span class="n">submit_selector</span><span class="o">=</span><span class="s2">"#submit"</span><span class="p">,</span>
           <span class="n">cookie_domain</span><span class="o">=</span><span class="s2">"atcoder.jp"</span><span class="p">,</span>
       <span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
+      <span class="c1"># 浏览器登录为 best-effort，失败后回退到 HTTP 登录</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"AtCoder login via browser failed: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
       <span class="k">return</span> <span class="kc">False</span>
     <span class="k">if</span> <span class="ow">not</span> <span class="n">cookies</span><span class="p">:</span>
@@ -483,7 +487,7 @@
     <span class="n">resp</span> <span class="o">=</span> <span class="n">fetch_submit</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">http_util</span><span class="p">,</span>
                         <span class="n">problem_url</span><span class="o">=</span><span class="n">problem_url</span><span class="p">,</span>
                         <span class="n">lang_id</span><span class="o">=</span><span class="n">language_id</span><span class="p">,</span>
-                        <span class="n">source_code</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">code_path</span><span class="p">,</span> <span class="s2">"r"</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
+                        <span class="n">source_code</span><span class="o">=</span><span class="nb">open</span><span class="p">(</span><span class="n">code_path</span><span class="p">)</span><span class="o">.</span><span class="n">read</span><span class="p">())</span>
     <span class="k">if</span> <span class="n">_is_invalid_language_response</span><span class="p">(</span><span class="n">resp</span><span class="p">):</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="s2">"AtCoder rejected the language id; updating cached language list..."</span><span class="p">)</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">_auto_sync_language_cache</span><span class="p">()</span>
@@ -498,7 +502,8 @@
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span>
           <span class="sa">f</span><span class="s2">"Language list for </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2"> updated (</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">cache</span><span class="o">.</span><span class="n">languages</span><span class="p">)</span><span class="si">}</span><span class="s2"> languages). "</span>
           <span class="s2">"Please update template/state.json language id and retry submit."</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+    <span class="k">except</span> <span class="ne">Exception</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>  <span class="c1"># noqa: BLE001</span>
+      <span class="c1"># 语言缓存同步为 best-effort，失败不得中断提交流程</span>
       <span class="bp">self</span><span class="o">.</span><span class="n">logger</span><span class="o">.</span><span class="n">warning</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Failed to update language list for </span><span class="si">{</span><span class="nb">type</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span><span class="o">.</span><span class="vm">__name__</span><span class="si">}</span><span class="s2">: </span><span class="si">{</span><span class="n">e</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
 <div class="viewcode-block" id="AtCoder.async_get_result_yield">
@@ -528,7 +533,7 @@
       <span class="n">table</span><span class="o">.</span><span class="n">add_column</span><span class="p">(</span><span class="n">task</span><span class="o">.</span><span class="n">Assignment</span><span class="p">)</span>
 
     <span class="k">for</span> <span class="n">i</span> <span class="ow">in</span> <span class="nb">range</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">standing</span><span class="o">.</span><span class="n">StandingsData</span><span class="p">)):</span>
-      <span class="n">row</span><span class="p">:</span> <span class="n">List</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
+      <span class="n">row</span><span class="p">:</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="p">[]</span>
       <span class="n">d</span> <span class="o">=</span> <span class="n">standing</span><span class="o">.</span><span class="n">StandingsData</span><span class="p">[</span><span class="n">i</span><span class="p">]</span>
       <span class="n">is_self</span> <span class="o">=</span> <span class="n">d</span><span class="o">.</span><span class="n">UserName</span> <span class="o">==</span> <span class="bp">self</span><span class="o">.</span><span class="n">account</span><span class="o">.</span><span class="n">account</span>
       <span class="k">if</span> <span class="n">is_self</span> <span class="ow">or</span> <span class="p">(</span><span class="n">i</span> <span class="o">&amp;</span> <span class="p">(</span><span class="n">i</span> <span class="o">+</span> <span class="mi">1</span><span class="p">))</span> <span class="o">==</span> <span class="mi">0</span><span class="p">:</span>  <span class="c1"># care 0-index</span>

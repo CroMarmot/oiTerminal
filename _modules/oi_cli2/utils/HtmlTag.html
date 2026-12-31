@@ -266,6 +266,7 @@
           <h1>Source code for oi_cli2.utils.HtmlTag</h1><div class="highlight"><pre>
 <span></span><span class="c1"># TODO remove full file replace with new implement</span>
 <span class="kn">import</span><span class="w"> </span><span class="nn">typing</span>
+
 <span class="kn">from</span><span class="w"> </span><span class="nn">bs4</span><span class="w"> </span><span class="kn">import</span> <span class="n">element</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.abstract.HtmlTagAbstract</span><span class="w"> </span><span class="kn">import</span> <span class="n">HtmlTagAbstract</span>
@@ -282,13 +283,14 @@
 <div class="viewcode-block" id="HtmlTag.update_tag">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.HtmlTag.HtmlTag.update_tag">[docs]</a>
   <span class="nd">@typing</span><span class="o">.</span><span class="n">no_type_check</span>
-  <span class="k">def</span><span class="w"> </span><span class="nf">update_tag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">,</span> <span class="n">oj_prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">update_style</span><span class="p">:</span> <span class="n">typing</span><span class="o">.</span><span class="n">Optional</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">typing</span><span class="o">.</span><span class="n">Any</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""</span>
-<span class="sd">        :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点</span>
-<span class="sd">        :param oj_prefix: 原oj的静态文件前缀</span>
-<span class="sd">        :param update_style: 不为空的话，递归修改内联style</span>
-<span class="sd">        :return: 成功返回原tag，失败返回None</span>
-<span class="sd">        """</span>
+  <span class="k">def</span><span class="w"> </span><span class="nf">update_tag</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">tag</span><span class="p">:</span> <span class="n">element</span><span class="o">.</span><span class="n">Tag</span><span class="p">,</span> <span class="n">oj_prefix</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">update_style</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">element</span><span class="o">.</span><span class="n">Tag</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""更新 HTML 标签中的链接和样式.</span>
+
+<span class="sd">    :param tag: 一个顶级tag，从这个tag递归遍历所有子tag，寻找需要修改url的节点</span>
+<span class="sd">    :param oj_prefix: 原oj的静态文件前缀</span>
+<span class="sd">    :param update_style: 不为空的话，递归修改内联style</span>
+<span class="sd">    :return: 成功返回原tag，失败返回None</span>
+<span class="sd">    """</span>
     <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">tag</span><span class="p">)</span> <span class="o">==</span> <span class="n">element</span><span class="o">.</span><span class="n">Tag</span><span class="p">:</span>
       <span class="k">for</span> <span class="n">child</span> <span class="ow">in</span> <span class="n">tag</span><span class="o">.</span><span class="n">descendants</span><span class="p">:</span>
         <span class="k">if</span> <span class="nb">type</span><span class="p">(</span><span class="n">child</span><span class="p">)</span> <span class="o">!=</span> <span class="n">element</span><span class="o">.</span><span class="n">Tag</span><span class="p">:</span>

@@ -266,9 +266,8 @@
           <h1>Source code for oi_cli2.utils.FileUtil</h1><div class="highlight"><pre>
 <span></span><span class="kn">from</span><span class="w"> </span><span class="nn">pathlib</span><span class="w"> </span><span class="kn">import</span> <span class="n">Path</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">shutil</span><span class="w"> </span><span class="kn">import</span> <span class="n">copyfile</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Union</span>
 
-<span class="n">PathLike</span> <span class="o">=</span> <span class="n">Union</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="n">Path</span><span class="p">]</span>
+<span class="n">PathLike</span> <span class="o">=</span> <span class="nb">str</span> <span class="o">|</span> <span class="n">Path</span>
 
 
 <div class="viewcode-block" id="FileUtil">
@@ -299,8 +298,7 @@
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.FileUtil.FileUtil.read">[docs]</a>
   <span class="nd">@staticmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">read</span><span class="p">(</span><span class="n">out_path</span><span class="p">:</span> <span class="n">PathLike</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="kc">False</span>
-    <span class="k">return</span> <span class="sa">f</span><span class="s2">"TODO </span><span class="si">{</span><span class="n">out_path</span><span class="si">}</span><span class="s2">"</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 </div>
 
 </pre></div>

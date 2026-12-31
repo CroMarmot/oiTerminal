@@ -264,7 +264,8 @@
         </div>
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.model.BaseOj</h1><div class="highlight"><pre>
-<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span><span class="p">,</span> <span class="n">Union</span><span class="p">,</span> <span class="n">AsyncIterator</span>
+<span></span><span class="kn">from</span><span class="w"> </span><span class="nn">collections.abc</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncIterator</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">Any</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.LangKV</span><span class="w"> </span><span class="kn">import</span> <span class="n">LangKV</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">oi_cli2.model.ParseProblemResult</span><span class="w"> </span><span class="kn">import</span> <span class="n">ParsedProblemResult</span>
@@ -274,7 +275,7 @@
 
 <div class="viewcode-block" id="BaseOj">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">BaseOj</span><span class="p">(</span><span class="nb">object</span><span class="p">):</span>
+<span class="k">class</span><span class="w"> </span><span class="nc">BaseOj</span><span class="p">:</span>
 
   <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
     <span class="k">pass</span>
@@ -294,37 +295,37 @@
 <div class="viewcode-block" id="BaseOj.problem_by_id">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.problem_by_id">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">problem_by_id</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParsedProblemResult</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.async_problem">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.async_problem">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_problem</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">ProblemMeta</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParsedProblemResult</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.problem">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.problem">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">problem</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem</span><span class="p">:</span> <span class="n">ProblemMeta</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ParsedProblemResult</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.login_website">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.login_website">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">login_website</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">force</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">False</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.reg_contest">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.reg_contest">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">reg_contest</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.submit_code">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.submit_code">[docs]</a>
-  <span class="k">def</span><span class="w"> </span><span class="nf">submit_code</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">code_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Union</span><span class="p">[</span><span class="nb">bool</span><span class="p">,</span> <span class="n">Any</span><span class="p">]:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+  <span class="k">def</span><span class="w"> </span><span class="nf">submit_code</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">problem_url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">language_id</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span> <span class="n">code_path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span> <span class="o">|</span> <span class="n">Any</span><span class="p">:</span>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.async_get_result_yield">
@@ -337,51 +338,51 @@
 <div class="viewcode-block" id="BaseOj.get_language">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.get_language">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_language</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">LangKV</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.print_contest_list">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.print_contest_list">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">print_contest_list</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.print_friends_standing">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.print_friends_standing">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">print_friends_standing</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.async_get_contest_meta">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.async_get_contest_meta">[docs]</a>
   <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">async_get_contest_meta</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ContestMeta</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.get_contest_meta">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.get_contest_meta">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">get_contest_meta</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">ContestMeta</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.account_required">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.account_required">[docs]</a>
   <span class="nd">@staticmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">account_required</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.support_contest">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.support_contest">[docs]</a>
   <span class="nd">@staticmethod</span>
   <span class="k">def</span><span class="w"> </span><span class="nf">support_contest</span><span class="p">():</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 
 
 <div class="viewcode-block" id="BaseOj.cid2url">
 <a class="viewcode-back" href="../../../oi_cli2.model.html#oi_cli2.model.BaseOj.BaseOj.cid2url">[docs]</a>
   <span class="k">def</span><span class="w"> </span><span class="nf">cid2url</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">cid</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-    <span class="k">assert</span> <span class="p">(</span><span class="kc">False</span><span class="p">)</span></div>
+    <span class="k">raise</span> <span class="ne">NotImplementedError</span></div>
 </div>
 
 </pre></div>

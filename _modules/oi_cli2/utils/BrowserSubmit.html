@@ -265,7 +265,7 @@
         <article role="main" id="furo-main-content">
           <h1>Source code for oi_cli2.utils.BrowserSubmit</h1><div class="highlight"><pre>
 <span></span><span class="kn">import</span><span class="w"> </span><span class="nn">asyncio</span>
-<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span><span class="p">,</span> <span class="n">Dict</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">typing</span><span class="w"> </span><span class="kn">import</span> <span class="n">TYPE_CHECKING</span>
 
 <span class="k">if</span> <span class="n">TYPE_CHECKING</span><span class="p">:</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">playwright.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">Page</span>
@@ -284,10 +284,12 @@
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_solve_turnstile_if_present</span><span class="p">(</span><span class="n">page</span><span class="p">:</span> <span class="s2">"Page"</span><span class="p">,</span> <span class="n">timeout</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mi">30</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">  </span><span class="sd">"""点击页面内的 Cloudflare Turnstile 复选框（widget 位于 closed shadow DOM，按坐标点击）"""</span>
+<span class="w">  </span><span class="sd">"""点击页面内的 Cloudflare Turnstile 复选框（widget 位于 closed shadow DOM，按坐标点击）."""</span>
+  <span class="kn">from</span><span class="w"> </span><span class="nn">playwright.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="ne">TimeoutError</span> <span class="k">as</span> <span class="n">PlaywrightTimeoutError</span>
+
   <span class="k">try</span><span class="p">:</span>
     <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">wait_for_selector</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_TURNSTILE_TOKEN_SELECTOR</span><span class="si">}</span><span class="s2">, .cf-challenge"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">5000</span><span class="p">)</span>
-  <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
+  <span class="k">except</span> <span class="n">PlaywrightTimeoutError</span><span class="p">:</span>
     <span class="k">return</span>  <span class="c1"># 页面没有 Turnstile，无需处理</span>
   <span class="k">if</span> <span class="k">await</span> <span class="n">_get_turnstile_token</span><span class="p">(</span><span class="n">page</span><span class="p">):</span>
     <span class="k">return</span>
@@ -314,10 +316,10 @@
 
 
 <span class="k">async</span> <span class="k">def</span><span class="w"> </span><span class="nf">_browser_submit_form_async</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                                      <span class="n">fields</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+                                      <span class="n">fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
                                       <span class="n">submit_selector</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                                       <span class="n">cookie_domain</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                                      <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">90</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+                                      <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">90</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
   <span class="kn">from</span><span class="w"> </span><span class="nn">camoucat.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="n">AsyncCamoucat</span>
 
   <span class="k">async</span> <span class="k">with</span> <span class="n">AsyncCamoucat</span><span class="p">(</span><span class="n">headless</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span> <span class="n">os</span><span class="o">=</span><span class="s2">"linux"</span><span class="p">,</span> <span class="n">locale</span><span class="o">=</span><span class="s2">"en-US"</span><span class="p">,</span> <span class="n">i_know_what_im_doing</span><span class="o">=</span><span class="kc">True</span><span class="p">)</span> <span class="k">as</span> <span class="n">browser</span><span class="p">:</span>
@@ -328,10 +330,12 @@
     <span class="k">for</span> <span class="n">selector</span><span class="p">,</span> <span class="n">value</span> <span class="ow">in</span> <span class="n">fields</span><span class="o">.</span><span class="n">items</span><span class="p">():</span>
       <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">fill</span><span class="p">(</span><span class="n">selector</span><span class="p">,</span> <span class="n">value</span><span class="p">)</span>
     <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">click</span><span class="p">(</span><span class="n">submit_selector</span><span class="p">)</span>
+    <span class="kn">from</span><span class="w"> </span><span class="nn">playwright.async_api</span><span class="w"> </span><span class="kn">import</span> <span class="ne">TimeoutError</span> <span class="k">as</span> <span class="n">PlaywrightTimeoutError</span>
+
     <span class="k">try</span><span class="p">:</span>
       <span class="k">await</span> <span class="n">page</span><span class="o">.</span><span class="n">wait_for_load_state</span><span class="p">(</span><span class="s2">"domcontentloaded"</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">30000</span><span class="p">)</span>
-    <span class="k">except</span> <span class="ne">Exception</span><span class="p">:</span>
-      <span class="k">pass</span>
+    <span class="k">except</span> <span class="n">PlaywrightTimeoutError</span><span class="p">:</span>
+      <span class="k">pass</span>  <span class="c1"># 提交后页面可能未在超时内完成跳转，继续提取 cookie</span>
     <span class="k">await</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">sleep</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span>
     <span class="n">cookies</span> <span class="o">=</span> <span class="k">await</span> <span class="n">ctx</span><span class="o">.</span><span class="n">cookies</span><span class="p">()</span>
     <span class="k">return</span> <span class="p">{</span>
@@ -342,11 +346,11 @@
 <div class="viewcode-block" id="browser_submit_form">
 <a class="viewcode-back" href="../../../oi_cli2.utils.html#oi_cli2.utils.BrowserSubmit.browser_submit_form">[docs]</a>
 <span class="k">def</span><span class="w"> </span><span class="nf">browser_submit_form</span><span class="p">(</span><span class="n">url</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                        <span class="n">fields</span><span class="p">:</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
+                        <span class="n">fields</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">],</span>
                         <span class="n">submit_selector</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
                         <span class="n">cookie_domain</span><span class="p">:</span> <span class="nb">str</span><span class="p">,</span>
-                        <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">90</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
-<span class="w">  </span><span class="sd">"""用隐身浏览器打开页面，自动处理 Cloudflare Turnstile，填写表单并提交，返回目标域 cookie"""</span>
+                        <span class="n">timeout</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">90</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">str</span><span class="p">]:</span>
+<span class="w">  </span><span class="sd">"""用隐身浏览器打开页面，自动处理 Cloudflare Turnstile，填写表单并提交，返回目标域 cookie."""</span>
   <span class="k">return</span> <span class="n">asyncio</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">_browser_submit_form_async</span><span class="p">(</span><span class="n">url</span><span class="p">,</span> <span class="n">fields</span><span class="p">,</span> <span class="n">submit_selector</span><span class="p">,</span> <span class="n">cookie_domain</span><span class="p">,</span> <span class="n">timeout</span><span class="p">))</span></div>
 
 </pre></div>
