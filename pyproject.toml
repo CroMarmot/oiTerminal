@@ -95,8 +95,11 @@ ignore = [
   "D203",    # conflicts with D211
   "D213",    # conflicts with D212
   "COM812",  # conflicts with ruff format
+  "EM101",   # string literals in exceptions are accepted for CLI errors
+  "EM102",   # f-string exception messages are accepted for CLI errors
   "ERA001",  # keep commented-out reference/debug code
   "FBT001",  # boolean positional arguments are accepted in CLI callbacks
+  "FBT002",  # boolean positional argument defaults are accepted in CLI callbacks
   "FIX002",  # TODO comments are tracked separately
   "G004",    # f-string logging is accepted
   "ISC001",  # conflicts with ruff format
@@ -110,6 +113,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "tests/**/*.py" = ["S101", "S105", "T201"]
+"tests/mock/*.py" = ["ARG002"]
 
 [[tool.uv.index]]
 name = "pypi"

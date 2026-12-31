@@ -180,14 +180,14 @@ async def createDir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) ->
     except Exception:
       logger.exception("Failed to save fetch status")
 
-  async def sync_oj():  # use thread
+  async def sync_oj() -> Path:  # use thread
     logger.info("sync oj")
     # ID, Fetched, success
     result = []
     for v in problems:
       result.append([v.id, VisitStatus.BEFORE, False])
 
-    def between_callback(*args):
+    def between_callback(*args) -> None:
       loop = asyncio.new_event_loop()
       asyncio.set_event_loop(loop)
 
@@ -205,7 +205,7 @@ async def createDir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) ->
     save_status(result)
     return config_folder.get_file_path(Path(LAYOUT.dist) / type(oj).__name__ / contest_id)
 
-  async def async_oj():  # use async/await
+  async def async_oj() -> Path:  # use async/await
     logger.info("async oj")
     # ID, Fetched, success
     result = []

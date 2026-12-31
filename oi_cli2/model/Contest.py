@@ -24,7 +24,7 @@ class Contest:
     return self._name
 
   @name.setter
-  def name(self, value: str):
+  def name(self, value: str) -> None:
     self._name = value
 
   @property
@@ -32,7 +32,7 @@ class Contest:
     return self._url
 
   @url.setter
-  def url(self, value: str):
+  def url(self, value: str) -> None:
     self._url = value
 
   @property
@@ -40,5 +40,5 @@ class Contest:
     return self._oj
 
   @oj.setter
-  def oj(self, value: str):
+  def oj(self, value: str) -> None:
     self._oj = value

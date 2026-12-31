@@ -19,7 +19,7 @@ class AnalyzeManager:
     analyze_list: list[dict] = self.db.load(Ids.analyze) or []
     return list(map(lambda d: Analyze().dict_init(d), analyze_list))
 
-  def _set_analyze_list(self, analyze_list: list[Analyze]):
+  def _set_analyze_list(self, analyze_list: list[Analyze]) -> None:
     analyze_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.template_alias))
     self.db.save(Ids.analyze, list(map(lambda d: d.__dict__, analyze_list)))
 

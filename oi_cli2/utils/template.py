@@ -37,7 +37,7 @@ class TemplateManager:
       temp_list.extend(self._get_platform_list(platform_name))
     return temp_list
 
-  def _set_platform_list(self, platform: str, temp_list: list[Template]):
+  def _set_platform_list(self, platform: str, temp_list: list[Template]) -> None:
     temp_list.sort(key=lambda temp0: (temp0.platform, -temp0.default, temp0.alias))
     self.db.for_platform(platform).save(Ids.template, list(map(lambda d: d.__dict__, temp_list)))
 
@@ -159,7 +159,7 @@ class TemplateManager:
                                     default=is_default))
     self._set_platform_list(platform, temps)
 
-  def _update_field_by_index(self, index: int, field: str, value: str):
+  def _update_field_by_index(self, index: int, field: str, value: str) -> None:
     temps: list[Template] = self._get_template_list()
     if not 0 <= index < len(temps):
       msg = f"Template index out of range: {index}"

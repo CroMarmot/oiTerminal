@@ -36,7 +36,12 @@ class BaseOj:
   def submit_code(self, problem_url: str, language_id: str, code_path: str) -> bool | Any:
     raise NotImplementedError
 
-  async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:
+  # 抽象接口参数固定，供子类实现使用
+  async def async_get_result_yield(
+      self,
+      problem_url: str,  # noqa: ARG002
+      time_gap: float = 1,  # noqa: ARG002
+  ) -> AsyncIterator[SubmissionResult]:
     raise NotImplementedError
     yield 0
 

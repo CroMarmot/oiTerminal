@@ -30,7 +30,7 @@ class AccountManager:
       acc_list.extend(self._get_account_list(platform_name))
     return acc_list
 
-  def _set_account_list(self, platform: str, acc_list: list[Account]):
+  def _set_account_list(self, platform: str, acc_list: list[Account]) -> None:
     self._sort_accounts(acc_list)
     self.db.for_platform(platform).save(Ids.account, list(map(lambda d: d.__dict__, acc_list)))
 
