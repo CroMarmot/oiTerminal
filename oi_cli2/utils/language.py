@@ -78,17 +78,28 @@ class LanguageManager:
     except ValueError:
       return cache.updated_at
 
-  def validate(self, platform: str, lang_id: str, source: str) -> bool:
-    """检查本地模板/state 使用的语言 ID 是否存在于本地缓存中，仅告警不中断."""
+  def _lookup(self, platform: str, lang_id: str, source: str) -> tuple[LangCache | None, str | None]:
     cache = self.load(platform)
     if cache is None:
       self.logger.warning(
           f"No cached language list for {platform}. Run `oi lang {platform} --update` to fetch it.")
-      return False
-    if str(lang_id) not in cache.languages:
+      return None, None
+    name = cache.languages.get(str(lang_id))
+    if name is None:
       self.logger.warning(
           f"Language id [{lang_id}] from {source} not found in cached {platform} language list "
           f"(updated {self.format_updated_at(cache)}). "
           f"Run `oi lang {platform} --update` to refresh.")
-      return False
-    return True
+    return cache, name
+
+  def validate(self, platform: str, lang_id: str, source: str) -> bool:
+    """检查本地模板/state 使用的语言 ID 是否存在于本地缓存中，仅告警不中断."""
+    _, name = self._lookup(platform, lang_id, source)
+    return name is not None
+
+  def describe(self, platform: str, lang_id: str, source: str) -> str:
+    """返回语言 ID 及名称用于展示；缓存缺失或 ID 不存在时仅告警."""
+    _, name = self._lookup(platform, lang_id, source)
+    if name is None:
+      return str(lang_id)
+    return f"{lang_id} ({name})"

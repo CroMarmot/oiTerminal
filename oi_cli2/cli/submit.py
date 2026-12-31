@@ -85,8 +85,7 @@ def resolve_submit_config(state_oj: FolderState) -> tuple[Template, str, str]:
   template = tm.get_template_by_name(state_oj.oj, state_oj.template_alias)
   if template is None:
     raise Exception(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
-  source_file_name = state_oj.source_file or Path(template.path).name
-  code_file = Path(source_file_name)
+  code_file = Path(state_oj.source_file)
   if not code_file.is_file():
     raise Exception(f"code_file [{code_file}] NOT EXIST!")
   return template, template.uplang, str(code_file)

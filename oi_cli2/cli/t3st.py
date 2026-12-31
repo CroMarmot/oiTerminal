@@ -72,6 +72,12 @@ def tester(
             logger.error("Complete Failed.")
             return
         logger.info("Successful compilation.")
+        args = shlex.split(template.execute)
+        if args:
+            binary_path = Path(args[0])
+            if not binary_path.is_absolute():
+                binary_path = work_folder / binary_path
+            console.print(f"Binary file: {binary_path.resolve()}")
         # run  "" not better than 'time' in bash but worse is better :-)
         # TODO 指定测试后缀
         for std_in_file, std_out_file in in_out_list:
@@ -82,7 +88,6 @@ def tester(
             # logger.debug(command)
             # os.system(command)
             try:
-                args = shlex.split(template.execute)
                 logger.info(f"Execute: [{args}]")
                 logger.debug(f"in: [{std_in_file}]")
                 logger.debug(f"out: [{user_out_file}]")
@@ -128,6 +133,9 @@ def tester(
                 "TestCase",
                 f"{std_in_file.name} => {std_out_file.name}",
             )
+            table.add_row("Input file", str(std_in_file.resolve()))
+            table.add_row("Expected output", str(std_out_file.resolve()))
+            table.add_row("User output", str(user_out_file.resolve()))
             table.add_row(
                 "Time spend",
                 f"[green]{(end_time - start_time).total_seconds()} s[/green]",
@@ -164,7 +172,7 @@ def t3st_main(in_out_list: list[tuple[Path, Path]]) -> bool:
         logger.error(f"Template not found by [{state_oj.oj},{state_oj.template_alias}]")
         return False
 
-    source_file_name = state_oj.source_file or Path(template.path).name
+    source_file_name = state_oj.source_file
 
     if len(in_out_list) == 0:
         testcase_folder = fetched_dir

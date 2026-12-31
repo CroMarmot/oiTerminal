@@ -5,7 +5,7 @@ from pydantic import BaseModel, ConfigDict
 
 
 class FolderState(BaseModel):
-  model_config = ConfigDict(extra="ignore")
+  model_config = ConfigDict(extra="forbid")
 
   oj: str = ""
   id: str = ""
@@ -13,7 +13,7 @@ class FolderState(BaseModel):
   pid: str = ""
   problem_url: str = ""
   template_alias: str = ""
-  source_file: str = ""
+  source_file: str
 
   @classmethod
   def load(cls, path: Path) -> Self:

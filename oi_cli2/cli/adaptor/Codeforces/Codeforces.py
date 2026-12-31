@@ -247,7 +247,7 @@ class Codeforces(BaseOj):
       cache = manager.save(type(self).__name__, languages)
       self.logger.warning(
           f"Language list for {type(self).__name__} updated ({len(cache.languages)} languages). "
-          "Please update template/state.json language id and retry submit.")
+          "Please update template language id and retry submit.")
     except Exception as e:  # noqa: BLE001
       # 语言缓存同步为 best-effort，失败不得中断提交流程
       self.logger.warning(f"Failed to update language list for {type(self).__name__}: {e}")

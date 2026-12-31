@@ -5,7 +5,8 @@ from typing import TYPE_CHECKING
 import click
 from rich.console import Console
 
-from oi_cli2.core.DI import DI_LOGGER, DI_TEMPMAN
+from oi_cli2.core.DI import DI_CFG, DI_LOGGER, DI_TEMPMAN
+from oi_cli2.utils.language import LanguageManager
 from oi_cli2.utils.Provider2 import Provider2
 
 if TYPE_CHECKING:
@@ -31,6 +32,8 @@ def template(ctx: click.Context) -> None:
 def list_command(ctx: click.Context, detail: bool) -> None:
   """List all templates."""
   tm: TemplateManager = ctx.obj[DI_TEMPMAN]
+  logger: logging.Logger = ctx.obj[DI_LOGGER]
+  lang_manager = LanguageManager(Provider2().get(DI_CFG), logger)
   temp_list: list[Template] = tm.get_list()
   for i in range(len(temp_list)):
     if i == 0 or temp_list[i].platform != temp_list[i - 1].platform:
@@ -43,7 +46,9 @@ def list_command(ctx: click.Context, detail: bool) -> None:
       console.print(f"  \tCompile command    : {temp_list[i].compilation}")
       console.print(f"  \tExecute command    : {temp_list[i].execute}")
       console.print(f"  \tTemplate file Path : {temp_list[i].path}")
-      console.print(f"  \tUpload language id : {temp_list[i].uplang}")
+      lang_display = lang_manager.describe(
+          temp_list[i].platform, temp_list[i].uplang, f"template '{temp_list[i].alias}'")
+      console.print(f"  \tUpload language id : {lang_display}")
   if len(temp_list) == 0:
     console.print("Template list is empty.")
 
@@ -68,6 +73,9 @@ def new(ctx: click.Context, platform: str, name: str, path: str, compile_cmd: st
   logger: logging.Logger = ctx.obj[DI_LOGGER]
   logger.debug(f"{platform}, {name}, {path}, {compile_cmd}, {execute}, {langid}")
   tm.add_template(platform=platform, alias=name, path=path, compilation=compile_cmd, execute=execute, uplang=langid)
+  lang_manager = LanguageManager(Provider2().get(DI_CFG), logger)
+  lang_display = lang_manager.describe(platform, langid, f"template '{name}'")
+  console.print(f"Upload language id : {lang_display}")
 
 
 @template.command()
@@ -109,3 +117,8 @@ def modify(ctx: click.Context, platform: str, name: str, newname: str | None, pa
                      execute=execute,
                      uplang=langid,
                      default=default)
+  template = tm.get_template_by_name(platform, newname or name)
+  if template is not None:
+    lang_manager = LanguageManager(Provider2().get(DI_CFG), logger)
+    lang_display = lang_manager.describe(platform, template.uplang, f"template '{template.alias}'")
+    console.print(f"Upload language id : {lang_display}")
