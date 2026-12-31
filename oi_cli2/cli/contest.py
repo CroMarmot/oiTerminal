@@ -67,7 +67,7 @@ class VisitStatus(Enum):
   TIMEOUT = 4
 
 
-visitedTextMap = {
+visited_text_map = {
     VisitStatus.BEFORE: "Fetching",
     VisitStatus.SUCCESS: "[green]OK",
     VisitStatus.FAILED: "[red]Failed",
@@ -92,14 +92,14 @@ def generate_table(result: list[list[Any]]) -> Table:
   for row in result:
     table.add_row(
         row[0],
-        visitedTextMap[row[1]],
+        visited_text_map[row[1]],
         "[green]OK" if row[2] else "Unknown",
     )
   return table
 
 
 # TODO support by problem id
-async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913, PLR0917
+async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913
                          updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
@@ -137,7 +137,7 @@ async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, temp
                                  template_alias=template.alias,
                                  up_lang=template.uplang)  # TODO get data from analyzer
       logger.debug(f"create folder_state {folder_state}")
-      with open(fetched_dir / LAYOUT.state_file, "w") as statejson:
+      with (fetched_dir / LAYOUT.state_file).open("w", encoding="utf-8") as statejson:
         json.dump(folder_state.__dict__, statejson)
       data[2] = True
       updater()

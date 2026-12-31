@@ -1,5 +1,4 @@
-import time
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 
 def moscow_to_utc(dt: datetime) -> datetime:
@@ -7,6 +6,4 @@ def moscow_to_utc(dt: datetime) -> datetime:
 
 
 def utc_to_local(utc_datetime: datetime) -> datetime:
-  now_timestamp = time.time()
-  offset = datetime.fromtimestamp(now_timestamp) - datetime.utcfromtimestamp(now_timestamp)
-  return utc_datetime + offset
+  return utc_datetime.replace(tzinfo=UTC).astimezone().replace(tzinfo=None)

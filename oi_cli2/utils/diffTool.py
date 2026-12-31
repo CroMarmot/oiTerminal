@@ -20,7 +20,7 @@ def diff_result_fn(std_in_file: PathLike, std_out_file: PathLike, user_out_file:
   if diff != 0:
     console.print(RED)
     console.print(f"{'':=^100}")
-    with open(std_in_file) as f:
+    with Path(std_in_file).open(encoding="utf-8") as f:
       lines = f.readlines()
       for line in lines[:100]:
         if len(line) > 1000:

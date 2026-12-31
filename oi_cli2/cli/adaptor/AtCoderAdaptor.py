@@ -1,6 +1,7 @@
 import logging
 import time
 from collections.abc import AsyncIterator
+from pathlib import Path
 
 from ac_core.auth import fetch_login, is_logged_in
 from ac_core.contest import ParserProblemResult, fetch_list, fetch_standing, fetch_tasks_meta
@@ -196,7 +197,7 @@ class AtCoder(BaseOj):
     resp = fetch_submit(self.http_util,
                         problem_url=problem_url,
                         lang_id=language_id,
-                        source_code=open(code_path).read())
+                        source_code=Path(code_path).read_text(encoding="utf-8"))
     if _is_invalid_language_response(resp):
       self.logger.warning("AtCoder rejected the language id; updating cached language list...")
       self._auto_sync_language_cache()
