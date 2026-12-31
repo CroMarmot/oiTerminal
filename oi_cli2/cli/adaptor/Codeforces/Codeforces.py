@@ -26,8 +26,8 @@ from codeforces_core.websocket import create_contest_ws_task_yield
 from requests.exceptions import ConnectTimeout, ReadTimeout
 
 from oi_cli2.cli.adaptor.Codeforces.CodeforcesAdaptor import CodeforcesRequestError
-from oi_cli2.cli.adaptor.Codeforces.contestList import printData as print_contest_list_data
-from oi_cli2.cli.adaptor.Codeforces.standing import printData as print_standing_data
+from oi_cli2.cli.adaptor.Codeforces.contestList import print_data as print_contest_list_data
+from oi_cli2.cli.adaptor.Codeforces.standing import print_data as print_standing_data
 from oi_cli2.cli.constant import APP_NAME, CIPHER_KEY
 from oi_cli2.core.DI import DI_CFG
 from oi_cli2.model.Account import Account

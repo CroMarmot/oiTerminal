@@ -138,7 +138,7 @@ class TemplateManager:
     return True
 
   # set default if no platform there
-  def add_template(self, platform: str, alias: str, path: str, compilation: str, execute: str,
+  def add_template(self, platform: str, alias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913
                    uplang: str) -> None:
     temps: list[Template] = self._get_platform_list(platform)
     if self.find_alias(temps, platform, alias) != -1:
@@ -197,7 +197,7 @@ class TemplateManager:
     self._update_field_by_index(index, "clean", value)
 
   # update
-  def update_template(self, platform: str, alias: str, newalias: str, path: str, compilation: str, execute: str,
+  def update_template(self, platform: str, alias: str, newalias: str, path: str, compilation: str, execute: str,  # noqa: PLR0913
                       uplang: str, default: bool) -> None:
     temps: list[Template] = self._get_platform_list(platform)
     idx = self.find_alias(temps, platform, alias)

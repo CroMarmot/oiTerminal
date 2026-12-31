@@ -98,7 +98,7 @@ def generate_table(result: list[list[Any]]) -> Table:
 
 
 # TODO support by problem id
-async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,
+async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, template: Template, oj: BaseOj,  # noqa: PLR0913
                          updater: Callable[[], None]) -> bool:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   # TODO remove retry, should provided by sesssion
@@ -158,7 +158,7 @@ async def create_problem(data: list[Any], pm: ProblemMeta, contest_id: str, temp
   return False
 
 
-async def createDir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -> Path | None:
+async def create_dir(oj: BaseOj, contest_id: str, problems: list[ProblemMeta]) -> Path | None:
   config_folder: ConfigFolder = Provider2().get(DI_CFG)
   template_manager: TemplateManager = Provider2().get(DI_TEMPMAN)
   template = template_manager.get_platform_default(type(oj).__name__)
@@ -251,7 +251,7 @@ async def async_fetch(platform: str, contestid: str) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:
@@ -283,7 +283,7 @@ async def async_fetch(platform: str, contestid: str) -> None:
 
   try:
     logger.debug(f"{contestid},{problems}")
-    directory = await createDir(oj=oj, contest_id=contestid, problems=problems)
+    directory = await create_dir(oj=oj, contest_id=contestid, problems=problems)
     console.print(f"[green bold] {directory} ")
   except Exception:
     logger.exception("Failed to create contest directory")
@@ -300,7 +300,7 @@ def list_command(platform: str) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:
@@ -324,7 +324,7 @@ def detail(platform: str | None, contestid: str | None) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:
@@ -377,7 +377,7 @@ def standing(platform: str | None, contestid: str | None) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:
@@ -417,7 +417,7 @@ def open_browser(platform: str | None, contestid: str | None) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:
@@ -434,7 +434,7 @@ def reg(platform: str, contestid: str) -> None:
   am: AccountManager = Provider2().get(DI_ACCMAN)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform,
+    oj: BaseOj = OJManager.create_oj(platform=platform,
                                     account=am.get_default_account(platform=platform),
                                     provider=Provider2())
   except Exception:

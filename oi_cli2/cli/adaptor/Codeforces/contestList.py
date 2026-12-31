@@ -22,7 +22,7 @@ def _format_fetch_status(status: FetchStatus | None) -> str:
   return f"[yellow]Partial ({status.succeeded}/{status.total})"
 
 
-def printData(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = None) -> None:
+def print_data(cl: ContestList, fetch_statuses: dict[str, FetchStatus] | None = None) -> None:
   fetch_statuses = fetch_statuses or {}
   # print(html)
   cur = cl.upcomming

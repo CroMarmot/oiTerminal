@@ -5,7 +5,7 @@ P = ParamSpec("P")
 T = TypeVar("T")
 
 
-def Singleton(cls: type[T]) -> Callable[P, T]:
+def singleton(cls: type[T]) -> Callable[P, T]:
   __instances: dict[type[Any], Any] = {}
 
   def wrapper(*args: P.args, **kwargs: P.kwargs) -> T:

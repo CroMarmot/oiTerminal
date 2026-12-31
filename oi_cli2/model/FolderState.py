@@ -10,7 +10,7 @@ class FolderState:
   up_lang: str
   template_alias: str
 
-  def __init__(self,
+  def __init__(self,  # noqa: PLR0913
                oj: str = "",
                sid: str = "",
                cid: str = "",

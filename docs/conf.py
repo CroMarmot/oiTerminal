@@ -81,12 +81,12 @@ html_sidebars = {
 }
 
 
-def _compute_relations(root_doc, env) -> dict[str, tuple[str | None, str | None, str | None]]:
+def _compute_relations(root_doc: str, env: object) -> dict[str, tuple[str | None, str | None, str | None]]:
     # 按 zh/index 的目录顺序计算 上一页/下一页 关系
     order = []
     visited = set()
 
-    def walk(parent, docname) -> None:
+    def walk(parent: str | None, docname: str) -> None:
         if docname in visited:
             return
         visited.add(docname)
@@ -103,8 +103,8 @@ def _compute_relations(root_doc, env) -> dict[str, tuple[str | None, str | None,
     return relations
 
 
-def _setup_language_navigation(app) -> None:
-    def set_zh_toctree(app, pagename, templatename, context, doctree) -> None:
+def _setup_language_navigation(app: object) -> None:
+    def set_zh_toctree(app: object, pagename: str, templatename: str, context: dict[str, object], doctree: object) -> None:
         # 中文页面使用 zh/index 的目录树，避免侧边栏混入英文目录
         if not pagename.startswith("zh/"):
             return
@@ -112,7 +112,7 @@ def _setup_language_navigation(app) -> None:
         builder = app.builder
         root_doctree = env.get_doctree("zh/index")
 
-        def toctree(**kwargs) -> str:
+        def toctree(**kwargs: object) -> str:
             resolved = []
             for node in root_doctree.findall(addnodes.toctree):
                 result = TocTree(env).resolve(
@@ -152,5 +152,5 @@ def _setup_language_navigation(app) -> None:
     app.connect("html-page-context", set_zh_toctree, priority=400)
 
 
-def setup(app):
+def setup(app: object) -> None:
     _setup_language_navigation(app)

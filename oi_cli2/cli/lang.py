@@ -25,7 +25,7 @@ console = Console(color_system="256", style=None)
 def fetch_languages(platform: str) -> LangKV:
   am: AccountManager = Provider2().get(DI_ACCMAN)
   account = am.get_default_account(platform=platform)
-  oj: BaseOj = OJManager.createOj(platform=platform, account=account, provider=Provider2())
+  oj: BaseOj = OJManager.create_oj(platform=platform, account=account, provider=Provider2())
   return oj.get_language()
 
 

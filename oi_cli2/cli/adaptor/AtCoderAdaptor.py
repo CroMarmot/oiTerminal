@@ -16,7 +16,7 @@ from rich.style import Style
 from rich.table import Table
 
 from oi_cli2.abstract.HtmlTagAbstract import HtmlTagAbstract
-from oi_cli2.cli.adaptor.AtCoder_printList import printData
+from oi_cli2.cli.adaptor.AtCoder_printList import print_data
 from oi_cli2.cli.constant import CIPHER_KEY
 from oi_cli2.core.DI import DI_CFG, DI_HTTP, DI_LOGGER
 from oi_cli2.model.Account import Account
@@ -63,7 +63,7 @@ def s2str(sec: int) -> str:
   return f"{sec // 60 // 60}:{((sec // 60) % 60):02d}:{(sec % 60):02d}"
 
 
-def transform_Result(res: CORE_SUB_RES) -> SubmissionResult:
+def transform_result(res: CORE_SUB_RES) -> SubmissionResult:
   mapdict = {
       CORE_SUB_RES.Status.AC: SubmissionResult.Status.AC,
       CORE_SUB_RES.Status.PENDING: SubmissionResult.Status.PENDING,
@@ -216,7 +216,7 @@ class AtCoder(BaseOj):
 
   async def async_get_result_yield(self, problem_url: str, time_gap: float = 1) -> AsyncIterator[SubmissionResult]:
     while True:
-      res = transform_Result(fetch_result(self.http_util, problem_url))
+      res = transform_result(fetch_result(self.http_util, problem_url))
       yield res
       if res.cur_status not in [SubmissionResult.Status.PENDING, SubmissionResult.Status.RUNNING]:
         break
@@ -269,14 +269,14 @@ class AtCoder(BaseOj):
   def print_contest_list(self) -> bool:
     # self.login_website()
     result = fetch_list(self.http_util)
-    printData(result)
+    print_data(result)
     return True
 
   def cid2url(self, cid: str) -> str:
     return f"{self._base_url}contests/{cid}"
 
 
-def AtcoderGen(account: Account, provider: Provider2) -> BaseOj:
+def atcoder_gen(account: Account, provider: Provider2) -> BaseOj:
   http_util = provider.get(DI_HTTP)
   logger = provider.get(DI_LOGGER)
   oj: BaseOj = AtCoder(http_util=http_util, logger=logger, account=account, html_tag=HtmlTag(http_util))

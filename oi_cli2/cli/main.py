@@ -30,7 +30,7 @@ def main(ctx: click.Context) -> None:
 
 
 for [key, fn] in reg_list.items():
-  OJManager.regOj(key, fn)
+  OJManager.reg_oj(key, fn)
 
 main.add_command(init)
 main.add_command(config)

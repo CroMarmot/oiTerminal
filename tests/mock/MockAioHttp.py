@@ -16,12 +16,12 @@ class MockAioHttp(AioHttpHelperInterface):
   def create_form(self, form_data: dict[str, Any]) -> aiohttp.FormData:
     return aiohttp.FormData()
 
-  async def async_get(self, url: str, **kwargs) -> str:
+  async def async_get(self, url: str, **kwargs: object) -> str:
     if not url.startswith("http"):
       url = self.host + url
     return self.inner.get(url=url, **kwargs).text
 
-  async def async_post(self, url: str, data: Any, **kwargs) -> str:
+  async def async_post(self, url: str, data: Any, **kwargs: object) -> str:
     if not url.startswith("http"):
       url = self.host + url
     return self.inner.post(url=url, data=data, **kwargs).text

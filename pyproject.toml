@@ -97,6 +97,7 @@ ignore = [
   "COM812",  # conflicts with ruff format
   "EM101",   # string literals in exceptions are accepted for CLI errors
   "EM102",   # f-string exception messages are accepted for CLI errors
+  "E501",    # line length is not strictly enforced for legacy code
   "ERA001",  # keep commented-out reference/debug code
   "FBT001",  # boolean positional arguments are accepted in CLI callbacks
   "FBT002",  # boolean positional argument defaults are accepted in CLI callbacks

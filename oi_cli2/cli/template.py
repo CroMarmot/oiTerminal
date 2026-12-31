@@ -55,7 +55,7 @@ def list_command(ctx: click.Context, detail: bool) -> None:
 @click.argument("compile")
 @click.argument("execute")
 @click.argument("langid")
-def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:
+def new(ctx: click.Context, platform: str, name: str, path: str, compile: str, execute: str, langid: str) -> None:  # noqa: PLR0913
   """Create new template.
 
   PLATFORM    Platform Name, (AtCoder,Codeforces)
@@ -96,7 +96,7 @@ def delete(ctx: click.Context, platform: str, name: str) -> None:
 @click.option("-e", "--execute", help="Change execute command")
 @click.option("-l", "--langid", help="Change upload language id")
 @click.option("-d", "--default", is_flag=True, help="Set as default template")
-def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,
+def modify(ctx: click.Context, platform: str, name: str, newname: str | None, path: str | None,  # noqa: PLR0913
            compile: str | None, execute: str | None, langid: str | None, default: bool) -> None:
   """Update current template.
 

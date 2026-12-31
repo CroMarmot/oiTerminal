@@ -18,14 +18,14 @@ from oi_cli2.utils.configFolder import ConfigFolder
 from oi_cli2.utils.db import PlatformJsonDB
 from oi_cli2.utils.enc import AESCipher
 from oi_cli2.utils.HttpUtil import HttpUtil
-from oi_cli2.utils.Logger import getLogger
+from oi_cli2.utils.Logger import get_logger
 from oi_cli2.utils.settings import LAYOUT
 from oi_cli2.utils.template import TemplateManager
 
-from .Singleton import Singleton
+from .Singleton import singleton
 
 
-@Singleton
+@singleton
 class Provider2:
   _objs: dict[str, Any] = {}
   _fns: dict[str, Any] = {}
@@ -69,7 +69,7 @@ def gen_cfg(p: Provider2) -> ConfigFolder:
 def gen_logger(o: Provider2) -> logging.Logger:
   try:
     config_folder: ConfigFolder = o.get(DI_CFG)
-    logger = getLogger(config_folder.log_path())
+    logger = get_logger(config_folder.log_path())
   except Exception:
     logging.getLogger(APP_NAME).exception("Failed to initialize logger")
     exit(1)

@@ -3,10 +3,10 @@ from pathlib import Path
 
 from oi_cli2.cli.constant import APP_NAME
 from oi_cli2.utils.settings import EnvSettings
-from oi_cli2.utils.Singleton import Singleton
+from oi_cli2.utils.Singleton import singleton
 
 
-@Singleton
+@singleton
 class LogConfig:
 
   def __init__(self):
@@ -23,7 +23,7 @@ class LogConfig:
     return self.env == "dev"
 
 
-def getLogger(logger_path: str | Path) -> logging.Logger:
+def get_logger(logger_path: str | Path) -> logging.Logger:
   path = Path(logger_path)
   try:
     path.parent.mkdir(parents=True, exist_ok=True)

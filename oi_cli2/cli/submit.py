@@ -118,7 +118,7 @@ def submit_command() -> None:
     console.print(table)
 
     try:
-      oj: BaseOj = OJManager.createOj(platform=platform, account=account, provider=Provider2())
+      oj: BaseOj = OJManager.create_oj(platform=platform, account=account, provider=Provider2())
     except Exception:
       logger.exception("Failed to create OJ instance")
       raise
@@ -148,7 +148,7 @@ def result_command() -> None:
   console.print(table)
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform, account=account, provider=Provider2())
+    oj: BaseOj = OJManager.create_oj(platform=platform, account=account, provider=Provider2())
   except Exception:
     logger.exception("Failed to create OJ instance")
     raise

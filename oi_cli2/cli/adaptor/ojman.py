@@ -12,14 +12,14 @@ class OJManager:
   # _ojObj: Dict[str, BaseOj] = {}
 
   @staticmethod
-  def regOj(platform: str, fn: T_OJFn) -> bool:
+  def reg_oj(platform: str, fn: T_OJFn) -> bool:
     if platform in OJManager._ojFn:
       return False
     OJManager._ojFn[platform] = fn
     return True
 
   @staticmethod
-  def createOj(platform: str, account: Account, provider: Provider2) -> BaseOj:
+  def create_oj(platform: str, account: Account, provider: Provider2) -> BaseOj:
     if platform in OJManager._ojFn:
       return OJManager._ojFn[platform](account, provider)
     raise Exception(f"Unknown Platform [{platform}]")

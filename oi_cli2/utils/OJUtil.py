@@ -1,10 +1,10 @@
 # TODO not important support lowercase and more, cf,codeforces,Codeforces -> Codeforces
 
 from oi_cli2.model.BaseOj import BaseOj
-from oi_cli2.utils.Singleton import Singleton
+from oi_cli2.utils.Singleton import singleton
 
 
-@Singleton
+@singleton
 class OJUtil:
 
   def __init__(self):

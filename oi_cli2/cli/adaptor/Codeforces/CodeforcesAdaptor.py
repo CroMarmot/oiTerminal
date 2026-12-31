@@ -84,7 +84,7 @@ class CodeforcesHttpHelper(HttpHelper):
 
   def __init__(self,
                bypass_url: str | None = None,
-               **kwargs) -> None:
+               **kwargs: object) -> None:
     super().__init__(**kwargs)
     self._bypass_url = bypass_url.rstrip("/") if bypass_url else None
     self._hostname = CF_HOST.split("://", 1)[-1]
@@ -365,7 +365,7 @@ class CodeforcesHttpHelper(HttpHelper):
     return await self._request("POST", url, headers=headers, data=data, csrf=csrf, **kwargs)
 
 
-def CodeforcesGen(account: Account, provider: Provider2) -> BaseOj:
+def codeforces_gen(account: Account, provider: Provider2) -> BaseOj:
     # 延迟导入，避免与 Codeforces 模块循环导入
     from oi_cli2.cli.adaptor.Codeforces.Codeforces import Codeforces  # noqa: PLC0415
 

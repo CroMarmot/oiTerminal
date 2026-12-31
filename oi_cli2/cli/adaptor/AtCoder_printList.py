@@ -25,7 +25,7 @@ def full_url(url: str) -> str:
   return ("https://atcoder.jp" + url) if url.startswith("/") else url
 
 
-def printData(cl: ContestListPage) -> None:
+def print_data(cl: ContestListPage) -> None:
   # print(html)
   cur = cl.up_comming
   his = cl.recent

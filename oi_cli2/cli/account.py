@@ -184,7 +184,7 @@ def valid_account(ctx: click.Context, platform: str, account: str | None) -> boo
       return False
 
   try:
-    oj: BaseOj = OJManager.createOj(platform=platform, account=acc, provider=provider)
+    oj: BaseOj = OJManager.create_oj(platform=platform, account=acc, provider=provider)
   except Exception:
     logger.exception("Failed to create OJ instance")
     raise

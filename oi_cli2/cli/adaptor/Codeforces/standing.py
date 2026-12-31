@@ -24,7 +24,7 @@ class StandingRow(BaseModel):
   problems: list[StandingProblem] = Field(default_factory=list)
 
 
-def printData(result: Standing, title: str, handle: str) -> None:
+def print_data(result: Standing, title: str, handle: str) -> None:
   # print(res.text)
   head = result.head
   rows = result.rows

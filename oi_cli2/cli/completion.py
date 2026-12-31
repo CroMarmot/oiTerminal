@@ -13,14 +13,14 @@ console = Console(color_system=None, highlight=False, markup=False)
 platformNames = list(reg_list.keys())
 
 
-def platformKey() -> dict[str, Any]:
+def platform_key() -> dict[str, Any]:
   res: dict[str, Any] = {}
   for k in platformNames:
     res[k] = {}
   return res
 
 
-platformKeys = platformKey()
+platform_keys = platform_key()
 
 # TODO auto generate by click
 cliAccept = {
@@ -28,30 +28,30 @@ cliAccept = {
     "config": {
         "account": {
             "list": {},
-            "new": platformKey(),
-            "modify": platformKey(),
-            "delete": platformKey(),
-            "test": platformKey(),  # TODO test login
+            "new": platform_key(),
+            "modify": platform_key(),
+            "delete": platform_key(),
+            "test": platform_key(),  # TODO test login
         },
         "template": {
             "list": {},
-            "new": platformKey(),
-            "modify": platformKey(),
-            "delete": platformKey(),
+            "new": platform_key(),
+            "modify": platform_key(),
+            "delete": platform_key(),
         }
     },
     # "problem": {
-    #     "fetch": platformKey()
+    #     "fetch": platform_key()
     # },
     "contest": {
-        "list": platformKey(),
-        "detail": platformKey(),
-        "standing": platformKey(),
-        "fetch": platformKey(),
-        "open": platformKey(),
-        "reg": platformKey(),
+        "list": platform_key(),
+        "detail": platform_key(),
+        "standing": platform_key(),
+        "fetch": platform_key(),
+        "open": platform_key(),
+        "reg": platform_key(),
     },
-    "lang": platformKey(),
+    "lang": platform_key(),
     "test": {}, # TODO 换成基于click的自动化补全工具
     "submit": {},
     "result": {},
